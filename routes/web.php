@@ -19,7 +19,7 @@ Route::get('/', function (Request $request) {
     $verDogs = (int) Cache::get('ver_dogs', Cache::get('app_data_version', 1));
     $verUsers = (int) Cache::get('ver_users', Cache::get('app_data_version', 1));
     $cachedHome = Cache::remember("home_payload_v{$verDogs}_{$verUsers}", 3600, static function (): array {
-        $mapRows = Dog::whereIn('status', ['available', 'pending'])
+        $allRows = Dog::whereIn('status', ['available', 'pending', 'rehomed'])
             ->latest()
             ->toBase()
             ->get([
@@ -32,10 +32,20 @@ Route::get('/', function (Request $request) {
             ->map(fn (object $row): array => (array) $row)
             ->all();
 
-        $rows = array_values(array_filter(
-            $mapRows,
-            static fn (array $row): bool => ($row['status'] ?? '') === 'available'
+        $statusPriority = ['available' => 0, 'pending' => 1, 'rehomed' => 2];
+        usort($allRows, static function (array $a, array $b) use ($statusPriority): int {
+            $pa = $statusPriority[$a['status'] ?? 'rehomed'] ?? 3;
+            $pb = $statusPriority[$b['status'] ?? 'rehomed'] ?? 3;
+
+            return $pa <=> $pb;
+        });
+
+        $mapRows = array_values(array_filter(
+            $allRows,
+            static fn (array $row): bool => in_array($row['status'] ?? '', ['available', 'pending'], true)
         ));
+
+        $rows = $allRows;
 
         $statsRow = Dog::query()
             ->toBase()

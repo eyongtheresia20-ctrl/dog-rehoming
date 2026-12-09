@@ -19,30 +19,61 @@ class AdoptionController extends Controller
     /**
      * Show the dedicated 4-step Adoption Application portal for a specific dog.
      */
-    public function create(Dog $dog): View|RedirectResponse
+    public function create(int|string $dog): View|RedirectResponse
     {
+        $dogId = (int) $dog;
+        $verDogs = (int) Cache::get('ver_dogs', Cache::get('app_data_version', 1));
+        $dogAttributes = Cache::remember(
+            "dog_detail_v{$verDogs}_{$dogId}",
+            3600,
+            static function () use ($dogId): ?array {
+                $found = Dog::find($dogId);
+
+                return $found?->getAttributes();
+            }
+        );
+
+        if ($dogAttributes === null) {
+            abort(404);
+        }
+
+        $dogModel = (new Dog)->newFromBuilder($dogAttributes);
+
         if (! Auth::check()) {
             return redirect()->route('login', [
                 'intent' => 'adopt',
-                'dog_id' => $dog->id,
+                'dog_id' => $dogModel->id,
             ])->with('info', 'Please sign in to proceed with your adoption application.');
         }
 
         $user = Auth::user();
 
-        if ($dog->status === 'rehomed') {
+        if ($dogModel->status === 'rehomed') {
             return redirect()->route('client.dogs')
-                ->with('info', "{$dog->name} has already been rehomed with a loving family.");
+                ->with('info', "{$dogModel->name} has already been rehomed with a loving family.");
         }
 
-        $existingApplication = AdoptionApplication::where('user_id', $user->id)
-            ->where('dog_id', $dog->id)
-            ->whereIn('status', ['pending', 'under_review', 'approved', 'completed'])
-            ->first();
+        $verApps = (int) Cache::get('ver_apps', Cache::get('app_data_version', 1));
+        $existingAppAttrs = Cache::remember(
+            "user_dog_app_v{$verApps}_u{$user->id}_d{$dogModel->id}",
+            3600,
+            static function () use ($user, $dogModel): ?array {
+                $found = AdoptionApplication::where('user_id', $user->id)
+                    ->where('dog_id', $dogModel->id)
+                    ->whereIn('status', ['pending', 'under_review', 'approved', 'completed'])
+                    ->first();
+
+                return $found?->getAttributes();
+            }
+        );
+
+        $existingApplication = $existingAppAttrs !== null
+            ? (new AdoptionApplication)->newFromBuilder($existingAppAttrs)
+            : null;
 
         return view('adoption.apply', [
             'user' => $user,
-            'dog' => $dog,
+            'dog' => $dogModel,
             'existingApplication' => $existingApplication,
         ]);
     }
@@ -224,15 +255,21 @@ class AdoptionController extends Controller
             ]
         );
 
-        ActivityLog::record(
-            $user,
-            'payment_requested',
-            'payments',
-            "{$user->name} selected {$validated['payment_method']} to pay $".number_format($fee)." for {$application->formattedCode()} and requested payment account details.",
-            AdoptionApplication::class,
-            $application->id
-        );
-        UserNotification::notifyPaymentRequested($application, $fee, $validated['payment_method'], $clientNote !== '' ? $clientNote : null);
+        $ipAddress = $request->ip();
+        $method = $validated['payment_method'];
+        defer(static function () use ($user, $application, $fee, $method, $clientNote, $ipAddress): void {
+            ActivityLog::record(
+                $user,
+                'payment_requested',
+                'payments',
+                "{$user->name} selected {$method} to pay $".number_format($fee)." for {$application->formattedCode()} and requested payment account details.",
+                AdoptionApplication::class,
+                $application->id,
+                [],
+                $ipAddress
+            );
+            UserNotification::notifyPaymentRequested($application, $fee, $method, $clientNote !== '' ? $clientNote : null);
+        });
         $this->clearPaymentCaches();
 
         return redirect()->route('client.adoption')
@@ -270,15 +307,20 @@ class AdoptionController extends Controller
             'client_submitted_at' => now(),
         ]);
 
-        ActivityLog::record(
-            $user,
-            'payment_submitted',
-            'payments',
-            "{$user->name} marked payment for {$application->formattedCode()} via {$payment->payment_method} ({$payment->transaction_reference}) as sent.",
-            Payment::class,
-            $payment->id
-        );
-        UserNotification::notifyPaymentSubmittedByClient($application, $payment);
+        $ipAddress = $request->ip();
+        defer(static function () use ($user, $application, $payment, $ipAddress): void {
+            ActivityLog::record(
+                $user,
+                'payment_submitted',
+                'payments',
+                "{$user->name} marked payment for {$application->formattedCode()} via {$payment->payment_method} ({$payment->transaction_reference}) as sent.",
+                Payment::class,
+                $payment->id,
+                [],
+                $ipAddress
+            );
+            UserNotification::notifyPaymentSubmittedByClient($application, $payment);
+        });
         $this->clearPaymentCaches();
 
         return redirect()->route('client.adoption')

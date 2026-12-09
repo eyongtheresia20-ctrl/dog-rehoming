@@ -6,9 +6,6 @@
     <title>Log In - Goldendoodle Rehoming</title>
     <meta name="description" content="Log in to your Goldendoodle account as an Adopter, Dog Provider, or Administrator.">
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800,900" rel="stylesheet" />
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-full bg-[#fbf7f0] text-zinc-900 font-sans antialiased selection:bg-[#b4533c] selection:text-white flex flex-col justify-center py-6 sm:py-10">

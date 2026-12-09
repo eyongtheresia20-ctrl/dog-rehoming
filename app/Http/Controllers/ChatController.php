@@ -46,14 +46,16 @@ class ChatController extends Controller
             'message' => trim((string) $validated['message']),
         ]);
 
-        try {
-            Mail::to($recipientEmail)->send(new ClientChatMessageMail($chatMessage));
-            $chatMessage->update(['emailed_at' => now()]);
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        defer(static function () use ($recipientEmail, $chatMessage): void {
+            try {
+                Mail::to($recipientEmail)->send(new ClientChatMessageMail($chatMessage));
+                $chatMessage->update(['emailed_at' => now()]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
 
-        UserNotification::notifyChatMessageReceived($chatMessage);
+            UserNotification::notifyChatMessageReceived($chatMessage);
+        });
 
         if ($request->expectsJson()) {
             return response()->json([

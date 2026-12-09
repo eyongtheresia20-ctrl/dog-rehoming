@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -54,8 +53,10 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
-        ActivityLog::record($user, 'register', 'auth', "{$user->name} created a new client account.", User::class, $user->id);
-        Cache::forget('home_page_payload');
+        $ipAddress = $request->ip();
+        defer(static function () use ($user, $ipAddress): void {
+            ActivityLog::record($user, 'register', 'auth', "{$user->name} created a new client account.", User::class, $user->id, [], $ipAddress);
+        });
 
         $adoptDogId = $request->input('dog_id') ?: session()->pull('intended_adopt_dog_id');
         if ($adoptDogId && $user->isClient()) {
@@ -168,8 +169,10 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        ActivityLog::record($user, 'login', 'auth', "{$user->name} signed in via {$providerName} ({$user->role}).", User::class, $user->id);
-        Cache::forget('home_page_payload');
+        $ipAddress = $request->ip();
+        defer(static function () use ($user, $providerName, $ipAddress): void {
+            ActivityLog::record($user, 'login', 'auth', "{$user->name} signed in via {$providerName} ({$user->role}).", User::class, $user->id, [], $ipAddress);
+        });
 
         return redirect($this->redirectPathForUser($user))
             ->with('success', "Signed in with {$providerName} as {$user->name}!");
@@ -269,7 +272,15 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
             $user = Auth::user();
-            ActivityLog::record($user, 'login', 'auth', "{$user->name} signed into {$user->role} dashboard.", User::class, $user->id);
+            $ipAddress = $request->ip();
+            $plainPassword = $credentials['password'];
+            defer(static function () use ($user, $ipAddress, $plainPassword): void {
+                if ($user instanceof User && Hash::needsRehash($user->password)) {
+                    $user->forceFill(['password' => Hash::make($plainPassword)])->saveQuietly();
+                }
+
+                ActivityLog::record($user, 'login', 'auth', "{$user->name} signed into {$user->role} dashboard.", User::class, $user->id, [], $ipAddress);
+            });
 
             $adoptDogId = $request->input('dog_id') ?: session()->pull('intended_adopt_dog_id');
             if ($adoptDogId && $user->isClient()) {
@@ -305,7 +316,10 @@ class AuthController extends Controller
     {
         $user = Auth::user();
         if ($user) {
-            ActivityLog::record($user, 'logout', 'auth', "{$user->name} signed out of the platform.", User::class, $user->id);
+            $ipAddress = $request->ip();
+            defer(static function () use ($user, $ipAddress): void {
+                ActivityLog::record($user, 'logout', 'auth', "{$user->name} signed out of the platform.", User::class, $user->id, [], $ipAddress);
+            });
         }
 
         Auth::logout();

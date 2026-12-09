@@ -10,3 +10,39 @@
     --color-lime-brand: #cf6f57;
     --color-amber-brand: #f59e0b;
 }
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 140ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#dashboard-sidebar {
+    view-transition-name: dashboard-sidebar;
+}
+
+::view-transition-old(dashboard-sidebar),
+::view-transition-new(dashboard-sidebar) {
+    animation: none;
+}
+
+#app-nav-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    z-index: 9999;
+    background: linear-gradient(90deg, #b4533c 0%, #cf6f57 65%, #f59e0b 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+#app-nav-progress.is-active {
+    opacity: 1;
+}

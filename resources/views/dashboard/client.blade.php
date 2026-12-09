@@ -10,9 +10,11 @@
         }
         window.scrollTo(0, 0);
     </script>
-    <!-- Leaflet CSS for Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    
+    @if (($activeTab ?? '') === 'map')
+        <!-- Local Leaflet CSS for Map -->
+        <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
+    @endif
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-full bg-[#fbf7f0] text-zinc-900 font-sans antialiased flex flex-col md:flex-row overflow-x-hidden">
@@ -1194,7 +1196,7 @@
 
     <!-- LEAFLET JS FOR MAP IF MAP TAB IS ACTIVE -->
     @if (($activeTab ?? '') === 'map')
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
         <script>
             let mapDogs = @json($dogs ?? []);
             let leafletMap = null;

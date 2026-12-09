@@ -64,22 +64,28 @@ class ActivityLog extends Model
         array $metadata = [],
         ?string $ipAddress = null,
     ): ?self {
-        try {
-            return static::create([
-                'user_id' => $user?->id,
-                'actor_name' => $user?->name ?? 'System / Guest',
-                'actor_email' => $user?->email,
-                'actor_role' => $user?->role ?? 'guest',
-                'action' => $action,
-                'category' => $category,
-                'description' => $description,
-                'subject_type' => $subjectType,
-                'subject_id' => $subjectId,
-                'ip_address' => $ipAddress ?? request()?->ip(),
-                'metadata' => $metadata !== [] ? $metadata : null,
-            ]);
-        } catch (\Throwable) {
-            return null;
-        }
+        $payload = [
+            'user_id' => $user?->id,
+            'actor_name' => $user?->name ?? 'System / Guest',
+            'actor_email' => $user?->email,
+            'actor_role' => $user?->role ?? 'guest',
+            'action' => $action,
+            'category' => $category,
+            'description' => $description,
+            'subject_type' => $subjectType,
+            'subject_id' => $subjectId,
+            'ip_address' => $ipAddress ?? request()?->ip(),
+            'metadata' => $metadata !== [] ? $metadata : null,
+        ];
+
+        defer(static function () use ($payload): void {
+            try {
+                static::create($payload);
+            } catch (\Throwable) {
+                // Keep primary workflows resilient if activity logging fails.
+            }
+        });
+
+        return null;
     }
 }

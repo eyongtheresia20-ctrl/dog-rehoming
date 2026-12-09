@@ -658,9 +658,72 @@
         }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootTranslator);
-    } else {
+    function getNavProgressBar() {
+        let bar = document.getElementById('app-nav-progress');
+        if (!bar && document.body) {
+            bar = document.createElement('div');
+            bar.id = 'app-nav-progress';
+            document.body.appendChild(bar);
+        }
+        return bar;
+    }
+
+    function startNavProgress() {
+        const bar = getNavProgressBar();
+        if (!bar) return;
+        bar.classList.add('is-active');
+        bar.style.width = '28%';
+        requestAnimationFrame(() => {
+            bar.style.width = '78%';
+        });
+    }
+
+    function resetNavProgress() {
+        const bar = document.getElementById('app-nav-progress');
+        if (!bar) return;
+        bar.classList.remove('is-active');
+        bar.style.width = '0%';
+    }
+
+    function bootNavigationPolish() {
+        window.addEventListener('pageshow', resetNavProgress);
+
+        document.addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            const anchor = e.target?.closest?.('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href') || '';
+            if (!href || href.startsWith('#') || href.startsWith('javascript:') || anchor.hasAttribute('download') || anchor.target === '_blank') return;
+            try {
+                const url = new URL(anchor.href, window.location.origin);
+                if (url.origin !== window.location.origin || url.href === window.location.href) return;
+            } catch (err) {
+                return;
+            }
+            startNavProgress();
+        }, false);
+
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || e.defaultPrevented) return;
+            if (form.dataset.noAutoDisable === 'true') return;
+            startNavProgress();
+            const submitter = e.submitter || form.querySelector('button[type="submit"], button:not([type]), input[type="submit"]');
+            if (submitter && !submitter.disabled) {
+                submitter.dataset.submitting = 'true';
+                submitter.style.opacity = '0.7';
+                submitter.style.pointerEvents = 'none';
+            }
+        }, false);
+    }
+
+    if (document.body) {
         bootTranslator();
+        bootNavigationPolish();
+    } else {
+        document.addEventListener('DOMContentLoaded', () => {
+            bootTranslator();
+            bootNavigationPolish();
+        });
     }
 })();

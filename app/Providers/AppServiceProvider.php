@@ -55,8 +55,8 @@ class AppServiceProvider extends ServiceProvider
             AdoptionApplication::class => ['ver_apps'],
             Payment::class => ['ver_apps'],
             User::class => ['ver_users'],
-            UserNotification::class => ['ver_activity'],
-            ChatMessage::class => ['ver_activity'],
+            UserNotification::class => ['ver_notifs'],
+            ChatMessage::class => ['ver_chat'],
             ActivityLog::class => ['ver_activity'],
         ];
 
@@ -76,9 +76,9 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            $verAct = (int) Cache::get('ver_activity', 1);
+            $verChat = (int) Cache::get('ver_chat', 1);
             $rows = Cache::remember(
-                "client_chat_v{$verAct}_u{$user->id}",
+                "client_chat_v{$verChat}_u{$user->id}",
                 3600,
                 static function () use ($user): array {
                     try {

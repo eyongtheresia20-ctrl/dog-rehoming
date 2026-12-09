@@ -102,6 +102,96 @@ class DashboardController extends Controller
     }
 
     /**
+     * Fetch applications + dog, applicant user, and payment in a single SQL LEFT JOIN round-trip.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fetchDehydratedApplications(?int $clientUserId = null, ?User $providerUser = null, ?int $limit = null): array
+    {
+        $query = DB::table('adoption_applications as a')
+            ->leftJoin('dogs as d', 'd.id', '=', 'a.dog_id')
+            ->leftJoin('users as u', 'u.id', '=', 'a.user_id')
+            ->leftJoin('payments as p', 'p.adoption_application_id', '=', 'a.id')
+            ->select([
+                'a.*',
+                'd.id as __dog_id',
+                'd.name as __dog_name',
+                'd.breed as __dog_breed',
+                'd.gender as __dog_gender',
+                'd.age as __dog_age',
+                'd.date_of_birth as __dog_date_of_birth',
+                'd.city as __dog_city',
+                'd.country as __dog_country',
+                'd.address as __dog_address',
+                'd.image as __dog_image',
+                'd.adoption_fee as __dog_adoption_fee',
+                'd.status as __dog_status',
+                'd.provider_name as __dog_provider_name',
+                'd.user_id as __dog_user_id',
+                'u.id as __user_id',
+                'u.name as __user_name',
+                'u.email as __user_email',
+                'u.role as __user_role',
+                'p.id as __pay_id',
+                'p.adoption_application_id as __pay_adoption_application_id',
+                'p.user_id as __pay_user_id',
+                'p.dog_id as __pay_dog_id',
+                'p.amount as __pay_amount',
+                'p.payment_method as __pay_payment_method',
+                'p.transaction_reference as __pay_transaction_reference',
+                'p.payment_account_details as __pay_payment_account_details',
+                'p.provider_instructions as __pay_provider_instructions',
+                'p.account_sent_at as __pay_account_sent_at',
+                'p.client_submitted_at as __pay_client_submitted_at',
+                'p.status as __pay_status',
+                'p.paid_at as __pay_paid_at',
+            ])
+            ->orderByDesc('a.created_at');
+
+        if ($clientUserId !== null) {
+            $query->where('a.user_id', $clientUserId);
+        }
+
+        if ($providerUser !== null && ! $providerUser->isAdmin()) {
+            $query->where(function ($q) use ($providerUser): void {
+                $q->where('d.user_id', $providerUser->id)
+                    ->orWhere('d.provider_name', $providerUser->name);
+            });
+        }
+
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+
+        return $query->get()->map(static function (object $row): array {
+            $attrs = (array) $row;
+            $app = [];
+            $dogAttrs = [];
+            $userAttrs = [];
+            $payAttrs = [];
+
+            foreach ($attrs as $key => $val) {
+                if (str_starts_with($key, '__dog_')) {
+                    $dogAttrs[substr($key, 6)] = $val;
+                } elseif (str_starts_with($key, '__user_')) {
+                    $userAttrs[substr($key, 7)] = $val;
+                } elseif (str_starts_with($key, '__pay_')) {
+                    $payAttrs[substr($key, 6)] = $val;
+                } else {
+                    $app[$key] = $val;
+                }
+            }
+
+            return [
+                'app' => $app,
+                'dog' => isset($dogAttrs['id']) && $dogAttrs['id'] !== null ? $dogAttrs : null,
+                'user' => isset($userAttrs['id']) && $userAttrs['id'] !== null ? $userAttrs : null,
+                'payment' => isset($payAttrs['id']) && $payAttrs['id'] !== null ? $payAttrs : null,
+            ];
+        })->values()->all();
+    }
+
+    /**
      * Get live applications for an adopter client via short versioned cache.
      */
     private function cachedClientApplications(int $userId): EloquentCollection
@@ -110,12 +200,7 @@ class DashboardController extends Controller
         $dehydrated = Cache::remember(
             "client_apps_v{$ver}_u{$userId}",
             self::CACHE_TTL_SECONDS,
-            fn (): array => $this->dehydrateApplications(
-                AdoptionApplication::where('user_id', $userId)
-                    ->with(['dog', 'payment'])
-                    ->latest()
-                    ->get()
-            )
+            fn (): array => $this->fetchDehydratedApplications($userId)
         );
 
         return $this->hydrateApplications($dehydrated);
@@ -169,11 +254,11 @@ class DashboardController extends Controller
      */
     private function loadUserNotifications(User $user, bool $withRows = false): array
     {
-        $verAct = $this->scopeVersion('ver_activity');
+        $verNotifs = $this->scopeVersion('ver_notifs');
 
         if (! $withRows) {
             $unreadCount = (int) Cache::remember(
-                "notif_unread_v{$verAct}_u{$user->id}",
+                "notif_unread_v{$verNotifs}_u{$user->id}",
                 self::CACHE_TTL_SECONDS,
                 fn (): int => UserNotification::where('user_id', $user->id)
                     ->whereNull('read_at')
@@ -186,29 +271,66 @@ class DashboardController extends Controller
             ];
         }
 
-        // Auto-mark unread notifications as read when the Notifications view is opened.
-        $markedRead = UserNotification::where('user_id', $user->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        $cachedUnread = Cache::get("notif_unread_v{$verNotifs}_u{$user->id}");
+        if ($cachedUnread === null || (int) $cachedUnread > 0) {
+            // Auto-mark unread notifications as read when the Notifications view is opened.
+            $markedRead = UserNotification::where('user_id', $user->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
 
-        if ($markedRead > 0) {
-            $this->clearDashboardCaches('ver_activity');
+            if ($markedRead > 0) {
+                $this->clearDashboardCaches('ver_notifs');
+            }
+
+            $newVerNotifs = $this->scopeVersion('ver_notifs');
+            Cache::put("notif_unread_v{$newVerNotifs}_u{$user->id}", 0, self::CACHE_TTL_SECONDS);
         }
 
-        $verRows = $this->scopeVersion('ver_activity', 'ver_dogs', 'ver_apps');
+        $verRows = $this->scopeVersion('ver_notifs', 'ver_dogs', 'ver_apps');
         $dehydrated = Cache::remember(
             "notif_rows_v{$verRows}_u{$user->id}",
             self::CACHE_TTL_SECONDS,
-            fn (): array => UserNotification::where('user_id', $user->id)
-                ->with(['dog', 'application'])
-                ->latest()
+            static fn (): array => DB::table('user_notifications as n')
+                ->leftJoin('dogs as d', 'd.id', '=', 'n.dog_id')
+                ->leftJoin('adoption_applications as a', 'a.id', '=', 'n.application_id')
+                ->where('n.user_id', $user->id)
+                ->select([
+                    'n.*',
+                    'd.id as __dog_id',
+                    'd.name as __dog_name',
+                    'd.breed as __dog_breed',
+                    'd.age as __dog_age',
+                    'd.city as __dog_city',
+                    'd.image as __dog_image',
+                    'a.id as __app_id',
+                    'a.dog_id as __app_dog_id',
+                    'a.status as __app_status',
+                ])
+                ->orderByDesc('n.created_at')
                 ->limit(50)
                 ->get()
-                ->map(fn (UserNotification $notif): array => [
-                    'notif' => $notif->getAttributes(),
-                    'dog' => $notif->relationLoaded('dog') && $notif->dog ? $notif->dog->getAttributes() : null,
-                    'application' => $notif->relationLoaded('application') && $notif->application ? $notif->application->getAttributes() : null,
-                ])
+                ->map(static function (object $row): array {
+                    $attrs = (array) $row;
+                    $notif = [];
+                    $dogAttrs = [];
+                    $appAttrs = [];
+
+                    foreach ($attrs as $key => $val) {
+                        if (str_starts_with($key, '__dog_')) {
+                            $dogAttrs[substr($key, 6)] = $val;
+                        } elseif (str_starts_with($key, '__app_')) {
+                            $appAttrs[substr($key, 6)] = $val;
+                        } else {
+                            $notif[$key] = $val;
+                        }
+                    }
+
+                    return [
+                        'notif' => $notif,
+                        'dog' => isset($dogAttrs['id']) && $dogAttrs['id'] !== null ? $dogAttrs : null,
+                        'application' => isset($appAttrs['id']) && $appAttrs['id'] !== null ? $appAttrs : null,
+                    ];
+                })
                 ->values()
                 ->all()
         );
@@ -569,12 +691,7 @@ class DashboardController extends Controller
             $dehydratedApps = Cache::remember(
                 "provider_apps_v{$verDogsApps}_u{$user->id}",
                 self::CACHE_TTL_SECONDS,
-                fn (): array => $this->dehydrateApplications(
-                    AdoptionApplication::whereIn('dog_id', (clone $dogsQuery)->select('id'))
-                        ->with(['dog', 'user', 'payment'])
-                        ->latest()
-                        ->get()
-                )
+                fn (): array => $this->fetchDehydratedApplications(null, $user)
             );
             $applications = $this->hydrateApplications($dehydratedApps);
         }
@@ -1635,16 +1752,12 @@ class DashboardController extends Controller
             'applications' => $this->hydrateApplications(Cache::remember(
                 "admin_apps_v{$verAppsGraph}",
                 self::CACHE_TTL_SECONDS,
-                fn (): array => $this->dehydrateApplications(
-                    AdoptionApplication::with(['dog', 'user', 'payment'])->latest()->get()
-                )
+                fn (): array => $this->fetchDehydratedApplications()
             )),
             'notifications' => $this->hydrateApplications(Cache::remember(
                 "admin_notif_apps_v{$verAppsGraph}",
                 self::CACHE_TTL_SECONDS,
-                fn (): array => $this->dehydrateApplications(
-                    AdoptionApplication::with(['dog', 'user'])->latest()->limit(50)->get()
-                )
+                fn (): array => $this->fetchDehydratedApplications(null, null, 50)
             )),
             default => collect(),
         };

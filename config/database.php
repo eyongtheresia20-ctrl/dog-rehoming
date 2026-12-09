@@ -114,6 +114,7 @@ return [
             'sslmode' => env('DB_SSLMODE', 'require'),
             'options' => extension_loaded('pdo_pgsql') ? [
                 PDO::ATTR_PERSISTENT => (bool) env('SUPABASE_DB_PERSISTENT', true),
+                PDO::ATTR_EMULATE_PREPARES => (bool) env('SUPABASE_DB_EMULATE_PREPARES', true),
                 PDO::ATTR_TIMEOUT => 5,
             ] : [],
         ],

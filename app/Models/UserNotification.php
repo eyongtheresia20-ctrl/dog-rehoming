@@ -110,7 +110,7 @@ class UserNotification extends Model
 
             if ($rows !== []) {
                 static::insert($rows);
-                Cache::put('ver_activity', ((int) Cache::get('ver_activity', 1)) + 1, 86400);
+                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
             }
         } catch (\Throwable) {
             // Keep primary workflows resilient if notifications fail to persist
@@ -168,7 +168,7 @@ class UserNotification extends Model
         try {
             if ($rows !== []) {
                 static::insert($rows);
-                Cache::put('ver_activity', ((int) Cache::get('ver_activity', 1)) + 1, 86400);
+                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
             }
         } catch (\Throwable) {
             // Keep primary workflows resilient if notifications fail to persist
@@ -289,7 +289,7 @@ class UserNotification extends Model
         try {
             if ($rows !== []) {
                 static::insert($rows);
-                Cache::put('ver_activity', ((int) Cache::get('ver_activity', 1)) + 1, 86400);
+                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
             }
         } catch (\Throwable) {
             // Keep primary workflows resilient if notifications fail to persist
@@ -385,7 +385,7 @@ class UserNotification extends Model
         try {
             if ($rows !== []) {
                 static::insert($rows);
-                Cache::put('ver_activity', ((int) Cache::get('ver_activity', 1)) + 1, 86400);
+                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
             }
         } catch (\Throwable) {
             // Keep primary workflows resilient if notifications fail to persist

@@ -14,11 +14,8 @@
         }
     </script>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800,900" rel="stylesheet" />
-
-    <!-- Leaflet CSS for Live Interactive Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Local Leaflet CSS for Live Interactive Map -->
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -550,7 +547,6 @@
                             Available For Rehoming
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 mt-3">Dogs Seeking Loving Families</h2>
-                        <p class="text-zinc-600 text-sm mt-1">{{ $availableCount }} dogs and {{ $usersCount }} registered people are stored in the database.</p>
                     </div>
 
                     <form onsubmit="event.preventDefault(); applyDogFilters();" class="flex flex-col gap-3 w-full xl:max-w-xl">
@@ -601,6 +597,15 @@
                                          loading="lazy"
                                          decoding="async"
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    @if ($dog->status === 'rehomed')
+                                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold bg-zinc-900/90 text-white shadow-sm">
+                                            Rehomed
+                                        </span>
+                                    @elseif ($dog->status === 'pending')
+                                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/95 text-white shadow-sm">
+                                            Pending
+                                        </span>
+                                    @endif
                                 </div>
 
                                 <div class="p-6 sm:p-7 space-y-2.5 text-sm">
@@ -618,17 +623,23 @@
                                         class="py-3 px-4 rounded-xl text-sm font-bold bg-stone-100 hover:bg-slate-200 text-zinc-800 border border-stone-200 transition text-center">
                                     View More
                                 </button>
-                                @guest
-                                    <a href="{{ route('login', ['intent' => 'adopt', 'dog_id' => $dog->id, 'dog_name' => $dog->name]) }}"
-                                       class="py-3 px-4 rounded-xl text-sm font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition text-center">
-                                        Adopt Me
-                                    </a>
+                                @if ($dog->status === 'rehomed')
+                                    <span class="py-3 px-4 rounded-xl text-sm font-bold bg-stone-100 text-zinc-500 border border-stone-200 text-center cursor-not-allowed">
+                                        Rehomed
+                                    </span>
                                 @else
-                                    <a href="{{ route('adoption.create', $dog) }}"
-                                       class="py-3 px-4 rounded-xl text-sm font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition text-center">
-                                        Adopt Me
-                                    </a>
-                                @endguest
+                                    @guest
+                                        <a href="{{ route('login', ['intent' => 'adopt', 'dog_id' => $dog->id, 'dog_name' => $dog->name]) }}"
+                                           class="py-3 px-4 rounded-xl text-sm font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition text-center">
+                                            Adopt Me
+                                        </a>
+                                    @else
+                                        <a href="{{ route('adoption.create', $dog) }}"
+                                           class="py-3 px-4 rounded-xl text-sm font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition text-center">
+                                            Adopt Me
+                                        </a>
+                                    @endguest
+                                @endif
                             </div>
                         </div>
                     @empty
@@ -842,7 +853,7 @@
     @include('partials.dog-detail-modal', ['modalMode' => 'landing'])
 
     <!-- LEAFLET JS FOR MAP -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
     <!-- SCRIPTS: Real Database Map Data, Filtering, and Language Switcher -->
     <script>
