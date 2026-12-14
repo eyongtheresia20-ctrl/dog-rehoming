@@ -921,9 +921,7 @@ class AuthTest extends TestCase
             ->assertSee('mail.google.com/mail/', false)
             ->assertSee('authuser='.rawurlencode($client->email), false)
             ->assertSee('data-mailto="mailto:tarakarkidoodlesrescueandrehom@gmail.com"', false)
-            ->assertSee('https://web.whatsapp.com/send?phone=15107752317&amp;text=%20', false)
-            ->assertSee('data-mobile-href="https://wa.me/15107752317"', false)
-            ->assertSee('+1 (510) 775-2317');
+            ->assertDontSee('floating-whatsapp-btn', false);
 
         // Other users cannot delete this application
         $this->actingAs($otherClient)->deleteJson(route('client.applications.delete', $app))
