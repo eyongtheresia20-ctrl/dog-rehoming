@@ -105,7 +105,7 @@
                 </button>
 
                 <div class="min-w-0">
-                    <div class="text-sm sm:text-base font-black text-zinc-900 tracking-tight uppercase truncate">
+                    <div data-greeting-name="{{ strtoupper(explode(' ', $user->name)[0]) }}" class="text-sm sm:text-base font-black text-zinc-900 tracking-tight uppercase truncate">
                         GOOD MORNING {{ strtoupper(explode(' ', $user->name)[0]) }}
                     </div>
                 </div>
@@ -506,13 +506,19 @@
                             appsPanel?.classList.remove('hidden');
                             if (dogsBtn) dogsBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition';
                             if (appsBtn) appsBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#b4533c] text-white transition';
-                            if (subtitle) subtitle.textContent = 'Visual proportion of all {{ $totalAppsNum }} adoption {{ $totalAppsNum === 1 ? "application" : "applications" }} received.';
+                            if (subtitle) {
+                                subtitle.textContent = 'Visual proportion of all {{ $totalAppsNum }} adoption {{ $totalAppsNum === 1 ? "application" : "applications" }} received.';
+                                window.retranslateElement?.(subtitle);
+                            }
                         } else {
                             appsPanel?.classList.add('hidden');
                             dogsPanel?.classList.remove('hidden');
                             if (appsBtn) appsBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition';
                             if (dogsBtn) dogsBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#b4533c] text-white transition';
-                            if (subtitle) subtitle.textContent = 'Visual proportion of all {{ $totalDogsNum }} listed {{ $totalDogsNum === 1 ? "dog" : "dogs" }} across statuses.';
+                            if (subtitle) {
+                                subtitle.textContent = 'Visual proportion of all {{ $totalDogsNum }} listed {{ $totalDogsNum === 1 ? "dog" : "dogs" }} across statuses.';
+                                window.retranslateElement?.(subtitle);
+                            }
                         }
                     }
 
@@ -520,14 +526,20 @@
                         const dot = document.getElementById(`provider-pie-dot-${mode}`);
                         const text = document.getElementById(`provider-pie-label-${mode}`);
                         if (dot) dot.style.backgroundColor = color;
-                        if (text) text.textContent = `${label}: ${count} (${pct}%)`;
+                        if (text) {
+                            text.textContent = `${label}: ${count} (${pct}%)`;
+                            window.retranslateElement?.(text);
+                        }
                     }
 
                     function resetProviderPieInfo(mode, total) {
                         const dot = document.getElementById(`provider-pie-dot-${mode}`);
                         const text = document.getElementById(`provider-pie-label-${mode}`);
                         if (dot) dot.style.backgroundColor = '#b4533c';
-                        if (text) text.textContent = mode === 'apps' ? `Total Applications: ${total}` : `Listed Dogs: ${total}`;
+                        if (text) {
+                            text.textContent = mode === 'apps' ? `Total Applications: ${total}` : `Listed Dogs: ${total}`;
+                            window.retranslateElement?.(text);
+                        }
                     }
                 </script>
 
@@ -902,11 +914,19 @@
                                             </span>
                                         </div>
 
-                                        <button type="button"
-                                                onclick="openProviderApplicationModal({{ $app->id }})"
-                                                class="w-full py-3.5 px-6 rounded-full text-sm font-bold bg-zinc-900 hover:bg-zinc-800 text-white shadow-sm transition flex items-center justify-center gap-2">
-                                            View Full Application <span>&rarr;</span>
-                                        </button>
+                                        <div class="flex items-center gap-2.5">
+                                            <button type="button"
+                                                    onclick="openProviderApplicationModal({{ $app->id }})"
+                                                    class="flex-1 py-3.5 px-6 rounded-full text-sm font-bold bg-zinc-900 hover:bg-zinc-800 text-white shadow-sm transition flex items-center justify-center gap-2">
+                                                View Full Application <span>&rarr;</span>
+                                            </button>
+                                            <button type="button"
+                                                    onclick="deleteProviderApplicationInstant({{ $app->id }}, '{{ route('provider.applications.delete', $app) }}')"
+                                                    title="Remove from my page"
+                                                    class="px-4 py-3.5 rounded-full text-xs font-bold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition shrink-0 cursor-pointer">
+                                                Delete
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             @endforeach
@@ -1576,22 +1596,37 @@
             const allBtn = document.querySelector('.provider-status-btn[data-status="all"]');
             if (allBtn) {
                 allBtn.textContent = `All (${providerDogsList.length})`;
+                window.retranslateElement?.(allBtn);
             }
         }
 
         function upsertProviderDogCard(dog) {
-            if (!dog || !dog.id) {
+            if (!dog) {
                 return;
             }
-            const idx = providerDogsList.findIndex(d => Number(d.id) === Number(dog.id));
-            if (idx !== -1) {
-                providerDogsList[idx] = dog;
-            } else {
-                providerDogsList.unshift(dog);
+            const resolvedId = dog.id ?? dog._id;
+            if (!resolvedId) {
+                return;
             }
-            providerDogsById[dog.id] = dog;
+            const normalizedDog = { ...dog, id: resolvedId };
+            if (typeof normalizedDog.photos === 'string') {
+                try {
+                    normalizedDog.photos = JSON.parse(normalizedDog.photos);
+                } catch (_) {}
+            }
+            const idx = providerDogsList.findIndex(d => Number(d.id) === Number(resolvedId));
+            if (idx !== -1) {
+                providerDogsList[idx] = normalizedDog;
+            } else {
+                providerDogsList.unshift(normalizedDog);
+            }
+            providerDogsById[resolvedId] = normalizedDog;
             updateProviderAllCountLabel();
             applyProviderDogFilters(idx === -1);
+            const grid = document.getElementById('provider-dogs-grid');
+            if (grid) {
+                window.retranslateElement?.(grid);
+            }
         }
 
         async function deleteProviderDogInstant(dogId) {
@@ -1632,6 +1667,44 @@
                 providerDogsById[dogId] = snapshot;
                 updateProviderAllCountLabel();
                 applyProviderDogFilters(false);
+            }
+        }
+
+        function toggleProfileEdit(showEdit) {
+            const viewCard = document.getElementById('profile-view-card');
+            const editForm = document.getElementById('profile-edit-form');
+            if (viewCard && editForm) {
+                viewCard.classList.toggle('hidden', !!showEdit);
+                editForm.classList.toggle('hidden', !showEdit);
+            }
+        }
+
+        async function deleteProviderApplicationInstant(appId, actionUrl) {
+            const card = document.querySelector(`[data-provider-app-card="${appId}"]`);
+            const parent = card ? card.parentNode : null;
+            const nextSibling = card ? card.nextSibling : null;
+            if (card) {
+                card.remove();
+            }
+
+            try {
+                const res = await fetch(actionUrl, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': notifCsrf,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    keepalive: true,
+                });
+                if (!res.ok) {
+                    throw new Error('Delete application failed');
+                }
+                delete providerAppsById[appId];
+            } catch (e) {
+                if (card && parent) {
+                    parent.insertBefore(card, nextSibling);
+                }
             }
         }
 

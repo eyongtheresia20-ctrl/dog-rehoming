@@ -6,14 +6,11 @@ use App\Mail\ClientChatMessageMail;
 use App\Models\AdoptionApplication;
 use App\Models\Dog;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AdoptionTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_guest_is_redirected_to_login_when_submitting_adoption(): void
     {
         $dog = Dog::create([
@@ -186,14 +183,40 @@ class AdoptionTest extends TestCase
         $this->assertSame('rejected', $app->fresh()->status);
         $this->assertSame('available', $dog->fresh()->status);
 
-        // Re-approve for payment & handover test
+        // Admin is read-only on adoption applications (403)
         $this->actingAs($admin)->post(route('admin.applications.update', $app), [
+            'status' => 'approved',
+        ])->assertStatus(403);
+
+        // Provider re-approves -> client gets personal approval notification; admin gets oversight alert (not client's personal message)
+        $this->actingAs($provider)->post(route('provider.applications.update', $app), [
             'status' => 'approved',
         ])->assertRedirect();
         $this->assertSame('pending', $dog->fresh()->status);
 
-        // Admin cannot mark handover Completed before payment
-        $this->actingAs($admin)->post(route('admin.applications.update', $app), [
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $client->id,
+            'application_id' => $app->id,
+            'type' => 'application_updated',
+        ]);
+        $this->assertDatabaseMissing('user_notifications', [
+            'user_id' => $admin->id,
+            'application_id' => $app->id,
+            'type' => 'application_updated',
+        ]);
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $admin->id,
+            'application_id' => $app->id,
+            'type' => 'admin_application_decision',
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $provider->id,
+            'action' => 'application_updated',
+            'subject_id' => $app->id,
+        ]);
+
+        // Provider cannot mark handover Completed before payment
+        $this->actingAs($provider)->post(route('provider.applications.update', $app), [
             'status' => 'completed',
         ])->assertRedirect();
         $this->assertSame('approved', $app->fresh()->status);
@@ -220,6 +243,11 @@ class AdoptionTest extends TestCase
         $this->assertSame('pending', $dog->fresh()->status);
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $provider->id,
+            'application_id' => $app->id,
+            'type' => 'payment_requested',
+        ]);
+        $this->assertDatabaseMissing('user_notifications', [
+            'user_id' => $admin->id,
             'application_id' => $app->id,
             'type' => 'payment_requested',
         ]);
@@ -272,11 +300,20 @@ class AdoptionTest extends TestCase
         $this->assertSame('completed', $app->fresh()->status);
         $this->assertSame('rehomed', $dog->fresh()->status);
 
-        // Provider receives notification for payment completion
+        // Provider and Admin both receive payment completion notification; Admin does not get provider-only payment verification prompts
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $provider->id,
             'application_id' => $app->id,
             'type' => 'payment_completed',
+        ]);
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $admin->id,
+            'application_id' => $app->id,
+            'type' => 'payment_completed',
+        ]);
+        $this->assertDatabaseMissing('user_notifications', [
+            'user_id' => $admin->id,
+            'type' => 'payment_submitted',
         ]);
     }
 

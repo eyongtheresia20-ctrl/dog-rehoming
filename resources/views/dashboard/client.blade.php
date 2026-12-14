@@ -114,7 +114,7 @@
                 </button>
 
                 <div class="min-w-0">
-                    <div class="text-sm sm:text-base font-black text-zinc-900 tracking-tight uppercase truncate">
+                    <div data-greeting-name="{{ strtoupper(explode(' ', $user->name)[0]) }}" class="text-sm sm:text-base font-black text-zinc-900 tracking-tight uppercase truncate">
                         GOOD MORNING {{ strtoupper(explode(' ', $user->name)[0]) }}
                     </div>
                 </div>
@@ -410,14 +410,20 @@
                         const dot = document.getElementById('client-pie-dot');
                         const text = document.getElementById('client-pie-label');
                         if (dot) dot.style.backgroundColor = color;
-                        if (text) text.textContent = `${label}: ${count} (${pct}%)`;
+                        if (text) {
+                            text.textContent = `${label}: ${count} (${pct}%)`;
+                            window.retranslateElement?.(text);
+                        }
                     }
 
                     function resetClientPieInfo() {
                         const dot = document.getElementById('client-pie-dot');
                         const text = document.getElementById('client-pie-label');
                         if (dot) dot.style.backgroundColor = '#b4533c';
-                        if (text) text.textContent = 'Total Applications: {{ $totalApps }}';
+                        if (text) {
+                            text.textContent = 'Total Applications: {{ $totalApps }}';
+                            window.retranslateElement?.(text);
+                        }
                     }
                 </script>
 
@@ -475,7 +481,7 @@
                                         default => 'Your application is waiting for provider review.',
                                     };
                                 @endphp
-                                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm space-y-4">
+                                <div data-client-app-card="{{ $app->id }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm space-y-4">
 
                                     <!-- Row 1: Dog photo + meta + right Status Pill -->
                                     <div class="flex items-start justify-between gap-4">
@@ -607,6 +613,11 @@
                                                 View Application
                                             </button>
                                         @endif
+                                        <button type="button"
+                                                onclick="deleteClientApplicationInstant({{ $app->id }}, '{{ route('client.applications.delete', $app) }}')"
+                                                class="w-full py-2.5 px-4 rounded-2xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition cursor-pointer">
+                                            Delete
+                                        </button>
                                     </div>
                                 </div>
                             @endforeach
@@ -1414,7 +1425,9 @@
             document.getElementById('pay-submit-btn').textContent = `Request Payment Account ($${fee.toLocaleString()})`;
             document.getElementById('client-payment-form').action = `/adoption/applications/${app.id}/pay`;
             selectPaymentMethod('PayPal');
-            document.getElementById('client-payment-modal').classList.remove('hidden');
+            const payModal = document.getElementById('client-payment-modal');
+            window.retranslateElement?.(payModal);
+            payModal.classList.remove('hidden');
         }
 
         function openClientAppDetailsModal(appId) {
@@ -1438,7 +1451,7 @@
                         <img src="${dog.image || '/images/auth-dog-side.jpg'}" alt="${dog.name || 'Dog'}" class="w-16 h-16 rounded-2xl object-cover border border-stone-200 shrink-0">
                         <div>
                             <div class="font-black text-base text-zinc-900">${dog.name || 'Dog'}</div>
-                            <div class="text-xs text-zinc-500">${dog.breed || ''} · ${dog.age || ''}</div>
+                            <div class="text-xs text-zinc-500"><span>${dog.breed || ''}</span> · <span>${dog.age || ''}</span></div>
                             <div class="font-black text-sm text-zinc-900 mt-1">${fee > 0 ? `$${fee.toLocaleString()}` : 'Free'}</div>
                         </div>
                     </div>
@@ -1482,7 +1495,9 @@
                     <p class="text-zinc-500">Your application has been recorded. Our team updates this status as review, payment, and handover progress.</p>
                 </div>
             `;
-            document.getElementById('client-app-details-modal').classList.remove('hidden');
+            const appDetailsModal = document.getElementById('client-app-details-modal');
+            window.retranslateElement?.(appDetailsModal);
+            appDetailsModal.classList.remove('hidden');
         }
 
         function openClientReceiptModal(appId) {
@@ -1491,13 +1506,15 @@
             const dog = app.dog || {};
             const p = app.payment;
             document.getElementById('receipt-body').innerHTML = `
-                <div class="flex justify-between"><span class="text-zinc-500">Reference:</span><strong>${p.transaction_reference || '—'}</strong></div>
-                <div class="flex justify-between"><span class="text-zinc-500">Application:</span><strong>APP-${String(app.id).padStart(4, '0')}</strong></div>
-                <div class="flex justify-between"><span class="text-zinc-500">Dog:</span><strong>${dog.name || 'Dog'}</strong></div>
-                <div class="flex justify-between"><span class="text-zinc-500">Method:</span><strong>${p.payment_method}</strong></div>
-                <div class="flex justify-between"><span class="text-zinc-500">Amount Paid:</span><strong class="text-[#b4533c]">$${Number(p.amount).toLocaleString()}</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Reference:</span><strong data-no-translate>${p.transaction_reference || '—'}</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Application:</span><strong data-no-translate>APP-${String(app.id).padStart(4, '0')}</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Dog:</span><strong data-no-translate>${dog.name || 'Dog'}</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Method:</span><strong data-no-translate>${p.payment_method}</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Amount Paid:</span><strong class="text-[#b4533c]" data-no-translate>$${Number(p.amount).toLocaleString()}</strong></div>
             `;
-            document.getElementById('client-receipt-modal').classList.remove('hidden');
+            const receiptModal = document.getElementById('client-receipt-modal');
+            window.retranslateElement?.(receiptModal);
+            receiptModal.classList.remove('hidden');
         }
 
         function openClientFeedbackModal(appId) {
@@ -1540,7 +1557,9 @@
                     <div>• Explore other dogs that may suit your circumstances.</div>
                 </div>
             `;
-            document.getElementById('client-feedback-modal').classList.remove('hidden');
+            const feedbackModal = document.getElementById('client-feedback-modal');
+            window.retranslateElement?.(feedbackModal);
+            feedbackModal.classList.remove('hidden');
         }
 
         const appliedDogIdsSet = new Set(@json($appliedDogIds ?? []));
@@ -1566,7 +1585,9 @@
                     adoptBtn.onclick = null;
                 }
             }
-            document.getElementById('dog-detail-modal').classList.remove('hidden');
+            const dogModal = document.getElementById('dog-detail-modal');
+            window.retranslateElement?.(dogModal);
+            dogModal.classList.remove('hidden');
         }
 
         let activeClientDogCategory = @json($category ?? 'all');
@@ -1727,6 +1748,34 @@
         // Database-backed Notification Management
         const clientNotifCsrf = @json(csrf_token());
 
+        async function deleteClientApplicationInstant(appId, actionUrl) {
+            const card = document.querySelector(`[data-client-app-card="${appId}"]`);
+            const parent = card ? card.parentNode : null;
+            const nextSibling = card ? card.nextSibling : null;
+            if (card) {
+                card.remove();
+            }
+
+            try {
+                const res = await fetch(actionUrl, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': clientNotifCsrf,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    keepalive: true,
+                });
+                if (!res.ok) {
+                    throw new Error('Delete application failed');
+                }
+            } catch (e) {
+                if (card && parent) {
+                    parent.insertBefore(card, nextSibling);
+                }
+            }
+        }
+
         function updateNotifBadge(count) {
             const badge = document.getElementById('notif-badge');
             if (!badge) return;
@@ -1794,10 +1843,30 @@
                 sessionStorage.removeItem('client_dog_category');
                 const urlParams = new URLSearchParams(window.location.search);
                 const paramCat = urlParams.get('category');
-                if (paramCat && ['all', 'available', 'puppy', 'young', 'adult'].includes(paramCat)) {
+                const initialSearch = (clientSearchEl.value || '').trim();
+                if (paramCat && ['available', 'puppy', 'young', 'adult'].includes(paramCat)) {
                     filterClientDogs(paramCat);
+                } else if (initialSearch !== '') {
+                    applyClientDogFilters(true);
                 } else {
-                    filterClientDogs('all');
+                    // Server already rendered page 1; only update the count label & pagination without rebuilding cards
+                    const total = clientDogsList.length;
+                    const shown = Math.min(total, clientDogPageSize);
+                    const totalPages = Math.max(1, Math.ceil(total / clientDogPageSize));
+                    const countLabel = document.getElementById('client-dogs-count-label');
+                    if (countLabel) {
+                        countLabel.textContent = total === 0 ? '0 dogs' : `Showing 1-${shown} of ${total} dogs`;
+                        window.retranslateElement?.(countLabel);
+                    }
+                    const pagination = document.getElementById('client-dogs-pagination');
+                    if (pagination && totalPages > 1) {
+                        pagination.innerHTML = `
+                            <button type="button" onclick="changeClientDogPage(-1)" disabled class="px-4 py-2 rounded-full text-xs font-bold border border-stone-200 bg-white disabled:opacity-40 hover:bg-stone-50 transition">&larr; Previous</button>
+                            <span class="text-xs font-bold text-zinc-500">Page 1 of ${totalPages}</span>
+                            <button type="button" onclick="changeClientDogPage(1)" class="px-4 py-2 rounded-full text-xs font-bold border border-stone-200 bg-white disabled:opacity-40 hover:bg-stone-50 transition">Next &rarr;</button>
+                        `;
+                        window.retranslateElement?.(pagination);
+                    }
                 }
             }
 

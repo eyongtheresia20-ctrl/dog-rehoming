@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\AdoptionApplication;
+use App\Models\Concerns\HasAutoIncrementId;
 use App\Models\Dog;
 use App\Models\Payment;
 use App\Models\User;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use MongoDB\BSON\UTCDateTime;
 
 class DashboardController extends Controller
 {
@@ -58,10 +60,10 @@ class DashboardController extends Controller
     private function dehydrateApplications(EloquentCollection $applications): array
     {
         return $applications->map(fn (AdoptionApplication $app): array => [
-            'app' => $app->getAttributes(),
-            'dog' => $app->relationLoaded('dog') && $app->dog ? $app->dog->getAttributes() : null,
-            'user' => $app->relationLoaded('user') && $app->user ? $app->user->getAttributes() : null,
-            'payment' => $app->relationLoaded('payment') && $app->payment ? $app->payment->getAttributes() : null,
+            'app' => HasAutoIncrementId::cacheableAttributes($app),
+            'dog' => $app->relationLoaded('dog') && $app->dog ? HasAutoIncrementId::cacheableAttributes($app->dog) : null,
+            'user' => $app->relationLoaded('user') && $app->user ? HasAutoIncrementId::cacheableAttributes($app->user) : null,
+            'payment' => $app->relationLoaded('payment') && $app->payment ? HasAutoIncrementId::cacheableAttributes($app->payment) : null,
         ])->values()->all();
     }
 
@@ -102,93 +104,45 @@ class DashboardController extends Controller
     }
 
     /**
-     * Fetch applications + dog, applicant user, and payment in a single SQL LEFT JOIN round-trip.
+     * Fetch applications + dog, applicant user, and payment via MongoDB eager loading.
      *
      * @return list<array<string, mixed>>
      */
     private function fetchDehydratedApplications(?int $clientUserId = null, ?User $providerUser = null, ?int $limit = null): array
     {
-        $query = DB::table('adoption_applications as a')
-            ->leftJoin('dogs as d', 'd.id', '=', 'a.dog_id')
-            ->leftJoin('users as u', 'u.id', '=', 'a.user_id')
-            ->leftJoin('payments as p', 'p.adoption_application_id', '=', 'a.id')
-            ->select([
-                'a.*',
-                'd.id as __dog_id',
-                'd.name as __dog_name',
-                'd.breed as __dog_breed',
-                'd.gender as __dog_gender',
-                'd.age as __dog_age',
-                'd.date_of_birth as __dog_date_of_birth',
-                'd.city as __dog_city',
-                'd.country as __dog_country',
-                'd.address as __dog_address',
-                'd.image as __dog_image',
-                'd.adoption_fee as __dog_adoption_fee',
-                'd.status as __dog_status',
-                'd.provider_name as __dog_provider_name',
-                'd.user_id as __dog_user_id',
-                'u.id as __user_id',
-                'u.name as __user_name',
-                'u.email as __user_email',
-                'u.role as __user_role',
-                'p.id as __pay_id',
-                'p.adoption_application_id as __pay_adoption_application_id',
-                'p.user_id as __pay_user_id',
-                'p.dog_id as __pay_dog_id',
-                'p.amount as __pay_amount',
-                'p.payment_method as __pay_payment_method',
-                'p.transaction_reference as __pay_transaction_reference',
-                'p.payment_account_details as __pay_payment_account_details',
-                'p.provider_instructions as __pay_provider_instructions',
-                'p.account_sent_at as __pay_account_sent_at',
-                'p.client_submitted_at as __pay_client_submitted_at',
-                'p.status as __pay_status',
-                'p.paid_at as __pay_paid_at',
-            ])
-            ->orderByDesc('a.created_at');
+        $query = AdoptionApplication::with(['dog', 'user', 'payment'])->latest();
 
         if ($clientUserId !== null) {
-            $query->where('a.user_id', $clientUserId);
+            $query->where('user_id', (int) $clientUserId)
+                ->whereNull('client_deleted_at');
         }
 
         if ($providerUser !== null && ! $providerUser->isAdmin()) {
-            $query->where(function ($q) use ($providerUser): void {
-                $q->where('d.user_id', $providerUser->id)
-                    ->orWhere('d.provider_name', $providerUser->name);
-            });
+            $providerDogIds = Dog::withTrashed()
+                ->where(function ($q) use ($providerUser): void {
+                    $q->where('user_id', (int) $providerUser->id)
+                        ->orWhere(function ($legacy) use ($providerUser): void {
+                            $legacy->whereNull('user_id')
+                                ->where('provider_name', $providerUser->name);
+                        });
+                })
+                ->get(['_id'])
+                ->map(static fn (Dog $dog): int => (int) $dog->id)
+                ->all();
+
+            if ($providerDogIds === []) {
+                return [];
+            }
+
+            $query->whereIn('dog_id', $providerDogIds)
+                ->whereNull('provider_deleted_at');
         }
 
         if ($limit !== null) {
             $query->limit($limit);
         }
 
-        return $query->get()->map(static function (object $row): array {
-            $attrs = (array) $row;
-            $app = [];
-            $dogAttrs = [];
-            $userAttrs = [];
-            $payAttrs = [];
-
-            foreach ($attrs as $key => $val) {
-                if (str_starts_with($key, '__dog_')) {
-                    $dogAttrs[substr($key, 6)] = $val;
-                } elseif (str_starts_with($key, '__user_')) {
-                    $userAttrs[substr($key, 7)] = $val;
-                } elseif (str_starts_with($key, '__pay_')) {
-                    $payAttrs[substr($key, 6)] = $val;
-                } else {
-                    $app[$key] = $val;
-                }
-            }
-
-            return [
-                'app' => $app,
-                'dog' => isset($dogAttrs['id']) && $dogAttrs['id'] !== null ? $dogAttrs : null,
-                'user' => isset($userAttrs['id']) && $userAttrs['id'] !== null ? $userAttrs : null,
-                'payment' => isset($payAttrs['id']) && $payAttrs['id'] !== null ? $payAttrs : null,
-            ];
-        })->values()->all();
+        return $this->dehydrateApplications($query->get());
     }
 
     /**
@@ -197,9 +151,9 @@ class DashboardController extends Controller
     private function cachedClientApplications(int $userId): EloquentCollection
     {
         $ver = $this->scopeVersion('ver_apps', 'ver_dogs');
-        $dehydrated = Cache::remember(
+        $dehydrated = Cache::flexible(
             "client_apps_v{$ver}_u{$userId}",
-            self::CACHE_TTL_SECONDS,
+            [300, 86400],
             fn (): array => $this->fetchDehydratedApplications($userId)
         );
 
@@ -212,13 +166,13 @@ class DashboardController extends Controller
     private function cachedAvailableDogs(): EloquentCollection
     {
         $ver = $this->scopeVersion('ver_dogs');
-        $rows = Cache::remember(
+        $rows = Cache::flexible(
             "client_avail_dogs_v{$ver}",
-            self::CACHE_TTL_SECONDS,
+            [300, 86400],
             fn (): array => Dog::available()
                 ->latest()
                 ->get()
-                ->map(fn (Dog $dog): array => $dog->getAttributes())
+                ->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))
                 ->all()
         );
 
@@ -231,16 +185,16 @@ class DashboardController extends Controller
     private function cachedMapDogs(): EloquentCollection
     {
         $ver = $this->scopeVersion('ver_dogs');
-        $rows = Cache::remember(
+        $rows = Cache::flexible(
             "map_dogs_v{$ver}",
-            self::CACHE_TTL_SECONDS,
+            [300, 86400],
             fn (): array => Dog::whereIn('status', ['available', 'pending'])
                 ->latest()
                 ->get([
-                    'id', 'name', 'breed', 'age', 'city', 'country', 'address',
+                    '_id', 'name', 'breed', 'age', 'city', 'country', 'address',
                     'latitude', 'longitude', 'image', 'adoption_fee', 'provider_name', 'status',
                 ])
-                ->map(fn (Dog $dog): array => $dog->getAttributes())
+                ->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))
                 ->all()
         );
 
@@ -257,9 +211,9 @@ class DashboardController extends Controller
         $verNotifs = $this->scopeVersion('ver_notifs');
 
         if (! $withRows) {
-            $unreadCount = (int) Cache::remember(
+            $unreadCount = (int) Cache::flexible(
                 "notif_unread_v{$verNotifs}_u{$user->id}",
-                self::CACHE_TTL_SECONDS,
+                [300, 86400],
                 fn (): int => UserNotification::where('user_id', $user->id)
                     ->whereNull('read_at')
                     ->count()
@@ -290,47 +244,16 @@ class DashboardController extends Controller
         $dehydrated = Cache::remember(
             "notif_rows_v{$verRows}_u{$user->id}",
             self::CACHE_TTL_SECONDS,
-            static fn (): array => DB::table('user_notifications as n')
-                ->leftJoin('dogs as d', 'd.id', '=', 'n.dog_id')
-                ->leftJoin('adoption_applications as a', 'a.id', '=', 'n.application_id')
-                ->where('n.user_id', $user->id)
-                ->select([
-                    'n.*',
-                    'd.id as __dog_id',
-                    'd.name as __dog_name',
-                    'd.breed as __dog_breed',
-                    'd.age as __dog_age',
-                    'd.city as __dog_city',
-                    'd.image as __dog_image',
-                    'a.id as __app_id',
-                    'a.dog_id as __app_dog_id',
-                    'a.status as __app_status',
-                ])
-                ->orderByDesc('n.created_at')
+            static fn (): array => UserNotification::with(['dog', 'application'])
+                ->where('user_id', (int) $user->id)
+                ->latest()
                 ->limit(50)
                 ->get()
-                ->map(static function (object $row): array {
-                    $attrs = (array) $row;
-                    $notif = [];
-                    $dogAttrs = [];
-                    $appAttrs = [];
-
-                    foreach ($attrs as $key => $val) {
-                        if (str_starts_with($key, '__dog_')) {
-                            $dogAttrs[substr($key, 6)] = $val;
-                        } elseif (str_starts_with($key, '__app_')) {
-                            $appAttrs[substr($key, 6)] = $val;
-                        } else {
-                            $notif[$key] = $val;
-                        }
-                    }
-
-                    return [
-                        'notif' => $notif,
-                        'dog' => isset($dogAttrs['id']) && $dogAttrs['id'] !== null ? $dogAttrs : null,
-                        'application' => isset($appAttrs['id']) && $appAttrs['id'] !== null ? $appAttrs : null,
-                    ];
-                })
+                ->map(static fn (UserNotification $notif): array => [
+                    'notif' => HasAutoIncrementId::cacheableAttributes($notif),
+                    'dog' => $notif->dog ? HasAutoIncrementId::cacheableAttributes($notif->dog) : null,
+                    'application' => $notif->application ? HasAutoIncrementId::cacheableAttributes($notif->application) : null,
+                ])
                 ->values()
                 ->all()
         );
@@ -386,6 +309,7 @@ class DashboardController extends Controller
         $unreadNotificationsCount = $notifData['unreadCount'];
 
         $activeTab = 'home';
+        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} opened Client Dashboard.");
 
         return view('dashboard.client', compact(
             'user',
@@ -435,6 +359,7 @@ class DashboardController extends Controller
         $unreadNotificationsCount = $notifData['unreadCount'];
 
         $activeTab = 'adoption';
+        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} viewed My Applications.");
 
         return view('dashboard.client', compact(
             'user',
@@ -468,27 +393,33 @@ class DashboardController extends Controller
 
         $verDogs = $this->scopeVersion('ver_dogs');
         $verApps = $this->scopeVersion('ver_apps');
-        $dogRows = Cache::remember(
+        $dogRows = Cache::flexible(
             "client_catalog_v{$verDogs}",
-            self::CACHE_TTL_SECONDS,
-            fn (): array => Dog::orderByRaw("CASE WHEN status = 'available' THEN 0 WHEN status = 'pending' THEN 1 ELSE 2 END")
-                ->latest()
+            [300, 86400],
+            fn (): array => Dog::latest()
                 ->get()
-                ->map(fn (Dog $dog): array => $dog->getAttributes())
+                ->sortBy(static fn (Dog $dog): int => match ($dog->status) {
+                    'available' => 0,
+                    'pending' => 1,
+                    default => 2,
+                })
+                ->values()
+                ->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))
                 ->all()
         );
         $dogs = Dog::hydrate($dogRows);
         $activeTab = 'dogs';
 
         // Lean lookup for Applied badges without hydrating full application relations
-        $appliedDogIds = Cache::remember(
+        $appliedDogIds = Cache::flexible(
             "client_applied_v{$verApps}_u{$user->id}",
-            self::CACHE_TTL_SECONDS,
+            [300, 86400],
             fn (): array => AdoptionApplication::where('user_id', $user->id)->pluck('dog_id')->all()
         );
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
+        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} browsed Dogs catalog.");
 
         return view('dashboard.client', compact(
             'user',
@@ -519,6 +450,7 @@ class DashboardController extends Controller
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
+        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} opened Live Dog Map.");
 
         return view('dashboard.client', compact(
             'user',
@@ -544,6 +476,7 @@ class DashboardController extends Controller
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
+        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} opened Profile Settings.");
 
         return view('dashboard.client', compact(
             'user',
@@ -577,6 +510,7 @@ class DashboardController extends Controller
         $notifData = $this->loadUserNotifications($user, true);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
+        ActivityLog::record($user, 'notifications_viewed', 'notifications', "{$user->name} opened Notifications.");
 
         return view('dashboard.client', compact(
             'user',
@@ -606,7 +540,10 @@ class DashboardController extends Controller
             'city' => $validated['city'] ?? $user->city,
         ]);
 
-        ActivityLog::record($user, 'profile_updated', 'profile', "{$user->name} updated client profile details.", User::class, $user->id);
+        $ipAddress = $request->ip();
+        defer(static function () use ($user, $ipAddress): void {
+            ActivityLog::record($user, 'profile_updated', 'profile', "{$user->name} updated client profile details.", User::class, $user->id, [], $ipAddress);
+        });
 
         return redirect()->route('client.profile')->with('success', 'Profile settings updated successfully!');
     }
@@ -630,7 +567,10 @@ class DashboardController extends Controller
             ? Dog::query()
             : Dog::where(function ($query) use ($user) {
                 $query->where('user_id', $user->id)
-                    ->orWhere('provider_name', $user->name);
+                    ->orWhere(function ($legacy) use ($user): void {
+                        $legacy->whereNull('user_id')
+                            ->where('provider_name', $user->name);
+                    });
             });
 
         $totalDogsCount = 0;
@@ -653,26 +593,27 @@ class DashboardController extends Controller
 
         if ($activeTab === 'home') {
             $stats = Cache::remember("provider_home_v{$verDogsApps}_u{$user->id}", self::CACHE_TTL_SECONDS, function () use ($dogsQuery): array {
-                $row = (clone $dogsQuery)
-                    ->toBase()
-                    ->selectRaw("COUNT(*) as total_count, SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available_count, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count, SUM(CASE WHEN status = 'rehomed' THEN 1 ELSE 0 END) as rehomed_count")
-                    ->first();
-
-                $appStats = AdoptionApplication::whereIn('dog_id', (clone $dogsQuery)->select('id'))
-                    ->toBase()
-                    ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count, SUM(CASE WHEN status = 'under_review' THEN 1 ELSE 0 END) as under_review_count, SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved_count, SUM(CASE WHEN status IN ('rejected', 'declined') THEN 1 ELSE 0 END) as rejected_count, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count")
-                    ->first();
+                $providerDogs = (clone $dogsQuery)->get(['_id', 'status']);
+                $allProviderDogIds = (clone $dogsQuery)->withTrashed()
+                    ->get(['_id'])
+                    ->map(static fn (Dog $dog): int => (int) $dog->id)
+                    ->all();
+                $appStatuses = $allProviderDogIds !== []
+                    ? AdoptionApplication::whereIn('dog_id', $allProviderDogIds)
+                        ->whereNull('provider_deleted_at')
+                        ->pluck('status')
+                    : collect();
 
                 return [
-                    'totalDogsCount' => (int) ($row->total_count ?? 0),
-                    'availableDogsCount' => (int) ($row->available_count ?? 0),
-                    'pendingDogsCount' => (int) ($row->pending_count ?? 0),
-                    'rehomedDogsCount' => (int) ($row->rehomed_count ?? 0),
-                    'pendingAppsCount' => (int) ($appStats->pending_count ?? 0),
-                    'underReviewAppsCount' => (int) ($appStats->under_review_count ?? 0),
-                    'approvedAppsCount' => (int) ($appStats->approved_count ?? 0),
-                    'rejectedAppsCount' => (int) ($appStats->rejected_count ?? 0),
-                    'completedAppsCount' => (int) ($appStats->completed_count ?? 0),
+                    'totalDogsCount' => $providerDogs->count(),
+                    'availableDogsCount' => $providerDogs->where('status', 'available')->count(),
+                    'pendingDogsCount' => $providerDogs->where('status', 'pending')->count(),
+                    'rehomedDogsCount' => $providerDogs->where('status', 'rehomed')->count(),
+                    'pendingAppsCount' => $appStatuses->filter(static fn ($s): bool => $s === 'pending')->count(),
+                    'underReviewAppsCount' => $appStatuses->filter(static fn ($s): bool => $s === 'under_review')->count(),
+                    'approvedAppsCount' => $appStatuses->filter(static fn ($s): bool => $s === 'approved')->count(),
+                    'rejectedAppsCount' => $appStatuses->filter(static fn ($s): bool => in_array($s, ['rejected', 'declined'], true))->count(),
+                    'completedAppsCount' => $appStatuses->filter(static fn ($s): bool => $s === 'completed')->count(),
                 ];
             });
 
@@ -682,8 +623,8 @@ class DashboardController extends Controller
             $dogRows = Cache::remember(
                 "provider_dogs_v{$verDogs}_u{$user->id}_s{$searchKey}",
                 self::CACHE_TTL_SECONDS,
-                fn (): array => (clone $dogsQuery)->search($search)->latest()->get()
-                    ->map(fn (Dog $dog): array => $dog->getAttributes())
+                fn (): array => (clone $dogsQuery)->searchTerm($search)->latest()->get()
+                    ->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))
                     ->all()
             );
             $dogs = Dog::hydrate($dogRows);
@@ -699,6 +640,22 @@ class DashboardController extends Controller
         $notifData = $this->loadUserNotifications($user, $activeTab === 'notifications');
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
+
+        if ($user->isProvider()) {
+            $tabDesc = match ($activeTab) {
+                'dogs' => 'opened Listed Dogs',
+                'applications' => 'viewed Adoption Applications',
+                'profile' => 'opened Profile Settings',
+                'notifications' => 'opened Notifications',
+                default => 'opened Provider Dashboard',
+            };
+            ActivityLog::record(
+                $user,
+                $activeTab === 'notifications' ? 'notifications_viewed' : 'page_viewed',
+                $activeTab === 'notifications' ? 'notifications' : 'navigation',
+                "{$user->name} {$tabDesc}."
+            );
+        }
 
         return view('dashboard.provider', compact(
             'user',
@@ -782,7 +739,10 @@ class DashboardController extends Controller
         Dog::where('user_id', $user->id)->update([
             'provider_name' => $validated['name'],
         ]);
-        ActivityLog::record($user, 'profile_updated', 'profile', "{$user->name} updated provider profile details.", User::class, $user->id);
+        $ipAddress = $request->ip();
+        defer(static function () use ($user, $ipAddress): void {
+            ActivityLog::record($user, 'profile_updated', 'profile', "{$user->name} updated provider profile details.", User::class, $user->id, [], $ipAddress);
+        });
         $this->clearDashboardCaches();
 
         return redirect()->route('provider.profile')->with('success', 'Profile settings updated successfully!');
@@ -1133,13 +1093,18 @@ class DashboardController extends Controller
     }
 
     /**
-     * Ensure the authenticated provider owns the given dog or is an admin.
+     * Ensure the authenticated dog provider owns the given dog.
+     * Administrators have read-only oversight and cannot mutate provider dogs.
      */
     private function ensureProviderOwnsDog(User $user, Dog $dog): void
     {
-        $ownsDog = $user->isAdmin()
-            || $dog->user_id === $user->id
-            || $dog->provider_name === $user->name;
+        if (! $user->isProvider()) {
+            abort(403, 'Only the owning dog provider can modify or delete this listing.');
+        }
+
+        $ownsDog = $dog->user_id !== null
+            ? (int) $dog->user_id === (int) $user->id
+            : $dog->provider_name === $user->name;
 
         if (! $ownsDog) {
             abort(403, 'Unauthorized action.');
@@ -1152,6 +1117,9 @@ class DashboardController extends Controller
     public function providerStoreDog(Request $request): RedirectResponse|JsonResponse
     {
         $user = Auth::user();
+        if (! $user || ! $user->isProvider()) {
+            abort(403, 'Only dog providers can add dog listings.');
+        }
         $validated = $this->validateDogPayload($request);
         $ageData = $this->resolveAgeAndCategory($validated);
         $media = $this->storeDogMedia($request, $validated);
@@ -1275,48 +1243,28 @@ class DashboardController extends Controller
     }
 
     /**
-     * Delete a dog listing atomically and record an activity log entry.
+     * Soft-delete a dog listing so it disappears from active spaces while remaining archived in the database.
      */
     private function performDogDeletion(User $actor, int $dogId, bool $requireOwnership): string
     {
-        if (DB::getDriverName() === 'pgsql') {
-            $deleted = $requireOwnership && ! $actor->isAdmin()
-                ? DB::selectOne(
-                    'DELETE FROM dogs WHERE id = ? AND (user_id = ? OR provider_name = ?) RETURNING id, name',
-                    [$dogId, $actor->id, $actor->name]
-                )
-                : DB::selectOne(
-                    'DELETE FROM dogs WHERE id = ? RETURNING id, name',
-                    [$dogId]
-                );
-
-            if (! $deleted) {
-                if ($requireOwnership && Dog::whereKey($dogId)->exists()) {
-                    abort(403, 'Unauthorized action.');
-                }
-
-                abort(404);
-            }
-
-            $name = (string) $deleted->name;
-        } else {
-            $dog = Dog::findOrFail($dogId);
-            if ($requireOwnership) {
-                $this->ensureProviderOwnsDog($actor, $dog);
-            }
-            $name = $dog->name;
-            $dog->delete();
+        $dog = Dog::findOrFail($dogId);
+        if ($requireOwnership) {
+            $this->ensureProviderOwnsDog($actor, $dog);
         }
 
-        $dogCode = sprintf('DOG-%04d', $dogId);
+        $name = $dog->name;
+        $dogCode = $dog->formattedCode();
+        $dog->delete();
+
         ActivityLog::record(
             $actor,
             'dog_deleted',
             'dogs',
-            "{$actor->name} deleted dog listing '{$name}' ({$dogCode}).",
+            "{$actor->name} deleted dog '{$name}' ({$dogCode}) from the platform (preserved in database).",
             Dog::class,
             $dogId
         );
+        UserNotification::notifyDogDeleted($dog, $actor);
         $this->clearDashboardCaches();
 
         return $name;
@@ -1328,6 +1276,9 @@ class DashboardController extends Controller
     public function providerDeleteDog(Request $request, int $dog): RedirectResponse|JsonResponse
     {
         $user = Auth::user();
+        if (! $user || ! $user->isProvider()) {
+            abort(403, 'Only the owning dog provider can delete this listing.');
+        }
         $name = $this->performDogDeletion($user, $dog, true);
 
         if ($request->expectsJson()) {
@@ -1428,11 +1379,11 @@ class DashboardController extends Controller
             $actor,
             'application_updated',
             'applications',
-            "{$actor->name} marked {$application->formattedCode()} ({$applicantName} for ".($dog?->name ?? 'Dog').") as {$statusLabel}.{$dogStateNote}",
+            "{$actor->name} clicked {$statusLabel} on {$application->formattedCode()} ({$applicantName} for ".($dog?->name ?? 'Dog').").{$dogStateNote}",
             AdoptionApplication::class,
             $application->id
         );
-        UserNotification::notifyApplicationDecision($application, $statusLabel, $dogStateNote);
+        UserNotification::notifyApplicationDecision($application, $statusLabel, $dogStateNote, $actor);
         $this->clearDashboardCaches();
 
         if ($request->expectsJson()) {
@@ -1458,36 +1409,18 @@ class DashboardController extends Controller
      */
     private function buildAdminActivitySeries(): array
     {
-        $cutoff = now()->subMonths(5)->startOfMonth()->toDateTimeString();
+        $cutoff = now()->subMonths(5)->startOfMonth();
 
-        $rows = DB::select(
-            "SELECT 'dogs' AS kind, created_at FROM dogs WHERE created_at >= ?
-             UNION ALL
-             SELECT 'applications' AS kind, created_at FROM adoption_applications WHERE created_at >= ?
-             UNION ALL
-             SELECT 'users' AS kind, created_at FROM users WHERE created_at >= ?
-             UNION ALL
-             SELECT 'events' AS kind, created_at FROM activity_logs WHERE created_at >= ?",
-            [$cutoff, $cutoff, $cutoff, $cutoff]
-        );
+        $parseDates = static fn ($items) => $items
+            ->filter()
+            ->map(static fn ($dt): Carbon => $dt instanceof UTCDateTime
+                ? Carbon::instance($dt->toDateTime())
+                : Carbon::parse($dt));
 
-        $grouped = [
-            'dogs' => [],
-            'applications' => [],
-            'users' => [],
-            'events' => [],
-        ];
-
-        foreach ($rows as $row) {
-            if (! empty($row->created_at)) {
-                $grouped[$row->kind][] = Carbon::parse($row->created_at);
-            }
-        }
-
-        $dogDates = collect($grouped['dogs']);
-        $appDates = collect($grouped['applications']);
-        $userDates = collect($grouped['users']);
-        $logDates = collect($grouped['events']);
+        $dogDates = $parseDates(Dog::withTrashed()->where('created_at', '>=', $cutoff)->pluck('created_at'));
+        $appDates = $parseDates(AdoptionApplication::where('created_at', '>=', $cutoff)->pluck('created_at'));
+        $userDates = $parseDates(User::withTrashed()->where('created_at', '>=', $cutoff)->pluck('created_at'));
+        $logDates = $parseDates(ActivityLog::where('created_at', '>=', $cutoff)->pluck('created_at'));
 
         $bucketSummary = function (int $dogs, int $apps, int $users, int $events): string {
             return "{$apps} ".($apps === 1 ? 'application' : 'applications')
@@ -1549,11 +1482,84 @@ class DashboardController extends Controller
     public function providerUpdateApplication(Request $request, AdoptionApplication $application): RedirectResponse|JsonResponse
     {
         $user = Auth::user();
-        if (! $user) {
-            abort(403);
+        if (! $user || ! $user->isProvider()) {
+            abort(403, 'Only the owning dog provider can update application status.');
         }
 
+        $application->loadMissing('dog');
+        if (! $application->dog) {
+            abort(403, 'Unauthorized action.');
+        }
+        $this->ensureProviderOwnsDog($user, $application->dog);
+
         return $this->applyApplicationDecision($request, $application, $user);
+    }
+
+    /**
+     * Remove an adoption application from the client's own space only (preserved in database and logged for Admin).
+     */
+    public function clientDeleteApplication(Request $request, AdoptionApplication $application): RedirectResponse|JsonResponse
+    {
+        $user = Auth::user();
+        if (! $user || ! $user->isClient() || (int) $application->user_id !== (int) $user->id) {
+            abort(403, 'You can only remove your own adoption applications.');
+        }
+
+        $application->loadMissing('dog');
+        $application->update(['client_deleted_at' => now()]);
+
+        $dogName = $application->dog?->name ?? 'Dog';
+        ActivityLog::record(
+            $user,
+            'application_deleted',
+            'applications',
+            "{$user->name} deleted application {$application->formattedCode()} (for {$dogName}) from their space (preserved in database).",
+            AdoptionApplication::class,
+            $application->id
+        );
+        $this->clearDashboardCaches('ver_apps', 'ver_activity');
+
+        if ($request->expectsJson()) {
+            return response()->json(['deleted' => true, 'id' => $application->id]);
+        }
+
+        return redirect()->route('client.adoption')->with('success', "Application {$application->formattedCode()} removed from your page.");
+    }
+
+    /**
+     * Remove an adoption application from the dog provider's own space only (preserved in database and logged for Admin).
+     */
+    public function providerDeleteApplication(Request $request, AdoptionApplication $application): RedirectResponse|JsonResponse
+    {
+        $user = Auth::user();
+        if (! $user || ! $user->isProvider()) {
+            abort(403, 'Only the owning dog provider can remove this application from their space.');
+        }
+
+        $application->loadMissing('dog');
+        if (! $application->dog) {
+            abort(403, 'Unauthorized action.');
+        }
+        $this->ensureProviderOwnsDog($user, $application->dog);
+
+        $application->update(['provider_deleted_at' => now()]);
+
+        $applicantName = $application->full_name ?? $application->applicant_name ?? 'Applicant';
+        ActivityLog::record(
+            $user,
+            'application_deleted',
+            'applications',
+            "{$user->name} deleted application {$application->formattedCode()} ({$applicantName} for {$application->dog->name}) from their space (preserved in database).",
+            AdoptionApplication::class,
+            $application->id
+        );
+        $this->clearDashboardCaches('ver_apps', 'ver_activity');
+
+        if ($request->expectsJson()) {
+            return response()->json(['deleted' => true, 'id' => $application->id]);
+        }
+
+        return redirect()->route('provider.applications')->with('success', "Application {$application->formattedCode()} removed from your page.");
     }
 
     /**
@@ -1708,27 +1714,17 @@ class DashboardController extends Controller
         $verAppsGraph = "{$verApps}_{$verDogs}_{$verUsers}";
 
         $counts = Cache::remember("admin_counts_v{$ver}", self::CACHE_TTL_SECONDS, static function (): array {
-            $countRow = DB::selectOne(
-                "SELECT
-                    (SELECT COUNT(*) FROM dogs) AS total_dogs,
-                    (SELECT COUNT(*) FROM users WHERE role = 'client') AS total_clients,
-                    (SELECT COUNT(*) FROM users WHERE role = 'provider') AS total_providers,
-                    (SELECT COUNT(*) FROM users WHERE role = 'admin') AS total_admins,
-                    (SELECT COUNT(*) FROM users WHERE role IN ('client', 'provider')) AS total_users,
-                    (SELECT COUNT(*) FROM adoption_applications) AS total_applications,
-                    (SELECT COUNT(*) FROM adoption_applications WHERE status IN ('pending', 'under_review')) AS pending_applications,
-                    (SELECT COUNT(*) FROM activity_logs) AS total_logs"
-            );
-
             return [
-                'totalDogs' => (int) ($countRow->total_dogs ?? 0),
-                'totalClients' => (int) ($countRow->total_clients ?? 0),
-                'totalProviders' => (int) ($countRow->total_providers ?? 0),
-                'totalAdmins' => (int) ($countRow->total_admins ?? 0),
-                'totalUsers' => (int) ($countRow->total_users ?? 0),
-                'totalApplications' => (int) ($countRow->total_applications ?? 0),
-                'pendingApplications' => (int) ($countRow->pending_applications ?? 0),
-                'totalLogs' => (int) ($countRow->total_logs ?? 0),
+                'totalDogs' => Dog::count(),
+                'deletedDogsCount' => Dog::onlyTrashed()->count(),
+                'totalClients' => User::where('role', 'client')->count(),
+                'totalProviders' => User::where('role', 'provider')->count(),
+                'totalAdmins' => User::where('role', 'admin')->count(),
+                'totalUsers' => User::whereIn('role', ['client', 'provider'])->count(),
+                'deletedUsersCount' => User::onlyTrashed()->count(),
+                'totalApplications' => AdoptionApplication::count(),
+                'pendingApplications' => AdoptionApplication::whereIn('status', ['pending', 'under_review'])->count(),
+                'totalLogs' => ActivityLog::count(),
             ];
         });
 
@@ -1736,7 +1732,7 @@ class DashboardController extends Controller
             ? Dog::hydrate(Cache::remember(
                 "admin_dogs_v{$verDogs}",
                 self::CACHE_TTL_SECONDS,
-                fn (): array => Dog::latest()->get()->map(fn (Dog $dog): array => $dog->getAttributes())->all()
+                fn (): array => Dog::latest()->get()->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))->all()
             ))
             : collect();
 
@@ -1744,7 +1740,7 @@ class DashboardController extends Controller
             ? User::hydrate(Cache::remember(
                 "admin_users_v{$verUsers}",
                 self::CACHE_TTL_SECONDS,
-                fn (): array => User::latest()->get()->map(fn (User $account): array => $account->getAttributes())->all()
+                fn (): array => User::where('role', '!=', 'admin')->latest()->get()->map(fn (User $account): array => HasAutoIncrementId::cacheableAttributes($account))->all()
             ))
             : collect();
 
@@ -1767,14 +1763,14 @@ class DashboardController extends Controller
                 "admin_logs_v{$verAct}",
                 self::CACHE_TTL_SECONDS,
                 fn (): array => ActivityLog::latest()->limit(200)->get()
-                    ->map(fn (ActivityLog $log): array => $log->getAttributes())
+                    ->map(fn (ActivityLog $log): array => HasAutoIncrementId::cacheableAttributes($log))
                     ->all()
             )),
             'notifications' => ActivityLog::hydrate(Cache::remember(
                 "admin_notif_logs_v{$verAct}",
                 self::CACHE_TTL_SECONDS,
                 fn (): array => ActivityLog::latest()->limit(40)->get()
-                    ->map(fn (ActivityLog $log): array => $log->getAttributes())
+                    ->map(fn (ActivityLog $log): array => HasAutoIncrementId::cacheableAttributes($log))
                     ->all()
             )),
             default => collect(),
@@ -1875,7 +1871,7 @@ class DashboardController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'in:client,provider,admin'],
+            'role' => ['required', 'in:client,provider'],
             'password' => ['required', 'string', 'min:8'],
             'phone_country_code' => ['nullable', 'string', 'max:10'],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -1923,8 +1919,12 @@ class DashboardController extends Controller
             abort(403);
         }
 
+        if ($user->id === $admin->id || $user->isAdmin()) {
+            abort(403, 'Administrators cannot manage administrator accounts.');
+        }
+
         $validated = $request->validate([
-            'role' => ['required', 'in:client,provider,admin'],
+            'role' => ['required', 'in:client,provider'],
         ]);
 
         $previousRole = $user->role;
@@ -1965,6 +1965,10 @@ class DashboardController extends Controller
             return redirect()->back()->withErrors(['user' => 'You cannot delete your own administrator account.']);
         }
 
+        if ($user->isAdmin()) {
+            abort(403, 'Administrators cannot manage administrator accounts.');
+        }
+
         $name = $user->name;
         $deletedId = $user->id;
         $user->delete();
@@ -1986,128 +1990,54 @@ class DashboardController extends Controller
     }
 
     /**
-     * Update an adoption application status from Admin Dashboard.
+     * Administrators have read-only access to adoption applications.
      */
     public function adminUpdateApplication(Request $request, AdoptionApplication $application): RedirectResponse|JsonResponse
     {
-        $admin = Auth::user();
-        if (! $admin?->isAdmin()) {
-            abort(403);
-        }
-
-        return $this->applyApplicationDecision($request, $application, $admin);
+        abort(403, 'Administrators have read-only access to adoption applications.');
     }
 
     /**
-     * Update any dog's details and status from the Admin Dashboard.
+     * Administrators have read-only access to dog listings.
      */
     public function adminUpdateDog(Request $request, Dog $dog): RedirectResponse|JsonResponse
     {
-        $admin = Auth::user();
-        if (! $admin?->isAdmin()) {
-            abort(403);
-        }
-
-        $validated = $this->validateDogPayload($request);
-        $ageData = $this->resolveAgeAndCategory($validated, $dog);
-        $media = $this->storeDogMedia($request, $validated, $dog);
-        $cityChanged = Str::lower(trim((string) $validated['city'])) !== Str::lower(trim((string) $dog->city))
-            || Str::lower(trim((string) ($validated['country'] ?? ''))) !== Str::lower(trim((string) ($dog->country ?? '')));
-        $coords = ($cityChanged || is_numeric($validated['latitude'] ?? null) || ! $dog->latitude || ! $dog->longitude)
-            ? $this->resolveCoordinates(
-                $validated['city'] ?? null,
-                $validated['address'] ?? $dog->address,
-                $validated['latitude'] ?? null,
-                $validated['longitude'] ?? null,
-                $validated['country'] ?? $dog->country
-            )
-            : ['latitude' => $dog->latitude, 'longitude' => $dog->longitude];
-
-        $previousStatus = $dog->status;
-        $dog->update([
-            'name' => $validated['name'],
-            'breed' => $validated['breed'],
-            'gender' => $validated['gender'] ?? $dog->gender ?? 'Male',
-            'date_of_birth' => $validated['date_of_birth'] ?? $dog->date_of_birth,
-            'age' => $ageData['age'],
-            'size' => $validated['size'] ?? $dog->size ?? 'Medium',
-            'color' => $validated['color'] ?? $dog->color,
-            'weight' => $validated['weight'] ?? $dog->weight,
-            'category' => $ageData['category'],
-            'city' => $validated['city'],
-            'country' => $validated['country'] ?? $dog->country,
-            'address' => $validated['address'] ?? $dog->address,
-            'latitude' => $coords['latitude'],
-            'longitude' => $coords['longitude'],
-            'status' => $validated['status'] ?? $dog->status,
-            'adoption_fee' => $validated['adoption_fee'] ?? $dog->adoption_fee ?? 250,
-            'image' => $media['image'],
-            'photos' => $media['photos'],
-            'video_url' => $media['video_url'],
-            'description' => $validated['description'],
-            'vaccinated' => $request->boolean('vaccinated'),
-            'dewormed' => $request->boolean('dewormed'),
-            'microchipped' => $request->boolean('microchipped'),
-            'neutered' => $request->boolean('neutered'),
-            'medical_conditions' => $validated['medical_conditions'] ?? $dog->medical_conditions,
-        ]);
-
-        ActivityLog::record($admin, 'dog_updated', 'dogs', "{$admin->name} modified dog '{$dog->name}' ({$dog->formattedCode()}).", Dog::class, $dog->id);
-        if ($previousStatus !== 'available' && $dog->status === 'available') {
-            UserNotification::notifyDogAvailable($dog, $admin, false);
-        }
-        $this->clearDashboardCaches();
-
-        if ($request->expectsJson()) {
-            return response()->json(['saved' => true, 'dog' => $dog]);
-        }
-
-        return redirect()->route('admin.dogs')
-            ->with('success', "Dog '{$dog->name}' updated in the database!");
+        abort(403, 'Administrators have read-only access to dog listings.');
     }
 
     /**
-     * Update a dog's status directly from Admin Dashboard.
+     * Administrators cannot modify dog states.
      */
     public function adminUpdateDogStatus(Request $request, Dog $dog): RedirectResponse|JsonResponse
     {
-        $admin = Auth::user();
-        if (! $admin?->isAdmin()) {
-            abort(403);
-        }
-
-        $validated = $request->validate([
-            'status' => ['required', 'in:available,pending,rehomed'],
-        ]);
-
-        $previousStatus = $dog->status;
-        $dog->update(['status' => $validated['status']]);
-        ActivityLog::record($admin, 'dog_status_updated', 'dogs', "{$admin->name} changed status of '{$dog->name}' ({$dog->formattedCode()}) from {$previousStatus} to {$validated['status']}.", Dog::class, $dog->id);
-        if ($previousStatus !== 'available' && $dog->status === 'available') {
-            UserNotification::notifyDogAvailable($dog, $admin, false);
-        }
-        $this->clearDashboardCaches();
-
-        if ($request->expectsJson()) {
-            return response()->json(['updated' => true, 'id' => $dog->id, 'status' => $dog->status]);
-        }
-
-        return redirect()->back()->with('success', "Status for {$dog->name} updated to {$validated['status']}.");
+        abort(403, 'Administrators have read-only access to dog listings.');
     }
 
     /**
-     * Mark a single database notification as read/dismissed for the authenticated user.
+     * Mark a single database notification as read/dismissed for the authenticated user only (soft-deleted, preserved in DB).
      */
     public function markNotificationRead(Request $request, UserNotification $notification): JsonResponse|RedirectResponse
     {
         $user = Auth::user();
-        if (! $user || $notification->user_id !== $user->id) {
+        if (! $user || (int) $notification->user_id !== (int) $user->id) {
             abort(403);
         }
 
         if ($notification->read_at === null) {
-            $notification->update(['read_at' => now()]);
+            $notification->read_at = now();
+            $notification->save();
         }
+        $notification->delete();
+
+        ActivityLog::record(
+            $user,
+            'notification_dismissed',
+            'notifications',
+            "{$user->name} dismissed notification '{$notification->title}' from their space (archived in database).",
+            UserNotification::class,
+            $notification->id
+        );
+        $this->clearDashboardCaches('ver_notifs', 'ver_activity');
 
         if ($request->expectsJson()) {
             $unreadCount = UserNotification::where('user_id', $user->id)->whereNull('read_at')->count();
@@ -2119,7 +2049,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Mark all database notifications as read for the authenticated user.
+     * Mark and dismiss all notifications for the authenticated user only (soft-deleted, preserved in DB).
      */
     public function markAllNotificationsRead(Request $request): JsonResponse|RedirectResponse
     {
@@ -2128,16 +2058,30 @@ class DashboardController extends Controller
             abort(403);
         }
 
-        UserNotification::where('user_id', $user->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-        $this->clearDashboardCaches();
+        $now = now();
+        $clearedCount = UserNotification::where('user_id', $user->id)
+            ->update([
+                'read_at' => $now,
+                'deleted_at' => $now,
+            ]);
+
+        if ($clearedCount > 0) {
+            ActivityLog::record(
+                $user,
+                'notifications_cleared',
+                'notifications',
+                "{$user->name} cleared {$clearedCount} notifications from their space (archived in database).",
+                UserNotification::class,
+                null
+            );
+        }
+        $this->clearDashboardCaches('ver_notifs', 'ver_activity');
 
         if ($request->expectsJson()) {
             return response()->json(['unread_count' => 0]);
         }
 
-        return redirect()->back()->with('success', 'All notifications marked as read.');
+        return redirect()->back()->with('success', 'All notifications cleared from your space.');
     }
 
     /**
@@ -2158,21 +2102,10 @@ class DashboardController extends Controller
     }
 
     /**
-     * Delete a dog from Admin Dashboard.
+     * Administrators cannot delete dog listings; they have read-only oversight.
      */
     public function adminDeleteDog(Request $request, int $dog): RedirectResponse|JsonResponse
     {
-        $admin = Auth::user();
-        if (! $admin?->isAdmin()) {
-            abort(403);
-        }
-
-        $name = $this->performDogDeletion($admin, $dog, false);
-
-        if ($request->expectsJson()) {
-            return response()->json(['deleted' => true, 'id' => $dog, 'name' => $name]);
-        }
-
-        return redirect()->back()->with('success', "Dog '{$name}' was removed from the database.");
+        abort(403, 'Administrators have read-only access to dog listings.');
     }
 }

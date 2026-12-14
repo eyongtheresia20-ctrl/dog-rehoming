@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoIncrementId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Payment extends Model
 {
-    use HasFactory;
+    use HasAutoIncrementId, HasFactory;
 
     /**
      * The attributes that are mass assignable.
@@ -38,6 +39,9 @@ class Payment extends Model
     protected function casts(): array
     {
         return [
+            'adoption_application_id' => 'integer',
+            'user_id' => 'integer',
+            'dog_id' => 'integer',
             'amount' => 'integer',
             'account_sent_at' => 'datetime',
             'client_submitted_at' => 'datetime',

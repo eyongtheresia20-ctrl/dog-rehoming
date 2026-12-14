@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoIncrementId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use MongoDB\Laravel\Eloquent\Model;
 
 class AdoptionApplication extends Model
 {
-    use HasFactory;
+    use HasAutoIncrementId, HasFactory;
 
     /**
      * The attributes that are mass assignable.
@@ -51,6 +52,8 @@ class AdoptionApplication extends Model
         'rejection_reason',
         'provider_notes',
         'submitted_at',
+        'client_deleted_at',
+        'provider_deleted_at',
     ];
 
     /**
@@ -61,6 +64,8 @@ class AdoptionApplication extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
+            'dog_id' => 'integer',
             'date_of_birth' => 'date:Y-m-d',
             'has_outdoor_space' => 'boolean',
             'household_agrees' => 'boolean',
@@ -69,6 +74,8 @@ class AdoptionApplication extends Model
             'financial_readiness' => 'boolean',
             'agreement_accepted' => 'boolean',
             'submitted_at' => 'datetime',
+            'client_deleted_at' => 'datetime',
+            'provider_deleted_at' => 'datetime',
         ];
     }
 
@@ -93,7 +100,7 @@ class AdoptionApplication extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -101,7 +108,7 @@ class AdoptionApplication extends Model
      */
     public function dog(): BelongsTo
     {
-        return $this->belongsTo(Dog::class);
+        return $this->belongsTo(Dog::class)->withTrashed();
     }
 
     /**

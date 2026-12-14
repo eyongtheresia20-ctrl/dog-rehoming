@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoIncrementId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
+use MongoDB\BSON\UTCDateTime;
+use MongoDB\Laravel\Eloquent\Model;
 
 class UserNotification extends Model
 {
-    use HasFactory;
+    use HasAutoIncrementId, HasFactory, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -35,6 +38,9 @@ class UserNotification extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
+            'dog_id' => 'integer',
+            'application_id' => 'integer',
             'read_at' => 'datetime',
         ];
     }
@@ -44,7 +50,7 @@ class UserNotification extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -52,7 +58,7 @@ class UserNotification extends Model
      */
     public function dog(): BelongsTo
     {
-        return $this->belongsTo(Dog::class);
+        return $this->belongsTo(Dog::class)->withTrashed();
     }
 
     /**
@@ -86,7 +92,7 @@ class UserNotification extends Model
         ?int $applicationId = null,
     ): void {
         try {
-            $now = now();
+            $now = new UTCDateTime(now());
             $rows = [];
 
             foreach ($userIds as $userId) {
@@ -95,14 +101,16 @@ class UserNotification extends Model
                 }
 
                 $rows[] = [
+                    '_id' => static::nextAutoIncrementId('user_notifications'),
                     'user_id' => (int) $userId,
-                    'dog_id' => $dogId,
-                    'application_id' => $applicationId,
+                    'dog_id' => $dogId !== null ? (int) $dogId : null,
+                    'application_id' => $applicationId !== null ? (int) $applicationId : null,
                     'type' => $type,
                     'title' => $title,
                     'message' => $message,
                     'link_url' => $linkUrl,
                     'read_at' => null,
+                    'deleted_at' => null,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -118,186 +126,187 @@ class UserNotification extends Model
     }
 
     /**
-     * Notify clients (and admins) when an available dog is listed or becomes available.
+     * Send an informational platform-event notification to all administrators.
+     */
+    public static function notifyAdmins(
+        string $type,
+        string $title,
+        string $message,
+        ?string $linkUrl = null,
+        ?int $dogId = null,
+        ?int $applicationId = null,
+    ): void {
+        $adminIds = User::where('role', 'admin')->get(['_id'])->map(static fn (User $u): int => (int) $u->id)->all();
+
+        static::notifyUsers(
+            $adminIds,
+            $type,
+            $title,
+            $message,
+            $linkUrl,
+            $dogId,
+            $applicationId
+        );
+    }
+
+    /**
+     * Notify adopter clients and administrators when a dog is listed or becomes available.
      */
     public static function notifyDogAvailable(Dog $dog, ?User $actor = null, bool $isNew = true): void
     {
-        $recipients = User::whereIn('role', ['client', 'admin'])->get(['id', 'role']);
+        $clientIds = User::where('role', 'client')->get(['_id'])->map(static fn (User $u): int => (int) $u->id)->all();
         $actionVerb = $isNew ? 'New dog added' : 'Dog now available';
         $title = "{$actionVerb}: {$dog->name}";
         $clientMessage = "{$dog->name} ({$dog->breed} · {$dog->age}) in {$dog->city} is now available for adoption.";
-        $adminMessage = ($actor?->name ?? 'Shelter')." listed {$dog->name} ({$dog->formattedCode()}) in {$dog->city}.";
         $clientLink = route('adoption.create', $dog, false);
-        $adminLink = route('admin.dogs', [], false);
-        $now = now();
-        $rows = [];
 
-        foreach ($recipients as $recipient) {
-            if ($recipient->role === 'admin') {
-                if ($actor !== null && (int) $recipient->id === (int) $actor->id) {
-                    continue;
-                }
-                $rows[] = [
-                    'user_id' => (int) $recipient->id,
-                    'dog_id' => $dog->id,
-                    'application_id' => null,
-                    'type' => 'dog_available',
-                    'title' => $title,
-                    'message' => $adminMessage,
-                    'link_url' => $adminLink,
-                    'read_at' => null,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
-            } else {
-                $rows[] = [
-                    'user_id' => (int) $recipient->id,
-                    'dog_id' => $dog->id,
-                    'application_id' => null,
-                    'type' => 'dog_available',
-                    'title' => $title,
-                    'message' => $clientMessage,
-                    'link_url' => $clientLink,
-                    'read_at' => null,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
-            }
-        }
+        static::notifyUsers(
+            $clientIds,
+            'dog_available',
+            $title,
+            $clientMessage,
+            $clientLink,
+            $dog->id,
+            null
+        );
 
-        try {
-            if ($rows !== []) {
-                static::insert($rows);
-                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
-            }
-        } catch (\Throwable) {
-            // Keep primary workflows resilient if notifications fail to persist
-        }
+        $actorName = $actor?->name ?? ($dog->provider_name ?: 'A provider');
+        static::notifyAdmins(
+            'dog_available',
+            $title,
+            "{$actorName} listed {$dog->name} ({$dog->breed}) in {$dog->city}.",
+            route('admin.dogs', [], false),
+            $dog->id,
+            null
+        );
     }
 
     /**
-     * Notify the dog's provider and platform admins when a new adoption application is submitted.
+     * Notify administrators when a dog provider deletes a dog listing (soft-deleted in DB).
+     */
+    public static function notifyDogDeleted(Dog $dog, User $actor): void
+    {
+        static::notifyAdmins(
+            'dog_deleted',
+            "Dog removed by provider: {$dog->name}",
+            "{$actor->name} deleted {$dog->name} ({$dog->formattedCode()}) from the platform.",
+            route('admin.logs', [], false),
+            $dog->id,
+            null
+        );
+    }
+
+    /**
+     * Notify the dog's provider and administrators when a new adoption application is submitted.
      */
     public static function notifyApplicationSubmitted(AdoptionApplication $application): void
     {
         $dog = $application->dog;
-        $applicantName = $application->full_name ?? $application->applicant_name ?? 'An adopter';
-
-        $adminIds = User::where('role', 'admin')->pluck('id')->all();
-        static::notifyUsers(
-            $adminIds,
-            'application_submitted',
-            "New application {$application->formattedCode()}",
-            "{$applicantName} applied to adopt ".($dog?->name ?? 'a dog').'.',
-            route('admin.applications', [], false),
-            $dog?->id,
-            $application->id
-        );
-
-        if ($dog) {
-            $providerIds = User::where('role', 'provider')
-                ->where(function ($q) use ($dog) {
-                    if ($dog->user_id) {
-                        $q->where('id', $dog->user_id);
-                    }
-                    if ($dog->provider_name) {
-                        $q->orWhere('name', $dog->provider_name);
-                    }
-                })
-                ->pluck('id')
-                ->all();
-
-            static::notifyUsers(
-                $providerIds,
-                'application_submitted',
-                "New request for {$dog->name}",
-                "{$applicantName} submitted application {$application->formattedCode()} for {$dog->name}.",
-                route('provider.applications', [], false),
-                $dog->id,
-                $application->id
-            );
-        }
-    }
-
-    /**
-     * Notify the applicant client when their application status is updated.
-     */
-    public static function notifyApplicationDecision(AdoptionApplication $application, string $statusLabel, string $dogStateNote = ''): void
-    {
-        if (! $application->user_id) {
+        if (! $dog) {
             return;
         }
 
-        $dogName = $application->dog?->name ?? 'your chosen dog';
-        $message = "Your application {$application->formattedCode()} for {$dogName} was updated to {$statusLabel}.".($dogStateNote !== '' ? $dogStateNote : '');
+        $applicantName = $application->full_name ?? $application->applicant_name ?? 'An adopter';
+        $providerIds = User::where('role', 'provider')
+            ->where(function ($q) use ($dog): void {
+                if ($dog->user_id) {
+                    $q->where('_id', (int) $dog->user_id);
+                } elseif ($dog->provider_name) {
+                    $q->where('name', $dog->provider_name);
+                }
+            })
+            ->get(['_id'])
+            ->map(static fn (User $u): int => (int) $u->id)
+            ->all();
 
         static::notifyUsers(
-            [$application->user_id],
-            'application_updated',
-            "Application {$statusLabel}: {$dogName}",
-            trim($message),
-            route('client.adoption', [], false),
+            $providerIds,
+            'application_submitted',
+            "New request for {$dog->name}",
+            "{$applicantName} submitted application {$application->formattedCode()} for {$dog->name}.",
+            route('provider.applications', [], false),
+            $dog->id,
+            $application->id
+        );
+
+        static::notifyAdmins(
+            'application_submitted',
+            "New application {$application->formattedCode()}",
+            "{$applicantName} applied for {$dog->name}.",
+            route('admin.applications', [], false),
+            $dog->id,
+            $application->id
+        );
+    }
+
+    /**
+     * Notify the concerned client of their decision and send administrators an oversight summary of the provider's action.
+     */
+    public static function notifyApplicationDecision(AdoptionApplication $application, string $statusLabel, string $dogStateNote = '', ?User $actor = null): void
+    {
+        $dogName = $application->dog?->name ?? 'your chosen dog';
+
+        if ($application->user_id) {
+            $message = "Your application {$application->formattedCode()} for {$dogName} was updated to {$statusLabel}.".($dogStateNote !== '' ? $dogStateNote : '');
+
+            static::notifyUsers(
+                [$application->user_id],
+                'application_updated',
+                "Application {$statusLabel}: {$dogName}",
+                trim($message),
+                route('client.adoption', [], false),
+                $application->dog_id,
+                $application->id
+            );
+        }
+
+        $actorName = $actor?->name ?? ($application->dog?->provider_name ?: 'Dog Provider');
+        $applicantName = $application->full_name ?? $application->applicant_name ?? 'Client';
+        static::notifyAdmins(
+            'admin_application_decision',
+            "Application {$statusLabel}: {$application->formattedCode()}",
+            "{$actorName} marked {$application->formattedCode()} ({$applicantName} for {$dogName}) as {$statusLabel}.",
+            route('admin.applications', [], false),
             $application->dog_id,
             $application->id
         );
     }
 
     /**
-     * Dispatch a single-round-trip bulk notification to admins and the dog's provider.
-     *
-     * @param  callable(bool): array{title: string, message: string, link_url: string}  $buildPayload
+     * Dispatch a notification strictly to the dog's provider (never to admins; admins track actions in Activity Logs).
      */
-    private static function notifyAdminsAndDogProvider(AdoptionApplication $application, string $type, callable $buildPayload): void
+    private static function notifyDogProvider(AdoptionApplication $application, string $type, string $title, string $message): void
     {
         $dog = $application->dog;
-        $recipients = User::where(function ($q) use ($dog): void {
-            $q->where('role', 'admin');
-            if ($dog) {
-                $q->orWhere(function ($pq) use ($dog): void {
-                    $pq->where('role', 'provider')
-                        ->where(function ($match) use ($dog): void {
-                            if ($dog->user_id) {
-                                $match->where('id', $dog->user_id);
-                            }
-                            if ($dog->provider_name) {
-                                $match->orWhere('name', $dog->provider_name);
-                            }
-                        });
-                });
-            }
-        })->get(['id', 'role']);
-
-        $now = now();
-        $rows = [];
-        foreach ($recipients as $recipient) {
-            $isAdmin = $recipient->role === 'admin';
-            $payload = $buildPayload($isAdmin);
-            $rows[] = [
-                'user_id' => (int) $recipient->id,
-                'dog_id' => $dog?->id,
-                'application_id' => $application->id,
-                'type' => $type,
-                'title' => $payload['title'],
-                'message' => $payload['message'],
-                'link_url' => $payload['link_url'],
-                'read_at' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
+        if (! $dog) {
+            return;
         }
 
-        try {
-            if ($rows !== []) {
-                static::insert($rows);
-                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
-            }
-        } catch (\Throwable) {
-            // Keep primary workflows resilient if notifications fail to persist
-        }
+        $providerIds = User::where('role', 'provider')
+            ->where(function ($match) use ($dog): void {
+                if ($dog->user_id) {
+                    $match->where('_id', (int) $dog->user_id);
+                } elseif ($dog->provider_name) {
+                    $match->where('name', $dog->provider_name);
+                }
+            })
+            ->get(['_id'])
+            ->map(static fn (User $u): int => (int) $u->id)
+            ->all();
+
+        static::notifyUsers(
+            $providerIds,
+            $type,
+            $title,
+            $message,
+            route('provider.applications', [], false),
+            $dog->id,
+            $application->id
+        );
     }
 
     /**
-     * Notify provider and admins when a client requests payment account details for a chosen method.
+     * Notify only the dog's provider when a client requests payment account details for a chosen method.
      */
     public static function notifyPaymentRequested(AdoptionApplication $application, int $amount, string $method, ?string $clientNote = null): void
     {
@@ -306,13 +315,12 @@ class UserNotification extends Model
         $formattedAmount = '$'.number_format($amount);
         $notePart = $clientNote ? " (Client handle/note: {$clientNote})" : '';
 
-        static::notifyAdminsAndDogProvider($application, 'payment_requested', fn (bool $isAdmin): array => [
-            'title' => $isAdmin ? "Payment requested: {$application->formattedCode()}" : "Send {$method} account for {$dogName}",
-            'message' => $isAdmin
-                ? "{$payer} chose {$method} to pay {$formattedAmount} for {$dogName}{$notePart}. Send payment account details."
-                : "{$payer} wants to pay {$formattedAmount} via {$method}{$notePart} for {$application->formattedCode()}. Send your payment account details.",
-            'link_url' => route($isAdmin ? 'admin.applications' : 'provider.applications', [], false),
-        ]);
+        static::notifyDogProvider(
+            $application,
+            'payment_requested',
+            "Send {$method} account for {$dogName}",
+            "{$payer} wants to pay {$formattedAmount} via {$method}{$notePart} for {$application->formattedCode()}. Send your payment account details."
+        );
     }
 
     /**
@@ -340,7 +348,7 @@ class UserNotification extends Model
     }
 
     /**
-     * Notify provider and admins when client marks payment as sent.
+     * Notify only the dog's provider when client marks payment as sent.
      */
     public static function notifyPaymentSubmittedByClient(AdoptionApplication $application, Payment $payment): void
     {
@@ -348,52 +356,36 @@ class UserNotification extends Model
         $payer = $application->full_name ?? $application->applicant_name ?? 'Client';
         $formattedAmount = '$'.number_format((int) $payment->amount);
 
-        static::notifyAdminsAndDogProvider($application, 'payment_submitted', fn (bool $isAdmin): array => [
-            'title' => $isAdmin ? "Payment sent by client: {$application->formattedCode()}" : "Verify {$payment->payment_method} payment for {$dogName}",
-            'message' => $isAdmin
-                ? "{$payer} marked {$formattedAmount} via {$payment->payment_method} ({$payment->transaction_reference}) as sent for {$dogName}. Verify and confirm."
-                : "{$payer} marked {$formattedAmount} ({$payment->transaction_reference}) as sent. Confirm once received.",
-            'link_url' => route($isAdmin ? 'admin.applications' : 'provider.applications', [], false),
-        ]);
+        static::notifyDogProvider(
+            $application,
+            'payment_submitted',
+            "Verify {$payment->payment_method} payment for {$dogName}",
+            "{$payer} marked {$formattedAmount} ({$payment->transaction_reference}) as sent. Confirm once received."
+        );
     }
 
     /**
-     * Notify provider and admins when a client sends a chat message.
+     * Notify dog providers when a client sends a support chat message.
+     * Administrators see the chat event in Activity Logs.
      */
     public static function notifyChatMessageReceived(ChatMessage $chatMessage): void
     {
-        $recipients = User::whereIn('role', ['provider', 'admin'])->get(['id', 'role']);
+        $providerIds = User::where('role', 'provider')->get(['_id'])->map(static fn (User $u): int => (int) $u->id)->all();
         $preview = str($chatMessage->message)->limit(90)->toString();
-        $now = now();
-        $rows = [];
 
-        foreach ($recipients as $recipient) {
-            $rows[] = [
-                'user_id' => (int) $recipient->id,
-                'dog_id' => null,
-                'application_id' => null,
-                'type' => 'client_chat',
-                'title' => "Chat from {$chatMessage->sender_name}",
-                'message' => "{$chatMessage->sender_email}: {$preview}",
-                'link_url' => route($recipient->role === 'admin' ? 'admin.notifications' : 'provider.notifications', [], false),
-                'read_at' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
-
-        try {
-            if ($rows !== []) {
-                static::insert($rows);
-                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
-            }
-        } catch (\Throwable) {
-            // Keep primary workflows resilient if notifications fail to persist
-        }
+        static::notifyUsers(
+            $providerIds,
+            'client_chat',
+            "Chat from {$chatMessage->sender_name}",
+            "{$chatMessage->sender_email}: {$preview}",
+            route('provider.notifications', [], false),
+            null,
+            null
+        );
     }
 
     /**
-     * Notify provider and admins when a client confirms adoption fee payment.
+     * Notify the dog's provider and administrators when adoption fee payment is confirmed.
      */
     public static function notifyPaymentCompleted(AdoptionApplication $application, int $amount, string $method, string $reference): void
     {
@@ -401,12 +393,20 @@ class UserNotification extends Model
         $payer = $application->full_name ?? $application->applicant_name ?? 'Client';
         $formattedAmount = '$'.number_format($amount);
 
-        static::notifyAdminsAndDogProvider($application, 'payment_completed', fn (bool $isAdmin): array => [
-            'title' => $isAdmin ? "Payment confirmed: {$application->formattedCode()}" : "Payment confirmed for {$dogName}",
-            'message' => $isAdmin
-                ? "{$payer} paid {$formattedAmount} via {$method} ({$reference}) for {$dogName}."
-                : "{$payer} paid {$formattedAmount} ({$reference}) for {$application->formattedCode()}.",
-            'link_url' => route($isAdmin ? 'admin.applications' : 'provider.applications', [], false),
-        ]);
+        static::notifyDogProvider(
+            $application,
+            'payment_completed',
+            "Payment confirmed for {$dogName}",
+            "{$payer} paid {$formattedAmount} ({$reference}) for {$application->formattedCode()}."
+        );
+
+        static::notifyAdmins(
+            'payment_completed',
+            "Payment confirmed: {$application->formattedCode()}",
+            "{$payer} paid {$formattedAmount} via {$method} ({$reference}) for {$dogName}.",
+            route('admin.applications', [], false),
+            $application->dog_id,
+            $application->id
+        );
     }
 }

@@ -4,7 +4,9 @@ use App\Http\Controllers\AdoptionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
+use App\Models\Concerns\HasAutoIncrementId;
 use App\Models\Dog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
@@ -18,18 +20,17 @@ Route::get('/', function (Request $request) {
 
     $verDogs = (int) Cache::get('ver_dogs', Cache::get('app_data_version', 1));
     $verUsers = (int) Cache::get('ver_users', Cache::get('app_data_version', 1));
-    $cachedHome = Cache::remember("home_payload_v{$verDogs}_{$verUsers}", 3600, static function (): array {
+    $cachedHome = Cache::flexible("home_payload_v{$verDogs}_{$verUsers}", [300, 86400], static function (): array {
         $allRows = Dog::whereIn('status', ['available', 'pending', 'rehomed'])
             ->latest()
-            ->toBase()
             ->get([
-                'id', 'name', 'breed', 'gender', 'age', 'size', 'color', 'weight',
+                '_id', 'name', 'breed', 'gender', 'age', 'size', 'color', 'weight',
                 'date_of_birth', 'category', 'city', 'country', 'address', 'latitude', 'longitude',
                 'image', 'photos', 'video_url', 'adoption_fee', 'provider_name',
                 'description', 'vaccinated', 'dewormed', 'neutered', 'microchipped',
                 'medical_conditions', 'status',
             ])
-            ->map(fn (object $row): array => (array) $row)
+            ->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))
             ->all();
 
         $statusPriority = ['available' => 0, 'pending' => 1, 'rehomed' => 2];
@@ -40,26 +41,36 @@ Route::get('/', function (Request $request) {
             return $pa <=> $pb;
         });
 
-        $mapRows = array_values(array_filter(
-            $allRows,
-            static fn (array $row): bool => in_array($row['status'] ?? '', ['available', 'pending'], true)
-        ));
+        $mapRows = [];
+        $rehomedCount = 0;
+        $availableCount = 0;
+        $providers = [];
 
-        $rows = $allRows;
+        foreach ($allRows as $row) {
+            $status = $row['status'] ?? '';
+            if (in_array($status, ['available', 'pending'], true)) {
+                $mapRows[] = $row;
+            }
+            if ($status === 'rehomed') {
+                $rehomedCount++;
+            } elseif ($status === 'available') {
+                $availableCount++;
+            }
+            if (! empty($row['provider_name'])) {
+                $providers[$row['provider_name']] = true;
+            }
+        }
 
-        $statsRow = Dog::query()
-            ->toBase()
-            ->selectRaw("COUNT(*) as total_count, SUM(CASE WHEN status = 'rehomed' THEN 1 ELSE 0 END) as rehomed_count, SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available_count, COUNT(DISTINCT provider_name) as shelter_count, (SELECT COUNT(*) FROM users WHERE role IN ('client', 'provider')) as users_count")
-            ->first();
+        $usersCount = User::whereIn('role', ['client', 'provider'])->count();
 
         return [
-            'rows' => $rows,
+            'rows' => $allRows,
             'map_rows' => $mapRows,
-            'total_count' => (int) ($statsRow->total_count ?? 0),
-            'rehomed_count' => (int) ($statsRow->rehomed_count ?? 0),
-            'available_count' => (int) ($statsRow->available_count ?? 0),
-            'shelter_count' => (int) ($statsRow->shelter_count ?? 0),
-            'users_count' => (int) ($statsRow->users_count ?? 0),
+            'total_count' => count($allRows),
+            'rehomed_count' => $rehomedCount,
+            'available_count' => $availableCount,
+            'shelter_count' => count($providers),
+            'users_count' => $usersCount,
         ];
     });
 
@@ -130,6 +141,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/client/profile', [DashboardController::class, 'clientProfile'])->name('client.profile');
     Route::get('/client/notifications', [DashboardController::class, 'clientNotifications'])->name('client.notifications');
     Route::post('/client/profile', [DashboardController::class, 'clientUpdateProfile'])->name('client.profile.update');
+    Route::delete('/client/applications/{application}', [DashboardController::class, 'clientDeleteApplication'])->name('client.applications.delete');
 
     // 2. Dog Provider Dashboard & Links
     Route::get('/provider/dashboard', [DashboardController::class, 'providerDashboard'])->name('provider.dashboard');
@@ -143,6 +155,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/provider/dogs/{dog}', [DashboardController::class, 'providerDeleteDog'])->name('provider.dogs.delete');
     Route::post('/provider/dogs/{dog}/status', [DashboardController::class, 'providerUpdateDogStatus'])->name('provider.dogs.status');
     Route::post('/provider/applications/{application}/update', [DashboardController::class, 'providerUpdateApplication'])->name('provider.applications.update');
+    Route::delete('/provider/applications/{application}', [DashboardController::class, 'providerDeleteApplication'])->name('provider.applications.delete');
     Route::post('/provider/applications/{application}/payment-account', [DashboardController::class, 'providerSendPaymentAccount'])->name('provider.applications.payment-account');
     Route::post('/provider/applications/{application}/confirm-payment', [DashboardController::class, 'providerConfirmPayment'])->name('provider.applications.confirm-payment');
 

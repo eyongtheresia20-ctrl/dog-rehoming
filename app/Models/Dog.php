@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoIncrementId;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use MongoDB\BSON\Regex;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Dog extends Model
 {
-    use HasFactory;
+    use HasAutoIncrementId, HasFactory, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -54,7 +57,7 @@ class Dog extends Model
      */
     public function provider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 
     /**
@@ -94,7 +97,7 @@ class Dog extends Model
      * Match a visitor search against the stored dog, breed, city, and provider.
      */
     #[Scope]
-    protected function search(Builder $query, ?string $term): Builder
+    protected function searchTerm(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);
 
@@ -102,15 +105,15 @@ class Dog extends Model
             return $query;
         }
 
-        $like = '%'.mb_strtolower(addcslashes($term, '%_\\')).'%';
+        $regex = new Regex(preg_quote($term, '/'), 'i');
 
-        return $query->where(function (Builder $query) use ($like): void {
-            $query->whereRaw('LOWER(name) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(breed) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(city) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(COALESCE(country, \'\')) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(COALESCE(provider_name, \'\')) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(COALESCE(description, \'\')) LIKE ?', [$like]);
+        return $query->where(function (Builder $query) use ($regex): void {
+            $query->where('name', 'regex', $regex)
+                ->orWhere('breed', 'regex', $regex)
+                ->orWhere('city', 'regex', $regex)
+                ->orWhere('country', 'regex', $regex)
+                ->orWhere('provider_name', 'regex', $regex)
+                ->orWhere('description', 'regex', $regex);
         });
     }
 
@@ -135,6 +138,7 @@ class Dog extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
             'latitude' => 'float',
             'longitude' => 'float',
             'date_of_birth' => 'date:Y-m-d',

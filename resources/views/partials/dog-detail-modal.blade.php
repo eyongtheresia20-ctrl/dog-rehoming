@@ -37,9 +37,31 @@
                 </span>
             </div>
 
-            <div id="detail-video-stage" class="hidden relative h-72 sm:h-96 bg-black flex items-center justify-center">
+            <div id="detail-video-stage" class="hidden relative h-72 sm:h-96 bg-black flex items-center justify-center overflow-hidden">
+                <div id="detail-video-loading" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/80 text-white text-xs font-bold pointer-events-none">
+                    <span class="w-7 h-7 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
+                    <span>Loading video...</span>
+                </div>
                 <video id="detail-dog-video" controls playsinline preload="metadata" class="w-full h-full object-contain hidden"></video>
                 <iframe id="detail-dog-iframe" class="w-full h-full hidden" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
+                <div id="detail-video-external-card" class="hidden relative w-full h-full flex flex-col items-center justify-center text-center p-6 overflow-hidden">
+                    <img id="detail-video-external-bg" src="/images/auth-dog-side.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-35 pointer-events-none">
+                    <div class="relative z-10 max-w-sm space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-[#b4533c] text-white flex items-center justify-center shadow-lg text-xl font-black">
+                            ▶
+                        </div>
+                        <p class="text-white text-sm font-black">External Video Link</p>
+                        <p class="text-stone-300 text-xs leading-relaxed">This video is hosted on an external website that blocks inline playback. Click below to watch it immediately.</p>
+                        <a id="detail-video-external-btn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#b4533c] hover:bg-[#923f2b] text-white text-xs font-black shadow-md transition">
+                            Open Video ↗
+                        </a>
+                    </div>
+                </div>
+                <a id="detail-video-external" href="#" target="_blank" rel="noopener noreferrer"
+                   class="hidden absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black text-white text-[11px] font-bold border border-white/20 backdrop-blur-xs transition">
+                    Open on YouTube ↗
+                </a>
             </div>
         </div>
 
@@ -62,7 +84,11 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
                 <div>
                     <h3 id="detail-dog-name" class="text-2xl sm:text-3xl font-black text-zinc-900">Dog Name</h3>
-                    <p id="detail-dog-breed-city" class="text-sm sm:text-base font-bold text-[#b4533c] mt-1">Breed • City</p>
+                    <button type="button"
+                            id="detail-dog-breed-city"
+                            onclick="scrollToDetailLocationMap()"
+                            title="View location on map"
+                            class="text-sm sm:text-base font-bold text-[#b4533c] hover:underline mt-1 text-left cursor-pointer">Breed • City</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="detail-dog-gender-badge" class="px-3.5 py-1.5 rounded-full bg-stone-100 text-zinc-700 text-xs font-bold">Male</span>
@@ -91,9 +117,35 @@
                     <span class="text-[11px] font-bold uppercase text-zinc-400 block">Date of Birth</span>
                     <span id="detail-dog-dob" class="font-bold text-zinc-800 mt-1 block">—</span>
                 </div>
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-100">
+                <button type="button"
+                        onclick="scrollToDetailLocationMap()"
+                        class="p-4 rounded-2xl bg-stone-50 hover:bg-[#f3ddd1]/40 border border-stone-100 hover:border-[#b4533c]/30 text-left transition cursor-pointer">
                     <span class="text-[11px] font-bold uppercase text-zinc-400 block">Address</span>
                     <span id="detail-dog-address" class="font-bold text-zinc-800 mt-1 block truncate">—</span>
+                </button>
+            </div>
+
+            <!-- Interactive Location Map -->
+            <div id="detail-location-map-section" class="hidden space-y-3 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-lg font-black text-zinc-900 flex items-center gap-2">
+                        <span>📍</span>
+                        <span>Location on Map</span>
+                    </h4>
+                    <a id="detail-google-maps-link"
+                       href="#"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#fbf7f0] hover:bg-[#f3ddd1]/60 text-[#b4533c] border border-[#b4533c]/25 transition">
+                        Open in Google Maps ↗
+                    </a>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 h-56 sm:h-64 relative">
+                    <iframe id="detail-location-map-iframe"
+                            title="Dog location map"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
             </div>
 
@@ -156,22 +208,9 @@
                         </form>
                     </div>
                 @elseif (($modalMode ?? 'client') === 'admin')
-                    <div class="flex items-center gap-2.5">
-                        <button type="button"
-                                id="admin-detail-modify-btn"
-                                class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-sm transition">
-                            Modify
-                        </button>
-
-                        <form id="admin-detail-delete-form" method="POST" action="">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                    class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition">
-                                Delete Dog
-                            </button>
-                        </form>
-                    </div>
+                    <span class="px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-zinc-600 border border-stone-200">
+                        Read-Only View
+                    </span>
                 @else
                     <button type="button"
                             id="detail-adopt-btn"
@@ -188,6 +227,8 @@
     let detailCarouselPhotos = [];
     let detailCarouselIndex = 0;
     let detailCarouselTimer = null;
+    let pendingDetailVideo = null;
+    let loadedDetailVideoSrc = null;
 
     function stopDetailCarousel() {
         if (detailCarouselTimer) {
@@ -262,18 +303,148 @@
         goToDetailPhoto(detailCarouselIndex + 1, true);
     }
 
-    function closeDogDetailModal() {
-        stopDetailCarousel();
-        const modal = document.getElementById('dog-detail-modal');
+    let detailVideoFallbackTimer = null;
+
+    function showDetailExternalVideoCard(url) {
         const videoEl = document.getElementById('detail-dog-video');
         const iframeEl = document.getElementById('detail-dog-iframe');
+        const loadingEl = document.getElementById('detail-video-loading');
+        const externalEl = document.getElementById('detail-video-external');
+        const cardEl = document.getElementById('detail-video-external-card');
+        const btnEl = document.getElementById('detail-video-external-btn');
+        const bgEl = document.getElementById('detail-video-external-bg');
+
+        if (detailVideoFallbackTimer) {
+            clearTimeout(detailVideoFallbackTimer);
+            detailVideoFallbackTimer = null;
+        }
+        if (loadingEl) loadingEl.classList.add('hidden');
         if (videoEl) {
             videoEl.pause();
+            videoEl.classList.add('hidden');
+        }
+        if (iframeEl) iframeEl.classList.add('hidden');
+        if (externalEl) externalEl.classList.add('hidden');
+        if (bgEl && detailCarouselPhotos.length > 0) {
+            bgEl.src = detailCarouselPhotos[0];
+        }
+        if (btnEl) {
+            btnEl.href = url;
+        }
+        if (cardEl) {
+            cardEl.classList.remove('hidden');
+            window.retranslateElement?.(cardEl);
+        }
+    }
+
+    function unloadDetailVideo() {
+        const videoEl = document.getElementById('detail-dog-video');
+        const iframeEl = document.getElementById('detail-dog-iframe');
+        const loadingEl = document.getElementById('detail-video-loading');
+        const cardEl = document.getElementById('detail-video-external-card');
+        if (detailVideoFallbackTimer) {
+            clearTimeout(detailVideoFallbackTimer);
+            detailVideoFallbackTimer = null;
+        }
+        if (loadingEl) {
+            loadingEl.classList.add('hidden');
+        }
+        if (cardEl) {
+            cardEl.classList.add('hidden');
+        }
+        if (videoEl) {
+            videoEl.onloadeddata = null;
+            videoEl.oncanplay = null;
+            videoEl.onerror = null;
+            videoEl.pause();
             videoEl.removeAttribute('src');
+            videoEl.load();
+            videoEl.classList.add('hidden');
         }
         if (iframeEl) {
+            iframeEl.onload = null;
             iframeEl.removeAttribute('src');
+            iframeEl.classList.add('hidden');
         }
+        loadedDetailVideoSrc = null;
+    }
+
+    function loadPendingDetailVideo() {
+        if (!pendingDetailVideo || loadedDetailVideoSrc === pendingDetailVideo.embedSrc) {
+            return;
+        }
+        const videoEl = document.getElementById('detail-dog-video');
+        const iframeEl = document.getElementById('detail-dog-iframe');
+        const loadingEl = document.getElementById('detail-video-loading');
+        const externalEl = document.getElementById('detail-video-external');
+        const cardEl = document.getElementById('detail-video-external-card');
+
+        loadedDetailVideoSrc = pendingDetailVideo.embedSrc;
+        if (cardEl) cardEl.classList.add('hidden');
+
+        if (pendingDetailVideo.type === 'external') {
+            showDetailExternalVideoCard(pendingDetailVideo.originalUrl);
+            return;
+        }
+
+        if (pendingDetailVideo.type === 'youtube' || pendingDetailVideo.type === 'vimeo') {
+            videoEl.classList.add('hidden');
+            if (loadingEl) loadingEl.classList.remove('hidden');
+            iframeEl.onload = function () {
+                if (loadingEl) loadingEl.classList.add('hidden');
+            };
+            iframeEl.src = pendingDetailVideo.embedSrc;
+            iframeEl.classList.remove('hidden');
+            if (externalEl && pendingDetailVideo.type === 'youtube') {
+                externalEl.href = pendingDetailVideo.originalUrl;
+                externalEl.classList.remove('hidden');
+            } else if (externalEl) {
+                externalEl.classList.add('hidden');
+            }
+        } else {
+            iframeEl.classList.add('hidden');
+            if (externalEl) externalEl.classList.add('hidden');
+            if (loadingEl) loadingEl.classList.remove('hidden');
+            const hideLoading = function () {
+                if (detailVideoFallbackTimer) {
+                    clearTimeout(detailVideoFallbackTimer);
+                    detailVideoFallbackTimer = null;
+                }
+                if (loadingEl) loadingEl.classList.add('hidden');
+            };
+            videoEl.onloadeddata = hideLoading;
+            videoEl.oncanplay = hideLoading;
+            videoEl.onerror = function () {
+                showDetailExternalVideoCard(pendingDetailVideo.originalUrl);
+            };
+            detailVideoFallbackTimer = setTimeout(function () {
+                if (videoEl.readyState < 2) {
+                    showDetailExternalVideoCard(pendingDetailVideo.originalUrl);
+                }
+            }, 6000);
+            videoEl.src = pendingDetailVideo.embedSrc;
+            videoEl.classList.remove('hidden');
+            videoEl.load();
+            videoEl.play().catch(() => {});
+        }
+    }
+
+    function scrollToDetailLocationMap() {
+        const mapSec = document.getElementById('detail-location-map-section');
+        if (mapSec && !mapSec.classList.contains('hidden')) {
+            mapSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    function closeDogDetailModal() {
+        stopDetailCarousel();
+        unloadDetailVideo();
+        pendingDetailVideo = null;
+        const mapIframe = document.getElementById('detail-location-map-iframe');
+        if (mapIframe) {
+            mapIframe.removeAttribute('src');
+        }
+        const modal = document.getElementById('dog-detail-modal');
         const scrollEl = document.getElementById('dog-detail-scroll');
         if (modal) {
             modal.classList.add('hidden');
@@ -288,16 +459,16 @@
         const videoStage = document.getElementById('detail-video-stage');
         const btnPhotos = document.getElementById('btn-show-photos');
         const btnVideo = document.getElementById('btn-show-video');
-        const videoEl = document.getElementById('detail-dog-video');
 
         if (mode === 'video') {
             stopDetailCarousel();
             photoStage.classList.add('hidden');
             videoStage.classList.remove('hidden');
+            loadPendingDetailVideo();
             btnVideo.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-[#b4533c] text-white transition';
             btnPhotos.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-stone-300 text-zinc-900 hover:bg-stone-100 transition';
         } else {
-            if (videoEl) videoEl.pause();
+            unloadDetailVideo();
             videoStage.classList.add('hidden');
             photoStage.classList.remove('hidden');
             btnPhotos.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-[#b4533c] text-white transition';
@@ -343,7 +514,39 @@
         document.getElementById('detail-dog-color').textContent = dog.color || '—';
         document.getElementById('detail-dog-weight').textContent = dog.weight ? `${dog.weight} kg` : '—';
         document.getElementById('detail-dog-dob').textContent = dog.date_of_birth ? String(dog.date_of_birth).slice(0, 10) : '—';
-        document.getElementById('detail-dog-address').textContent = [dog.address, dog.city, dog.country].filter(Boolean).join(', ') || '—';
+        const rawAddressParts = [dog.address, dog.city, dog.country].map(p => String(p || '').trim()).filter(Boolean);
+        const dedupedAddress = [];
+        rawAddressParts.forEach(part => {
+            if (!dedupedAddress.some(existing => existing.toLowerCase() === part.toLowerCase())) {
+                dedupedAddress.push(part);
+            }
+        });
+        const fullAddressLabel = dedupedAddress.join(', ') || '—';
+        document.getElementById('detail-dog-address').textContent = fullAddressLabel;
+
+        // Populate embedded OpenStreetMap + Google Maps link for this dog's location
+        const mapSection = document.getElementById('detail-location-map-section');
+        const mapIframe = document.getElementById('detail-location-map-iframe');
+        const gmapsLink = document.getElementById('detail-google-maps-link');
+        const lat = dog.latitude !== null && dog.latitude !== undefined && dog.latitude !== '' ? Number(dog.latitude) : NaN;
+        const lng = dog.longitude !== null && dog.longitude !== undefined && dog.longitude !== '' ? Number(dog.longitude) : NaN;
+        if (mapSection && mapIframe && !Number.isNaN(lat) && !Number.isNaN(lng) && (lat !== 0 || lng !== 0)) {
+            const deltaLng = 0.06;
+            const deltaLat = 0.04;
+            const bbox = `${(lng - deltaLng).toFixed(5)},${(lat - deltaLat).toFixed(5)},${(lng + deltaLng).toFixed(5)},${(lat + deltaLat).toFixed(5)}`;
+            mapIframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat.toFixed(6)},${lng.toFixed(6)}`;
+            if (gmapsLink) {
+                gmapsLink.href = `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
+            }
+            mapSection.classList.remove('hidden');
+        } else if (mapSection && gmapsLink && fullAddressLabel !== '—') {
+            mapIframe?.removeAttribute('src');
+            gmapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddressLabel)}`;
+            mapSection.classList.add('hidden');
+        } else if (mapSection) {
+            mapIframe?.removeAttribute('src');
+            mapSection.classList.add('hidden');
+        }
         document.getElementById('detail-dog-description').textContent = dog.description || 'No description provided.';
         document.getElementById('detail-dog-provider').textContent = dog.provider_name || 'Sanctuary Foster';
 
@@ -405,14 +608,15 @@
             }
         });
 
-        // Video toggle setup (YouTube Watch/Shorts/Live/Embed, youtu.be, Vimeo, or direct MP4/WebM/uploaded clip)
+        // Video toggle setup (lazy-loaded only when user clicks "Watch Video" so modal opens instantly and YouTube Shorts don't stall in a hidden iframe)
         const videoWrap = document.getElementById('detail-video-toggle-wrap');
-        const videoEl = document.getElementById('detail-dog-video');
-        const iframeEl = document.getElementById('detail-dog-iframe');
+        const externalEl = document.getElementById('detail-video-external');
 
-        videoEl.pause();
-        videoEl.removeAttribute('src');
-        iframeEl.removeAttribute('src');
+        unloadDetailVideo();
+        pendingDetailVideo = null;
+        if (externalEl) {
+            externalEl.classList.add('hidden');
+        }
 
         if (dog.video_url) {
             videoWrap.classList.remove('hidden');
@@ -420,19 +624,34 @@
             const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
             const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
 
+            const isDirectVideoFile = url.startsWith('/uploads/')
+                || url.startsWith('data:video/')
+                || /\.(mp4|webm|mov|ogg|m4v)(\?.*)?$/i.test(url);
+
             if (ytMatch) {
-                videoEl.classList.add('hidden');
-                iframeEl.src = `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1`;
-                iframeEl.classList.remove('hidden');
+                pendingDetailVideo = {
+                    type: 'youtube',
+                    embedSrc: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&playsinline=1&modestbranding=1`,
+                    originalUrl: url
+                };
             } else if (vimeoMatch) {
-                videoEl.classList.add('hidden');
-                iframeEl.src = `https://player.vimeo.com/video/${vimeoMatch[1]}`;
-                iframeEl.classList.remove('hidden');
+                pendingDetailVideo = {
+                    type: 'vimeo',
+                    embedSrc: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`,
+                    originalUrl: url
+                };
+            } else if (isDirectVideoFile) {
+                pendingDetailVideo = {
+                    type: 'native',
+                    embedSrc: url,
+                    originalUrl: url
+                };
             } else {
-                iframeEl.classList.add('hidden');
-                videoEl.src = url;
-                videoEl.load();
-                videoEl.classList.remove('hidden');
+                pendingDetailVideo = {
+                    type: 'external',
+                    embedSrc: url,
+                    originalUrl: url
+                };
             }
         } else {
             videoWrap.classList.add('hidden');
@@ -444,6 +663,7 @@
         if (scrollEl) {
             scrollEl.scrollTop = 0;
         }
+        window.retranslateElement?.(modal);
         if (modal) {
             modal.classList.remove('hidden');
         }

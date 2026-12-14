@@ -82,21 +82,27 @@
                 @endif
 
                 <!-- Registration Form -->
-                <form method="POST" action="{{ route('register') }}" class="space-y-4">
+                <form method="POST" action="{{ route('register') }}" autocomplete="off" class="space-y-4">
                     @csrf
 
                     <!-- Full Name -->
                     <div>
                         <label for="name" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Full Name</label>
-                        <input id="name" name="name" type="text" required value="{{ old('name') }}" placeholder="Sarah Jenkins"
-                               class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                        <input id="name" name="name" type="text" required autocomplete="off"
+                               value="{{ old('name') }}" data-has-old="{{ old('name') ? '1' : '0' }}"
+                               @if (! old('name')) readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" @endif
+                               placeholder="Sarah Jenkins"
+                               class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                     </div>
 
                     <!-- Email Address -->
                     <div>
                         <label for="email" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Email Address</label>
-                        <input id="email" name="email" type="email" required value="{{ old('email') }}" placeholder="sarah@example.com"
-                               class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                        <input id="email" name="email" type="email" required autocomplete="off"
+                               value="{{ old('email') }}" data-has-old="{{ old('email') ? '1' : '0' }}"
+                               @if (! old('email')) readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" @endif
+                               placeholder="sarah@example.com"
+                               class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                     </div>
 
                     <!-- Phone Number with Country Code & Flag (Extensive African & Global Countries) -->
@@ -157,8 +163,11 @@
                             </div>
                             
                             <!-- Phone Input -->
-                            <input id="phone" name="phone" type="tel" required value="{{ old('phone') }}" placeholder="801 234 5678"
-                                   class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                            <input id="phone" name="phone" type="tel" required autocomplete="off"
+                                   value="{{ old('phone') }}" data-has-old="{{ old('phone') ? '1' : '0' }}"
+                                   @if (! old('phone')) readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" @endif
+                                   placeholder="801 234 5678"
+                                   class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                         </div>
                     </div>
 
@@ -167,16 +176,22 @@
                         <div>
                             <label for="password" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Password</label>
                             <div class="relative">
-                                <input id="password" name="password" type="password" required placeholder="••••••••"
-                                       class="w-full text-sm pl-4 pr-11 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                                <input id="password" name="password" type="password" required autocomplete="new-password"
+                                       value="" data-has-old="0" readonly
+                                       onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')"
+                                       placeholder="••••••••"
+                                       class="w-full text-sm pl-4 pr-11 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                                 @include('partials.password-toggle', ['inputId' => 'password'])
                             </div>
                         </div>
                         <div>
                             <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Confirm</label>
                             <div class="relative">
-                                <input id="password_confirmation" name="password_confirmation" type="password" required placeholder="••••••••"
-                                       class="w-full text-sm pl-4 pr-11 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                                <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
+                                       value="" data-has-old="0" readonly
+                                       onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')"
+                                       placeholder="••••••••"
+                                       class="w-full text-sm pl-4 pr-11 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                                 @include('partials.password-toggle', ['inputId' => 'password_confirmation'])
                             </div>
                         </div>
@@ -237,6 +252,20 @@
 
     </div>
 
+    <script>
+        (function () {
+            function clearAutofilledAuthFields() {
+                document.querySelectorAll('form input[data-has-old="0"]').forEach(function (input) {
+                    if (document.activeElement !== input) {
+                        input.value = '';
+                    }
+                });
+            }
+            window.addEventListener('DOMContentLoaded', clearAutofilledAuthFields);
+            window.addEventListener('pageshow', clearAutofilledAuthFields);
+            setTimeout(clearAutofilledAuthFields, 150);
+        })();
+    </script>
     @include('partials.site-translator')
 </body>
 </html>

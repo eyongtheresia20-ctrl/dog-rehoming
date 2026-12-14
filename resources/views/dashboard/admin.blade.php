@@ -53,11 +53,8 @@
                 </a>
 
                 <a href="{{ route('admin.applications') }}"
-                   class="flex items-center justify-between px-4 py-2.5 rounded-xl transition-all {{ ($activeTab ?? '') === 'applications' ? 'bg-[#f3ddd1]/55 text-[#b4533c] font-bold border border-[#b4533c]/20' : 'text-zinc-600 hover:text-zinc-900 hover:bg-stone-100' }}">
-                    <span>Adoption Applications</span>
-                    @if (($pendingApplications ?? 0) > 0)
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#b4533c] text-white">{{ $pendingApplications }}</span>
-                    @endif
+                   class="block px-4 py-2.5 rounded-xl transition-all {{ ($activeTab ?? '') === 'applications' ? 'bg-[#f3ddd1]/55 text-[#b4533c] font-bold border border-[#b4533c]/20' : 'text-zinc-600 hover:text-zinc-900 hover:bg-stone-100' }}">
+                    Adoption Applications
                 </a>
 
                 <a href="{{ route('admin.logs') }}"
@@ -109,7 +106,7 @@
                 </button>
 
                 <div class="min-w-0">
-                    <div class="text-sm sm:text-base font-black text-zinc-900 tracking-tight uppercase truncate">
+                    <div data-greeting-name="{{ strtoupper(explode(' ', $user->name)[0]) }}" class="text-sm sm:text-base font-black text-zinc-900 tracking-tight uppercase truncate">
                         GOOD MORNING {{ strtoupper(explode(' ', $user->name)[0]) }}
                     </div>
                 </div>
@@ -175,7 +172,7 @@
                     </div>
                 </div>
 
-                <!-- NOTIFICATION BELL LINK (Opens dedicated Notifications view) -->
+                <!-- NOTIFICATION BELL LINK (Opens Admin Platform Notifications view) -->
                 <a href="{{ route('admin.notifications') }}"
                    class="relative w-10 h-10 rounded-full border flex items-center justify-center shadow-xs transition-all focus:outline-none {{ ($activeTab ?? '') === 'notifications' ? 'bg-[#b4533c] border-[#b4533c] text-white' : 'bg-stone-100 hover:bg-stone-200 border-stone-200 text-zinc-700' }}"
                    aria-label="View notifications">
@@ -184,8 +181,8 @@
                     </svg>
 
                     <!-- Notification Badge (Live DB unread count) -->
-                    <span id="notif-badge" class="{{ ($unreadNotificationsCount ?? $pendingApplications ?? 0) > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 w-4 h-4 bg-[#b4533c] text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
-                        {{ $unreadNotificationsCount ?? $pendingApplications ?? 0 }}
+                    <span id="notif-badge" class="{{ ($unreadNotificationsCount ?? 0) > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 w-4 h-4 bg-[#b4533c] text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
+                        {{ $unreadNotificationsCount ?? 0 }}
                     </span>
                 </a>
             </div>
@@ -252,13 +249,13 @@
                     $monthlySeries = $activitySeries['monthly'] ?? [];
                 @endphp
 
-                <!-- PLATFORM ACTIVITY GRAPH (SMOOTH SVG LINE & AREA CHART: PER WEEK / PER MONTH) -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-sm space-y-6">
+                <!-- PLATFORM ACTIVITY GRAPH (CLEAN GROUPED BAR CHART: PER WEEK / PER MONTH) -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-sm space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
                         <div>
                             <h2 class="text-base sm:text-lg font-black text-zinc-900 tracking-tight">Platform Activity Overview</h2>
                             <p id="admin-graph-subtitle" class="text-xs text-zinc-500 mt-0.5">
-                                Weekly trends across listed dogs, applications, users, and logged events.
+                                Dogs listed, adoption applications, and new users per week.
                             </p>
                         </div>
 
@@ -278,44 +275,25 @@
                         </div>
                     </div>
 
-                    <!-- Metric Selector Pills + Selected Period Readout -->
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" data-metric="all" onclick="setAdminGraphMetric('all')" class="admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#b4533c] text-white transition">All Activity</button>
-                            <button type="button" data-metric="applications" onclick="setAdminGraphMetric('applications')" class="admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#fbf7f0] text-zinc-700 border border-stone-200 hover:border-[#b4533c] transition">Applications</button>
-                            <button type="button" data-metric="dogs" onclick="setAdminGraphMetric('dogs')" class="admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#fbf7f0] text-zinc-700 border border-stone-200 hover:border-[#b4533c] transition">Dogs Listed</button>
-                            <button type="button" data-metric="users" onclick="setAdminGraphMetric('users')" class="admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#fbf7f0] text-zinc-700 border border-stone-200 hover:border-[#b4533c] transition">New Users</button>
-                            <button type="button" data-metric="events" onclick="setAdminGraphMetric('events')" class="admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#fbf7f0] text-zinc-700 border border-stone-200 hover:border-[#b4533c] transition">Activity Events</button>
-                        </div>
-
-                        <div id="admin-graph-period-badge" class="px-3.5 py-1.5 rounded-full bg-[#f3ddd1]/55 text-[#b4533c] text-[11px] font-bold self-start md:self-auto">
-                            Current Period
-                        </div>
+                    <!-- Clear 3-Item Color Legend -->
+                    <div class="flex flex-wrap items-center gap-5 text-xs font-bold text-zinc-600">
+                        <span class="inline-flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-[#b4533c]"></span>
+                            <span>Dogs Listed</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-[#e09f7d]"></span>
+                            <span>Applications</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-[#3f3f46]"></span>
+                            <span>New Users</span>
+                        </span>
                     </div>
 
-                    <!-- Smooth SVG Trend Chart -->
-                    <div class="w-full overflow-hidden">
-                        <svg id="admin-activity-svg" viewBox="0 0 680 230" class="w-full h-56 sm:h-64" role="img" aria-label="Platform activity line chart"></svg>
-                    </div>
-
-                    <!-- Clean 4-Metric Period Readout Row -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-stone-100">
-                        <div class="p-3.5 rounded-2xl bg-[#fbf7f0] border border-stone-200/80">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Applications</span>
-                            <span id="admin-readout-applications" class="text-xl font-black text-[#c97a63] mt-0.5 block">0</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-[#fbf7f0] border border-stone-200/80">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Dogs Listed</span>
-                            <span id="admin-readout-dogs" class="text-xl font-black text-[#b4533c] mt-0.5 block">0</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-[#fbf7f0] border border-stone-200/80">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">New Users</span>
-                            <span id="admin-readout-users" class="text-xl font-black text-[#7c3322] mt-0.5 block">0</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-[#fbf7f0] border border-stone-200/80">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Activity Events</span>
-                            <span id="admin-readout-events" class="text-xl font-black text-zinc-900 mt-0.5 block">0</span>
-                        </div>
+                    <!-- Clean Grouped Vertical Bar Chart -->
+                    <div class="w-full overflow-x-auto">
+                        <svg id="admin-activity-svg" viewBox="0 0 680 240" class="w-full min-w-[460px] h-56 sm:h-64" role="img" aria-label="Platform activity bar chart"></svg>
                     </div>
                 </div>
 
@@ -366,7 +344,6 @@
                         <button type="button" data-role="all" onclick="setAdminUserRoleFilter('all')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#b4533c] text-white transition">All Users ({{ $users->count() }})</button>
                         <button type="button" data-role="client" onclick="setAdminUserRoleFilter('client')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Clients</button>
                         <button type="button" data-role="provider" onclick="setAdminUserRoleFilter('provider')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Providers</button>
-                        <button type="button" data-role="admin" onclick="setAdminUserRoleFilter('admin')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Admins</button>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -412,11 +389,7 @@
                                         </div>
                                     </td>
                                     <td class="py-3.5 pr-4">
-                                        @if ($u->role === 'admin')
-                                            <span data-user-role-badge class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-[#f3ddd1]/70 text-[#b4533c]">
-                                                Admin
-                                            </span>
-                                        @elseif ($u->role === 'provider')
+                                        @if ($u->role === 'provider')
                                             <span data-user-role-badge class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-[#f3ddd1]/55 text-[#b4533c]">
                                                 Dog Provider
                                             </span>
@@ -437,18 +410,15 @@
                                                         class="text-xs font-semibold px-3 py-1.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
                                                     <option value="client" {{ $u->role === 'client' ? 'selected' : '' }}>Client</option>
                                                     <option value="provider" {{ $u->role === 'provider' ? 'selected' : '' }}>Provider</option>
-                                                    <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Admin</option>
                                                 </select>
                                             </form>
-                                            @if ($u->id !== $user->id)
-                                                <form method="POST" action="{{ route('admin.users.delete', $u) }}" onsubmit="event.preventDefault(); deleteAdminUserInstant(this, this.action);">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="px-3 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50 rounded-full border border-red-200 transition">
-                                                        Delete
-                                                    </button>
-                                                </form>
-                                            @endif
+                                            <form method="POST" action="{{ route('admin.users.delete', $u) }}" onsubmit="event.preventDefault(); deleteAdminUserInstant(this, this.action);">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-3 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50 rounded-full border border-red-200 transition">
+                                                    Delete
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -678,13 +648,23 @@
                            oninput="applyAdminLogFilters()"
                            placeholder="Search user, action, description..."
                            class="text-xs px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] w-full sm:w-72 bg-white">
+                    <select id="admin-log-category"
+                            onchange="applyAdminLogFilters()"
+                            class="text-xs font-semibold px-3.5 py-2.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                        <option value="all">All Activities</option>
+                        <option value="dogs">Dogs</option>
+                        <option value="applications">Applications</option>
+                        <option value="payments">Payments</option>
+                        <option value="notifications">Notifications</option>
+                        <option value="auth">Logins &amp; Accounts</option>
+                        <option value="navigation">Page Views</option>
+                    </select>
                     <select id="admin-log-role"
                             onchange="applyAdminLogFilters()"
                             class="text-xs font-semibold px-3.5 py-2.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
                         <option value="all">All Roles</option>
                         <option value="client">Clients</option>
                         <option value="provider">Providers</option>
-                        <option value="admin">Admins</option>
                     </select>
                 </div>
 
@@ -708,19 +688,25 @@
                                 @foreach ($logs as $log)
                                     @php
                                         $roleLabel = ucfirst($log->actor_role ?? 'guest');
-                                        $actionBadgeClass = match ($log->category) {
-                                            'payments', 'applications' => 'bg-[#f3ddd1]/55 text-[#b4533c] border border-[#b4533c]/20',
-                                            'users' => 'bg-[#f3ddd1]/70 text-[#b4533c] border border-[#b4533c]/20',
-                                            default => 'bg-stone-100 text-zinc-700 border border-stone-200',
-                                        };
+                                        $isDeleteAction = in_array($log->action, ['dog_deleted', 'user_deleted', 'application_deleted', 'notification_dismissed', 'notifications_cleared'], true);
+                                        $actionBadgeClass = $isDeleteAction
+                                            ? 'bg-red-50 text-red-700 border border-red-200'
+                                            : match ($log->category) {
+                                                'dogs', 'payments', 'applications' => 'bg-[#f3ddd1]/55 text-[#b4533c] border border-[#b4533c]/20',
+                                                'users' => 'bg-[#f3ddd1]/70 text-[#b4533c] border border-[#b4533c]/20',
+                                                default => 'bg-stone-100 text-zinc-700 border border-stone-200',
+                                            };
                                     @endphp
                                     <tr class="admin-log-row hover:bg-[#fbf7f0]/60 transition-colors"
                                         data-category="{{ $log->category }}"
                                         data-role="{{ $log->actor_role ?? 'guest' }}"
                                         data-search="{{ strtolower(($log->actor_name ?? '').' '.($log->actor_email ?? '').' '.$log->action.' '.$log->category.' '.$log->description) }}">
                                         <td class="py-3.5 pr-4 whitespace-nowrap">
-                                            <div class="font-bold text-zinc-900">{{ $log->created_at?->format('M d, Y') }}</div>
-                                            <div class="text-[11px] text-zinc-500">{{ $log->created_at?->format('h:i:s A') }} &middot; {{ $log->created_at?->diffForHumans() }}</div>
+                                            <div class="font-bold text-zinc-900" data-local-date="{{ $log->created_at?->toIso8601String() }}">{{ $log->created_at?->format('M d, Y') }}</div>
+                                            <div class="text-[11px] text-zinc-500">
+                                                <span data-local-time="{{ $log->created_at?->toIso8601String() }}">{{ $log->created_at?->format('h:i:s A') }}</span>
+                                                &middot; {{ $log->created_at?->diffForHumans() }}
+                                            </div>
                                         </td>
                                         <td class="py-3.5 pr-4">
                                             <div class="flex items-center gap-2.5">
@@ -886,54 +872,14 @@
             <div class="p-6 space-y-5 text-sm">
                 <div id="aam-sections" class="space-y-5"></div>
 
-                <!-- Administrator Decision Panel -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-sm space-y-4">
-                    <h3 class="text-base font-black text-zinc-900">Administrator Decision</h3>
-
-                    <form id="aam-decision-form" method="POST" action="" class="space-y-3">
-                        @csrf
-                        <div>
-                            <label for="aam-rejection-reason" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">
-                                Decision Note or Rejection Reason (Optional)
-                            </label>
-                            <input type="text"
-                                   id="aam-rejection-reason"
-                                   name="rejection_reason"
-                                   placeholder="Provide a reason if declining, or add guidance for the adopter..."
-                                   class="w-full text-xs sm:text-sm px-4 py-3 rounded-2xl border border-stone-300 bg-[#fbf7f0] focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
-                        </div>
-
-                        <button type="submit"
-                                name="status"
-                                value="approved"
-                                class="w-full py-3.5 px-6 rounded-full text-sm font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-sm transition">
-                            Approve Application
-                        </button>
-
-                        <button type="submit"
-                                name="status"
-                                value="rejected"
-                                class="w-full py-3.5 px-6 rounded-full text-sm font-bold bg-white hover:bg-red-50 text-red-600 border border-red-200 transition">
-                            Reject Application
-                        </button>
-
-                        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                            <button type="submit"
-                                    name="status"
-                                    value="under_review"
-                                    class="flex-1 py-2.5 px-5 rounded-full text-xs font-bold bg-white hover:bg-stone-100 text-zinc-700 border border-stone-200 transition">
-                                Mark Under Review
-                            </button>
-
-                            <button type="submit"
-                                    id="aam-complete-btn"
-                                    name="status"
-                                    value="completed"
-                                    class="flex-1 py-2.5 px-5 rounded-full text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-white transition">
-                                Complete Handover
-                            </button>
-                        </div>
-                    </form>
+                <!-- Read-Only Status Summary (Admins observe provider decisions without modifying status) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="text-base font-black text-zinc-900">Current Status</h3>
+                        <span id="aam-readonly-status" class="px-3.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-zinc-700">Pending Review</span>
+                    </div>
+                    <p id="aam-readonly-note" class="text-xs text-zinc-500 hidden"></p>
+                    <p class="text-[11px] text-zinc-400">Read-only view. Only the owning dog provider can approve, reject, or change application status.</p>
                 </div>
             </div>
         </div>
@@ -973,7 +919,6 @@
                                 class="w-full px-4 py-2.5 rounded-2xl border border-stone-300 bg-[#fbf7f0] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
                             <option value="client">Client Adopter</option>
                             <option value="provider">Dog Provider</option>
-                            <option value="admin">Administrator</option>
                         </select>
                     </div>
                 </div>
@@ -1109,7 +1054,6 @@
             const fee = Number(dog.adoption_fee ?? 250);
             const feeText = fee > 0 ? `$${fee.toLocaleString()}` : 'Free';
             const status = dog.status || 'available';
-            const csrfToken = @json(csrf_token());
 
             const statusLabelMap = {
                 available: ['Available', 'bg-[#b4533c] text-white'],
@@ -1117,17 +1061,6 @@
                 rehomed: ['Rehomed', 'bg-zinc-900 text-white'],
             };
             const [statusText, statusBadgeCls] = statusLabelMap[status] || statusLabelMap.available;
-
-            const statusSelectHtml = `
-                <form method="POST" action="/admin/dogs/${dog.id}/status" class="min-w-[105px] flex-1">
-                    <input type="hidden" name="_token" value="${csrfToken}">
-                    <select name="status" onchange="updateAdminDogStatusInstant(${dog.id}, this.value)" class="w-full text-[11px] font-bold px-3 py-2 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
-                        <option value="available" ${status === 'available' ? 'selected' : ''}>Available</option>
-                        <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
-                        <option value="rehomed" ${status === 'rehomed' ? 'selected' : ''}>Rehomed</option>
-                    </select>
-                </form>
-            `;
 
             return `
                 <div class="bg-white rounded-3xl overflow-hidden border border-stone-200/90 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
@@ -1150,7 +1083,7 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <h3 class="text-lg font-black text-zinc-900 truncate">${name}</h3>
-                                    <p class="text-xs font-bold text-[#b4533c] truncate">${breed} &middot; ${gender}</p>
+                                    <p class="text-xs font-bold text-[#b4533c] truncate"><span>${breed}</span> &middot; <span>${gender}</span></p>
                                 </div>
                                 <span class="text-xs font-black text-[#b4533c] shrink-0">${feeText}</span>
                             </div>
@@ -1158,20 +1091,7 @@
                         </div>
                     </div>
 
-                    <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-1 space-y-2.5">
-                        <div class="flex items-center gap-2">
-                            ${statusSelectHtml}
-                            <button type="button" onclick="openDogFormModal(${dog.id}, adminDogsById)" class="px-3.5 py-2 rounded-full text-[11px] font-bold text-[#b4533c] bg-[#f3ddd1]/60 hover:bg-[#f3ddd1] border border-[#b4533c]/25 transition">
-                                Modify
-                            </button>
-                            <form method="POST" action="/admin/dogs/${dog.id}" onsubmit="event.preventDefault(); deleteAdminDogInstant(${dog.id});">
-                                <input type="hidden" name="_token" value="${csrfToken}">
-                                <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="px-3.5 py-2 rounded-full text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition">
-                                    Delete
-                                </button>
-                            </form>
-                        </div>
+                    <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-1">
                         <button type="button"
                                 onclick="openAdminDogDetail(${dog.id})"
                                 class="w-full py-2.5 px-4 rounded-full text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-white transition">
@@ -1242,129 +1162,20 @@
                 return;
             }
             populateDogDetailModal(dog);
-            const modifyBtn = document.getElementById('admin-detail-modify-btn');
-            if (modifyBtn) {
-                modifyBtn.onclick = function() {
-                    closeDogDetailModal();
-                    openDogFormModal(dog.id, adminDogsById);
-                };
-            }
-            const deleteForm = document.getElementById('admin-detail-delete-form');
-            if (deleteForm) {
-                deleteForm.action = `/admin/dogs/${dog.id}`;
-                deleteForm.dataset.dogId = String(dog.id);
-                deleteForm.onsubmit = function(event) {
-                    event.preventDefault();
-                    deleteAdminDogInstant(dog.id);
-                };
-            }
-        }
-
-        function updateAdminDogAllCountLabel() {
-            const allBtn = document.querySelector('.admin-dog-status-btn[data-status="all"]');
-            if (allBtn) {
-                allBtn.textContent = `All (${adminDogsList.length})`;
-            }
-        }
-
-        function upsertAdminDogCard(dog) {
-            if (!dog || !dog.id) {
-                return;
-            }
-            const idx = adminDogsList.findIndex(d => Number(d.id) === Number(dog.id));
-            if (idx !== -1) {
-                adminDogsList[idx] = dog;
-            } else {
-                adminDogsList.unshift(dog);
-            }
-            adminDogsById[dog.id] = dog;
-            updateAdminDogAllCountLabel();
-            applyAdminDogFilters(idx === -1);
-        }
-
-        async function deleteAdminDogInstant(dogId) {
-            const idx = adminDogsList.findIndex(d => Number(d.id) === Number(dogId));
-            const snapshot = idx !== -1 ? adminDogsList[idx] : adminDogsById[dogId];
-            if (!snapshot) {
-                return;
-            }
-
-            if (typeof closeDogDetailModal === 'function') {
-                closeDogDetailModal();
-            }
-
-            if (idx !== -1) {
-                adminDogsList.splice(idx, 1);
-            }
-            delete adminDogsById[dogId];
-            updateAdminDogAllCountLabel();
-            applyAdminDogFilters(false);
-
-            try {
-                const res = await fetch(`/admin/dogs/${dogId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': adminNotifCsrf,
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    keepalive: true,
-                });
-                if (!res.ok) {
-                    throw new Error('Delete failed');
-                }
-            } catch (e) {
-                if (idx !== -1) {
-                    adminDogsList.splice(idx, 0, snapshot);
-                } else {
-                    adminDogsList.unshift(snapshot);
-                }
-                adminDogsById[dogId] = snapshot;
-                updateAdminDogAllCountLabel();
-                applyAdminDogFilters(false);
-            }
-        }
-
-        async function updateAdminDogStatusInstant(dogId, nextStatus) {
-            const dog = adminDogsById[dogId] || adminDogsList.find(d => Number(d.id) === Number(dogId));
-            if (!dog) {
-                return;
-            }
-            const previousStatus = dog.status || 'available';
-            dog.status = nextStatus;
-            applyAdminDogFilters(false);
-
-            try {
-                const res = await fetch(`/admin/dogs/${dogId}/status`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': adminNotifCsrf,
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: JSON.stringify({ status: nextStatus }),
-                    keepalive: true,
-                });
-                if (!res.ok) {
-                    throw new Error('Status update failed');
-                }
-            } catch (e) {
-                dog.status = previousStatus;
-                applyAdminDogFilters(false);
-            }
         }
 
         function updateAdminUsersAllCountLabel() {
+            const remaining = document.querySelectorAll('.admin-user-row').length;
             const allBtn = document.querySelector('.admin-user-role-btn[data-role="all"]');
             if (allBtn) {
-                allBtn.textContent = `All Users (${document.querySelectorAll('.admin-user-row').length})`;
+                allBtn.textContent = `All Users (${remaining})`;
+                window.retranslateElement?.(allBtn);
             }
         }
 
         async function deleteAdminUserInstant(form, actionUrl) {
             const row = form.closest('.admin-user-row');
-            const tbody = row ? row.parentNode : null;
+            const parent = row ? row.parentNode : null;
             const nextSibling = row ? row.nextSibling : null;
             if (row) {
                 row.remove();
@@ -1386,8 +1197,8 @@
                     throw new Error('Delete user failed');
                 }
             } catch (e) {
-                if (row && tbody) {
-                    tbody.insertBefore(row, nextSibling);
+                if (row && parent) {
+                    parent.insertBefore(row, nextSibling);
                     updateAdminUsersAllCountLabel();
                     applyAdminUserFilters();
                 }
@@ -1506,37 +1317,25 @@
             const modal = document.getElementById('admin-app-modal');
             const subtitle = document.getElementById('aam-subtitle');
             const sections = document.getElementById('aam-sections');
-            const form = document.getElementById('aam-decision-form');
-            const reasonInput = document.getElementById('aam-rejection-reason');
-            const completeBtn = document.getElementById('aam-complete-btn');
+            const readonlyStatus = document.getElementById('aam-readonly-status');
+            const readonlyNote = document.getElementById('aam-readonly-note');
 
             if (subtitle) {
                 subtitle.textContent = `Submitted ${app.submitted_long} · ${app.code}`;
             }
 
-            if (form) {
-                form.action = app.update_url;
-                form.dataset.appId = String(app.id);
-                form.onsubmit = function(event) {
-                    event.preventDefault();
-                    const nextStatus = event.submitter && event.submitter.value ? event.submitter.value : 'under_review';
-                    const reasonVal = reasonInput ? reasonInput.value : '';
-                    submitAdminApplicationDecisionInstant(app.id, nextStatus, reasonVal);
-                };
+            if (readonlyStatus) {
+                readonlyStatus.textContent = app.status_label || 'Pending Review';
             }
 
-            if (reasonInput) {
-                reasonInput.value = app.rejection_reason || '';
-            }
-
-            if (completeBtn) {
-                completeBtn.disabled = !app.is_paid || app.status === 'completed';
-                completeBtn.className = app.is_paid && app.status !== 'completed'
-                    ? 'flex-1 py-2.5 px-5 rounded-full text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-white transition'
-                    : 'flex-1 py-2.5 px-5 rounded-full text-xs font-bold bg-stone-200 text-zinc-400 cursor-not-allowed';
-                completeBtn.title = app.is_paid
-                    ? 'Confirm handover & mark dog Rehomed'
-                    : 'Available after adopter confirms payment';
+            if (readonlyNote) {
+                if (app.rejection_reason) {
+                    readonlyNote.textContent = app.rejection_reason;
+                    readonlyNote.classList.remove('hidden');
+                } else {
+                    readonlyNote.textContent = '';
+                    readonlyNote.classList.add('hidden');
+                }
             }
 
             const row = (label, value) => `
@@ -1612,6 +1411,7 @@
                 scrollEl.scrollTop = 0;
             }
             if (modal) {
+                window.retranslateElement?.(modal);
                 modal.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
             }
@@ -1636,114 +1436,6 @@
             document.body.classList.remove('overflow-hidden');
         }
 
-        function adminAppUiMeta(status, isPaid) {
-            const normalized = status === 'declined' ? 'rejected' : (status || 'pending');
-            if (normalized === 'approved') {
-                return {
-                    status: 'approved',
-                    label: 'Approved',
-                    summary: isPaid ? 'Payment confirmed — ready for handover.' : 'Approved — waiting for adopter payment.',
-                    badgeClass: 'bg-[#f3ddd1]/55 text-[#b4533c] border border-[#b4533c]/20',
-                };
-            }
-            if (normalized === 'under_review') {
-                return {
-                    status: 'under_review',
-                    label: 'Under Review',
-                    summary: 'Currently under review.',
-                    badgeClass: 'bg-stone-100 text-zinc-700 border border-stone-200',
-                };
-            }
-            if (normalized === 'completed') {
-                return {
-                    status: 'completed',
-                    label: 'Completed',
-                    summary: 'Completed and dog handed over.',
-                    badgeClass: 'bg-[#f3ddd1]/55 text-[#b4533c] border border-[#b4533c]/20',
-                };
-            }
-            if (normalized === 'rejected') {
-                return {
-                    status: 'rejected',
-                    label: 'Rejected',
-                    summary: 'Application declined.',
-                    badgeClass: 'bg-red-50 text-red-700 border border-red-200',
-                };
-            }
-            return {
-                status: 'pending',
-                label: 'Pending Review',
-                summary: 'Waiting for provider review and decision.',
-                badgeClass: 'bg-stone-100 text-zinc-700 border border-stone-200',
-            };
-        }
-
-        function applyAdminAppCardState(appId, status, rejectionReason) {
-            const app = adminAppsById[appId];
-            if (!app) {
-                return;
-            }
-            const meta = adminAppUiMeta(status, !!app.is_paid);
-            app.status = meta.status;
-            app.status_label = meta.label;
-            if (rejectionReason !== undefined) {
-                app.rejection_reason = rejectionReason;
-            }
-
-            const card = document.querySelector(`[data-admin-app-card="${appId}"]`);
-            if (card) {
-                card.dataset.status = meta.status;
-                const summaryEl = card.querySelector('[data-app-status-summary]');
-                const badgeEl = card.querySelector('[data-app-status-label]');
-                if (summaryEl) {
-                    summaryEl.textContent = meta.summary;
-                }
-                if (badgeEl) {
-                    badgeEl.textContent = meta.label;
-                    badgeEl.className = `px-3.5 py-1 rounded-full text-xs font-bold shrink-0 ${meta.badgeClass}`;
-                }
-            }
-            applyAdminAppFilters();
-        }
-
-        async function submitAdminApplicationDecisionInstant(appId, nextStatus, rejectionReason) {
-            const app = adminAppsById[appId];
-            if (!app) {
-                return;
-            }
-            if (nextStatus === 'completed' && !app.is_paid) {
-                return;
-            }
-
-            const prevStatus = app.status;
-            const prevReason = app.rejection_reason;
-
-            closeAdminApplicationModal();
-            applyAdminAppCardState(appId, nextStatus, nextStatus === 'rejected' ? rejectionReason : prevReason);
-
-            try {
-                const res = await fetch(app.update_url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': adminNotifCsrf,
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: JSON.stringify({
-                        status: nextStatus,
-                        rejection_reason: rejectionReason,
-                    }),
-                    keepalive: true,
-                });
-                if (!res.ok) {
-                    throw new Error('Application decision failed');
-                }
-            } catch (e) {
-                applyAdminAppCardState(appId, prevStatus, prevReason);
-            }
-        }
-
         // ============================================================
         // ADMIN LOGS TAB FILTERS
         // ============================================================
@@ -1761,15 +1453,36 @@
         function applyAdminLogFilters() {
             const query = (document.getElementById('admin-log-search')?.value || '').toLowerCase().trim();
             const role = document.getElementById('admin-log-role')?.value || 'all';
+            const category = document.getElementById('admin-log-category')?.value || 'all';
             let visible = 0;
             document.querySelectorAll('.admin-log-row').forEach(row => {
                 const matchesQuery = !query || (row.dataset.search || '').includes(query);
                 const matchesRole = role === 'all' || row.dataset.role === role;
-                const show = matchesQuery && matchesRole;
+                const matchesCat = category === 'all'
+                    || row.dataset.category === category
+                    || (category === 'auth' && row.dataset.category === 'users');
+                const show = matchesQuery && matchesRole && matchesCat;
                 row.style.display = show ? '' : 'none';
                 if (show) visible++;
             });
             document.getElementById('admin-logs-empty')?.classList.toggle('hidden', visible > 0);
+        }
+
+        function formatAdminLocalTimestamps() {
+            document.querySelectorAll('[data-local-date]').forEach(el => {
+                const iso = el.getAttribute('data-local-date');
+                if (!iso) return;
+                const d = new Date(iso);
+                if (Number.isNaN(d.getTime())) return;
+                el.textContent = d.toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' });
+            });
+            document.querySelectorAll('[data-local-time]').forEach(el => {
+                const iso = el.getAttribute('data-local-time');
+                if (!iso) return;
+                const d = new Date(iso);
+                if (Number.isNaN(d.getTime())) return;
+                el.textContent = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            });
         }
 
         const adminActivityData = @json($activitySeries ?? ['weekly' => [], 'monthly' => []]);
@@ -1779,6 +1492,7 @@
         function openAdminAddUserModal() {
             const modal = document.getElementById('admin-add-user-modal');
             if (modal) {
+                window.retranslateElement?.(modal);
                 modal.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
             }
@@ -1797,31 +1511,6 @@
             renderAdminActivityGraph();
         }
 
-        function setAdminGraphMetric(metric) {
-            adminGraphMetric = metric || 'all';
-            document.querySelectorAll('.admin-graph-metric-btn').forEach(btn => {
-                const isSelected = btn.dataset.metric === adminGraphMetric;
-                btn.className = isSelected
-                    ? 'admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#b4533c] text-white transition'
-                    : 'admin-graph-metric-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#fbf7f0] text-zinc-700 border border-stone-200 hover:border-[#b4533c] transition';
-            });
-            renderAdminActivityGraph();
-        }
-
-        function updateAdminReadout(item) {
-            if (!item) return;
-            const badge = document.getElementById('admin-graph-period-badge');
-            const apps = document.getElementById('admin-readout-applications');
-            const dogs = document.getElementById('admin-readout-dogs');
-            const users = document.getElementById('admin-readout-users');
-            const events = document.getElementById('admin-readout-events');
-            if (badge) badge.textContent = item.range;
-            if (apps) apps.textContent = item.applications;
-            if (dogs) dogs.textContent = item.dogs;
-            if (users) users.textContent = item.users;
-            if (events) events.textContent = item.events;
-        }
-
         function renderAdminActivityGraph() {
             const svg = document.getElementById('admin-activity-svg');
             if (!svg) return;
@@ -1833,11 +1522,17 @@
             if (adminGraphMode === 'monthly') {
                 if (weekBtn) weekBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition';
                 if (monthBtn) monthBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-[#b4533c] text-white transition';
-                if (subtitle) subtitle.textContent = 'Monthly trends across listed dogs, applications, users, and logged events.';
+                if (subtitle) {
+                    subtitle.textContent = 'Dogs listed, adoption applications, and new users per month.';
+                    window.retranslateElement?.(subtitle);
+                }
             } else {
                 if (monthBtn) monthBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition';
                 if (weekBtn) weekBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-[#b4533c] text-white transition';
-                if (subtitle) subtitle.textContent = 'Weekly trends across listed dogs, applications, users, and logged events.';
+                if (subtitle) {
+                    subtitle.textContent = 'Dogs listed, adoption applications, and new users per week.';
+                    window.retranslateElement?.(subtitle);
+                }
             }
 
             const series = Array.isArray(adminActivityData[adminGraphMode]) ? adminActivityData[adminGraphMode] : [];
@@ -1846,104 +1541,67 @@
                 return;
             }
 
-            const allLines = [
+            const barsMeta = [
                 { key: 'dogs', label: 'Dogs Listed', color: '#b4533c' },
-                { key: 'applications', label: 'Applications', color: '#c97a63' },
-                { key: 'users', label: 'New Users', color: '#7c3322' },
-                { key: 'events', label: 'Activity Events', color: '#78716c' },
+                { key: 'applications', label: 'Applications', color: '#e09f7d' },
+                { key: 'users', label: 'New Users', color: '#3f3f46' },
             ];
-            const activeLines = adminGraphMetric === 'all'
-                ? allLines
-                : allLines.filter(l => l.key === adminGraphMetric);
 
             const W = 680;
-            const H = 230;
-            const padL = 38;
-            const padR = 24;
-            const padT = 18;
-            const padB = 34;
+            const H = 240;
+            const padL = 36;
+            const padR = 20;
+            const padT = 26;
+            const padB = 38;
             const plotW = W - padL - padR;
             const plotH = H - padT - padB;
 
-            const rawMax = Math.max(1, ...series.flatMap(item => activeLines.map(l => Number(item[l.key] || 0))));
-            const yMax = rawMax <= 4 ? 4 : Math.ceil(rawMax * 1.15);
-
-            const xAt = idx => series.length === 1
-                ? padL + plotW / 2
-                : padL + (idx / (series.length - 1)) * plotW;
+            const rawMax = Math.max(1, ...series.flatMap(item => barsMeta.map(b => Number(item[b.key] || 0))));
+            const yMax = rawMax <= 4 ? 4 : Math.ceil(rawMax / 4) * 4;
             const yAt = val => padT + plotH - (val / yMax) * plotH;
 
-            let html = `<defs>
-                <linearGradient id="adminSingleAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="${activeLines[0].color}" stop-opacity="0.20" />
-                    <stop offset="100%" stop-color="${activeLines[0].color}" stop-opacity="0.01" />
-                </linearGradient>
-            </defs>`;
+            let html = '';
 
-            // Horizontal dashed gridlines & Y labels
+            // Horizontal dashed gridlines & clean integer Y-axis labels
             const ticks = 4;
             for (let t = 0; t <= ticks; t++) {
                 const val = Math.round((yMax / ticks) * t);
-                const y = yAt((yMax / ticks) * t);
-                html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e7e5e4" stroke-dasharray="4 4" stroke-width="1" />`;
-                html += `<text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="#a1a1aa" font-size="10" font-weight="600">${val}</text>`;
+                const y = yAt(val);
+                html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${t === 0 ? '#d6d3d1' : '#e7e5e4'}" ${t === 0 ? '' : 'stroke-dasharray="4 4"'} stroke-width="1" />`;
+                html += `<text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="#a1a1aa" font-size="10" font-weight="700">${val}</text>`;
             }
 
-            // Smooth cubic curve path builder
-            const buildSmoothPath = points => {
-                if (points.length === 0) return '';
-                if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-                let d = `M ${points[0].x} ${points[0].y}`;
-                for (let i = 0; i < points.length - 1; i++) {
-                    const p0 = points[i];
-                    const p1 = points[i + 1];
-                    const cx = (p0.x + p1.x) / 2;
-                    d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
-                }
-                return d;
-            };
+            const groupW = plotW / Math.max(1, series.length);
+            const barGap = 6;
+            const barW = Math.min(20, Math.max(10, (groupW - 28 - barGap * 2) / 3));
+            const totalBarsW = barW * 3 + barGap * 2;
 
-            activeLines.forEach(line => {
-                const pts = series.map((item, idx) => ({
-                    x: xAt(idx),
-                    y: yAt(Number(item[line.key] || 0)),
-                    val: Number(item[line.key] || 0),
-                }));
-                const pathD = buildSmoothPath(pts);
-
-                if (activeLines.length === 1 && pts.length > 1) {
-                    const areaD = `${pathD} L ${pts[pts.length - 1].x} ${padT + plotH} L ${pts[0].x} ${padT + plotH} Z`;
-                    html += `<path d="${areaD}" fill="url(#adminSingleAreaGrad)" />`;
-                }
-
-                html += `<path d="${pathD}" fill="none" stroke="${line.color}" stroke-width="3" stroke-linecap="round" />`;
-
-                pts.forEach((pt, idx) => {
-                    html += `<circle cx="${pt.x}" cy="${pt.y}" r="4.5" fill="#ffffff" stroke="${line.color}" stroke-width="2.5">
-                        <title>${escapeAdminHtml(series[idx].range)} — ${escapeAdminHtml(line.label)}: ${pt.val}</title>
-                    </circle>`;
-                });
-            });
-
-            // X-axis labels & interactive hover hit zones
             series.forEach((item, idx) => {
-                const x = xAt(idx);
-                const colW = plotW / Math.max(1, series.length);
-                const hitX = Math.max(padL, x - colW / 2);
-                const itemJson = escapeAdminHtml(JSON.stringify(item));
-                html += `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="#52525b" font-size="11" font-weight="700">${escapeAdminHtml(item.label)}</text>`;
-                html += `<rect x="${hitX}" y="${padT}" width="${colW}" height="${plotH + padB}" fill="transparent" class="cursor-pointer"
-                    onmouseenter="updateAdminReadout(JSON.parse(this.dataset.item))"
-                    onclick="updateAdminReadout(JSON.parse(this.dataset.item))"
-                    data-item="${itemJson}" />`;
+                const groupCenterX = padL + groupW * idx + groupW / 2;
+                const startX = groupCenterX - totalBarsW / 2;
+
+                barsMeta.forEach((b, bIdx) => {
+                    const val = Number(item[b.key] || 0);
+                    const x = startX + bIdx * (barW + barGap);
+                    const barH = val > 0 ? Math.max(4, (val / yMax) * plotH) : 2;
+                    const y = padT + plotH - barH;
+                    const fillOpacity = val > 0 ? '1' : '0.2';
+
+                    html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="5" fill="${b.color}" fill-opacity="${fillOpacity}">
+                        <title>${escapeAdminHtml(item.range)} — ${escapeAdminHtml(b.label)}: ${val}</title>
+                    </rect>`;
+
+                    if (val > 0) {
+                        html += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${b.color}" font-size="11" font-weight="800">${val}</text>`;
+                    }
+                });
+
+                html += `<text x="${groupCenterX.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#52525b" font-size="11" font-weight="700">${escapeAdminHtml(item.label)}</text>`;
             });
 
             svg.innerHTML = html;
-            updateAdminReadout(series[series.length - 1]);
         }
     </script>
-
-    @include('partials.dog-form-modal', ['storeUrl' => '', 'updateBaseUrl' => '/admin/dogs'])
 
     <script>
         const adminNotifCsrf = @json(csrf_token());
@@ -1987,23 +1645,21 @@
             } catch (e) {}
         }
 
-        async function pollAdminUnreadNotifications() {
-            try {
-                const res = await fetch(@json(route('notifications.unread-count')), { headers: { 'Accept': 'application/json' } });
-                if (res.ok) {
-                    const data = await res.json();
-                    updateAdminBadgeNumber(data.unread_count);
-                }
-            } catch (e) {}
-        }
-
         document.addEventListener('DOMContentLoaded', function() {
             if (document.getElementById('admin-dogs-grid')) {
                 applyAdminDogFilters();
             }
 
+            if (document.querySelector('.admin-user-row')) {
+                applyAdminUserFilters();
+            }
+
             if (document.getElementById('admin-activity-svg')) {
                 renderAdminActivityGraph();
+            }
+
+            if (document.querySelector('[data-local-time]')) {
+                formatAdminLocalTimestamps();
             }
         });
     </script>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\AdoptionApplication;
+use App\Models\Concerns\HasAutoIncrementId;
 use App\Models\Dog;
 use App\Models\Payment;
 use App\Models\UserNotification;
@@ -29,7 +30,7 @@ class AdoptionController extends Controller
             static function () use ($dogId): ?array {
                 $found = Dog::find($dogId);
 
-                return $found?->getAttributes();
+                return $found ? HasAutoIncrementId::cacheableAttributes($found) : null;
             }
         );
 
@@ -63,13 +64,22 @@ class AdoptionController extends Controller
                     ->whereIn('status', ['pending', 'under_review', 'approved', 'completed'])
                     ->first();
 
-                return $found?->getAttributes();
+                return $found ? HasAutoIncrementId::cacheableAttributes($found) : null;
             }
         );
 
         $existingApplication = $existingAppAttrs !== null
             ? (new AdoptionApplication)->newFromBuilder($existingAppAttrs)
             : null;
+
+        ActivityLog::record(
+            $user,
+            'page_viewed',
+            'navigation',
+            "{$user->name} opened the adoption application form for '{$dogModel->name}' ({$dogModel->formattedCode()}).",
+            Dog::class,
+            $dogModel->id
+        );
 
         return view('adoption.apply', [
             'user' => $user,
@@ -91,7 +101,11 @@ class AdoptionController extends Controller
         }
 
         $validated = $request->validate([
-            'dog_id' => ['required', 'exists:dogs,id'],
+            'dog_id' => ['required', 'integer', static function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! Dog::find((int) $value)) {
+                    $fail('The selected dog is no longer available.');
+                }
+            }],
             'full_name' => ['required_without:applicant_name', 'nullable', 'string', 'max:255'],
             'applicant_name' => ['required_without:full_name', 'nullable', 'string', 'max:255'],
             'email' => ['required_without:applicant_email', 'nullable', 'string', 'email', 'max:255'],
@@ -127,7 +141,7 @@ class AdoptionController extends Controller
         ]);
 
         $user = Auth::user();
-        $dog = Dog::findOrFail($validated['dog_id']);
+        $dog = Dog::findOrFail((int) $validated['dog_id']);
 
         $fullName = $validated['full_name'] ?? $validated['applicant_name'] ?? $user->name;
         $email = $validated['email'] ?? $validated['applicant_email'] ?? $user->email;
@@ -188,21 +202,21 @@ class AdoptionController extends Controller
             'submitted_at' => now(),
         ]);
 
-        ActivityLog::record(
-            $user,
-            'application_submitted',
-            'applications',
-            "{$user->name} submitted application {$application->formattedCode()} for {$dog->name}.",
-            AdoptionApplication::class,
-            $application->id
-        );
+        $ipAddress = $request->ip();
         $application->setRelation('dog', $dog);
-        UserNotification::notifyApplicationSubmitted($application);
-
-        Cache::forget('home_page_payload');
-        Cache::forget('available_dogs_catalog');
-        Cache::forget('available_dogs_count');
-        Cache::put('app_data_version', ((int) Cache::get('app_data_version', 1)) + 1, 86400);
+        defer(static function () use ($user, $application, $dog, $ipAddress): void {
+            ActivityLog::record(
+                $user,
+                'application_submitted',
+                'applications',
+                "{$user->name} submitted application {$application->formattedCode()} for {$dog->name}.",
+                AdoptionApplication::class,
+                $application->id,
+                [],
+                $ipAddress
+            );
+            UserNotification::notifyApplicationSubmitted($application);
+        });
 
         return redirect()->route('client.adoption')
             ->with('success', "Application {$application->formattedCode()} for {$dog->name} submitted! Our team will review your home and contact details.");

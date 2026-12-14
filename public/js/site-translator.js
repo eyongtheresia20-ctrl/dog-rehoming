@@ -276,7 +276,183 @@
         ['Create User', { es: 'Crear Usuario', fr: 'Créer l\'Utilisateur', de: 'Benutzer Erstellen', ar: 'إنشاء مستخدم', sw: 'Unda Mtumiaji', ha: 'Ƙirƙiri Mai Amfani', yo: 'Ṣẹ̀dá Olùmúlò', zu: 'Dala Umsebenzisi', am: 'ተጠቃሚ ፍጠር', af: 'Skep Gebruiker' }],
         ['Platform Activity Overview', { es: 'Resumen de Actividad de la Plataforma', fr: 'Aperçu de l\'Activité Plateforme', de: 'Plattform-Aktivitätsübersicht', ar: 'نظرة عامة على نشاط المنصة', sw: 'Muhtasari wa Shughuli za Jukwaa', ha: 'Taƙaitaccen Ayyukan Dandamali', yo: 'Àkópọ̀ Iṣẹ́ Pẹpẹ', zu: 'Ukubukezwa Kwemisebenzi', am: 'የመድረክ እንቅስቃሴ ማጠቃለያ', af: 'Platform Aktiwiteitsoorsig' }],
         ['Per Week', { es: 'Por Semana', fr: 'Par Semaine', de: 'Pro Woche', ar: 'أسبوعياً', sw: 'Kwa Wiki', ha: 'Kowane Mako', yo: 'Lọ́sẹ̀ọ̀sẹ̀', zu: 'Ngeviki', am: 'በሳምንት', af: 'Per Week' }],
-        ['Per Month', { es: 'Por Mes', fr: 'Par Mois', de: 'Pro Monat', ar: 'شهرياً', sw: 'Kwa Mwezi', ha: 'Kowane Wata', yo: 'Lóṣooṣù', zu: 'Ngenyanga', am: 'በወር', af: 'Per Maand' }]
+        ['Per Month', { es: 'Por Mes', fr: 'Par Mois', de: 'Pro Monat', ar: 'شهرياً', sw: 'Kwa Mwezi', ha: 'Kowane Wata', yo: 'Lóṣooṣù', zu: 'Ngenyanga', am: 'በወር', af: 'Per Maand' }],
+
+        // Auth Left Panels & Extra Auth Strings
+        ['"A dog is the only thing on earth that loves you more than he loves himself."', { es: '"Un perro es lo único en la tierra que te ama más que a sí mismo."', fr: '« Un chien est la seule chose sur terre qui vous aime plus qu\'il ne s\'aime lui-même. »', de: '„Ein Hund ist das Einzige auf Erden, das dich mehr liebt als sich selbst.“', ar: '«الكلب هو الكائن الوحيد على وجه الأرض الذي يحبك أكثر مما يحب نفسه.»', sw: '"Mbwa ndiye kiumbe pekee duniani anayekupenda kuliko anavyojipenda."', ha: '"Kare ne kadai a duniya da ke sonka fiye da kansa."', yo: '"Ajá nìkan ni ohun tó wà láyé tí ó fẹ́ràn rẹ ju ara rẹ̀ lọ."', zu: '"Inja iyona kuphela into emhlabeni ekuthanda kakhulu kunokuzithanda yona."', am: '"ውሻ በምድር ላይ ከራሱ በላይ የሚወድህ ብቸኛው ፍጡር ነው።"', af: '"\'n Hond is die enigste ding op aarde wat jou meer liefhet as homself."' }],
+        ['Log in to check your applications, manage listed dogs, or review rehoming messages.', { es: 'Inicia sesión para revisar tus solicitudes, gestionar perros publicados o ver mensajes de adopción.', fr: 'Connectez-vous pour suivre vos demandes, gérer vos chiens publiés ou consulter vos messages d\'adoption.', de: 'Melden Sie sich an, um Ihre Anträge zu prüfen, gelistete Hunde zu verwalten oder Nachrichten zu lesen.', ar: 'سجل الدخول لمتابعة طلباتك أو إدارة الكلاب المعروضة أو مراجعة رسائل التبني.', sw: 'Ingia ili kukagua maombi yako, kusimamia mbwa walioorodheshwa, au kusoma ujumbe.', ha: 'Shiga don duba bukatunka, sarrafa karnuka, ko karanta saƙonni.', yo: 'Wọlé láti ṣàyẹ̀wò àwọn ìbéèrè rẹ, ṣàkóso àwọn ajá, tàbí ka àwọn ìránṣẹ́.', zu: 'Ngena ukuze uhlole izicelo zakho, uphathe izinja, noma ufunde imilayezo.', am: 'ማመልከቻዎችዎን ለማየት፣ የተዘረዘሩ ውሾችን ለማስተዳደር ወይም መልእክቶችን ለማንበብ ይግቡ።', af: 'Teken in om jou aansoeke na te gaan, gelyste honde te bestuur of boodskappe te lees.' }],
+        ['Forever Companions', { es: 'Compañeros Para Siempre', fr: 'Compagnons Pour la Vie', de: 'Gefährten Fürs Leben', ar: 'رفاق مدى الحياة', sw: 'Marafiki wa Kudumu', ha: 'Abokan Rayuwa', yo: 'Ọ̀rẹ́ Ayérayé', zu: 'Abangani Baphakade', am: 'የዕድሜ ልክ ጓደኞች', af: 'Lewenslange Metgeselle' }],
+        ['"The love of a dog is a pure blessing."', { es: '"El amor de un perro es una bendición pura."', fr: '« L\'amour d\'un chien est une pure bénédiction. »', de: '„Die Liebe eines Hundes ist ein reiner Segen.“', ar: '«حب الكلب نعمة صافية.»', sw: '"Upendo wa mbwa ni baraka safi."', ha: '"Ƙaunar kare albarka ce mai tsarki."', yo: '"Ìfẹ́ ajá jẹ́ ìbùkún tòótọ́."', zu: '"Uthando lwenja luyisibusiso esimsulwa."', am: '"የውሻ ፍቅር ንጹሕ በረከት ነው።"', af: '"Die liefde van \'n hond is \'n suiwer seën."' }],
+        ['Join thousands of verified adopters giving wonderful dogs the loving homes they deserve.', { es: 'Únete a miles de adoptantes verificados que brindan a perros maravillosos el hogar amoroso que merecen.', fr: 'Rejoignez des milliers d\'adoptants vérifiés qui offrent à de merveilleux chiens le foyer aimant qu\'ils méritent.', de: 'Schließen Sie sich Tausenden geprüften Adoptanten an, die wunderbaren Hunden ein liebevolles Zuhause geben.', ar: 'انضم إلى آلاف المتبنين الموثقين الذين يمنحون الكلاب الرائعة المنازل الدافئة التي تستحقها.', sw: 'Jiunge na maelfu ya walezi waliothibitishwa wanaowapa mbwa makao yenye upendo.', ha: 'Haɗu da dubban masu riko da ke ba karnuka gida mai cike da ƙauna.', yo: 'Darapọ̀ mọ́ ẹgbẹẹgbẹ̀rún àwọn olùgbà tó ń fún àwọn ajá ní ilé ìfẹ́.', zu: 'Joyina izinkulungwane zabathathi abaqinisekisiwe abanika izinja amakhaya anothando.', am: 'ለድንቅ ውሾች የሚገባቸውን አፍቃሪ ቤት የሚሰጡ በሺዎች የሚቆጠሩ የተረጋገጡ አሳዳጊዎችን ይቀላቀሉ።', af: 'Sluit aan by duisende geverifieerde aannemers wat wonderlike honde \'n liefdevolle tuiste gee.' }],
+        ['Join our dog-loving community to find or rehome dogs safely.', { es: 'Únete a nuestra comunidad amante de los perros para encontrar o reubicar perros con seguridad.', fr: 'Rejoignez notre communauté passionnée pour adopter ou réadopter des chiens en toute sécurité.', de: 'Treten Sie unserer Hundefreunde-Community bei, um Hunde sicher zu finden oder zu vermitteln.', ar: 'انضم إلى مجتمعنا المحب للكلاب للعثور على الكلاب أو إعادة توطينها بأمان.', sw: 'Jiunge na jamii yetu ya wapenzi wa mbwa kupata au kuwapa mbwa makao salama.', ha: 'Shiga ƙungiyarmu ta masoyan karnuka don samu ko ba da karnuka cikin aminci.', yo: 'Darapọ̀ mọ́ àwùjọ olùfẹ́ ajá wa láti rí tàbí gba ajá sílé láìléwu.', zu: 'Joyina umphakathi wethu othanda izinja ukuthola noma ukunika izinja amakhaya ngokuphepha.', am: 'ውሾችን በደህና ለማግኘት ወይም አዲስ ቤት ለመስጠት ማህበረሰባችንን ይቀላቀሉ።', af: 'Sluit aan by ons honde-liefhebbende gemeenskap om honde veilig te vind of te hervestig.' }],
+        ['New here? Create a free account using the link below to submit your adoption request.', { es: '¿Nuevo aquí? Crea una cuenta gratis con el enlace de abajo para enviar tu solicitud.', fr: 'Nouveau ici ? Créez un compte gratuit via le lien ci-dessous pour envoyer votre demande d\'adoption.', de: 'Neu hier? Erstellen Sie unten ein kostenloses Konto, um Ihren Antrag einzureichen.', ar: 'جديد هنا؟ أنشئ حساباً مجانياً عبر الرابط أدناه لإرسال طلب التبني.', sw: 'Mgeni hapa? Fungua akaunti ya bure chini ili kutuma ombi lako.', ha: 'Sabon zuwa? Buɗe asusu kyauta a ƙasa don aika bukatarka.', yo: 'Tuntun níhìn-ín? Ṣẹ̀dá àkọọ́lẹ̀ ọ̀fẹ́ ní ìsàlẹ̀ láti fi ìbéèrè ránṣẹ́.', zu: 'Umusha lapha? Dala i-akhawunti yamahhala ngezansi ukuze uthumele isicelo sakho.', am: 'እዚህ አዲስ ነዎት? የጉዲፈቻ ጥያቄዎን ለማስገባት ከታች ነጻ መለያ ይፍጠሩ።', af: 'Nuut hier? Skep \'n gratis rekening hieronder om jou aansoek in te dien.' }],
+        ['Your Adopter Client Dashboard will be activated immediately upon registration.', { es: 'Tu Panel de Adoptante se activará inmediatamente al registrarte.', fr: 'Votre Espace Adoptant sera activé immédiatement après l\'inscription.', de: 'Ihr Adoptanten-Dashboard wird sofort nach der Registrierung aktiviert.', ar: 'سيتم تفعيل لوحة المتبني الخاصة بك فور التسجيل.', sw: 'Dashibodi yako ya Mlezi itawashwa mara tu baada ya usajili.', ha: 'Za a kunna Allon Mai Riko naka nan take bayan rajista.', yo: 'Pátákò Olùgbà rẹ yóò ṣiṣẹ́ lẹ́sẹ̀kẹsẹ̀ lẹ́yìn ìforúkọsílẹ̀.', zu: 'Ideshibhodi yakho Yomthathi izosebenza ngokushesha nje lapho ubhalisa.', am: 'የአሳዳጊ ዳሽቦርድዎ እንደተመዘገቡ ወዲያውኑ ይነቃል።', af: 'Jou Aannemer-paneel sal onmiddellik ná registrasie geaktiveer word.' }],
+        ['Phone Number', { es: 'Número de Teléfono', fr: 'Numéro de Téléphone', de: 'Telefonnummer', ar: 'رقم الهاتف', sw: 'Namba ya Simu', ha: 'Lambar Waya', yo: 'Nọ́mbà Fóònù', zu: 'Inombolo Yocingo', am: 'ስልክ ቁጥር', af: 'Telefoonnommer' }],
+
+        // Payment Receipt Modal
+        ['Payment Successful', { es: 'Pago Exitoso', fr: 'Paiement Réussi', de: 'Zahlung Erfolgreich', ar: 'تم الدفع بنجاح', sw: 'Malipo Yamefanikiwa', ha: 'Biya Ta Yi Nasara', yo: 'Ìsanwó Ti Yọrí Sí Rere', zu: 'Inkokhelo Iphumelele', am: 'ክፍያው ተሳክቷል', af: 'Betaling Suksesvol' }],
+        ['Confirmed', { es: 'Confirmado', fr: 'Confirmé', de: 'Bestätigt', ar: 'مؤكد', sw: 'Imethibitishwa', ha: 'An Tabbatar', yo: 'Ti Fọwọ́sí', zu: 'Kuqinisekisiwe', am: 'ተረጋግጧል', af: 'Bevestig' }],
+        ['Your payment has been verified. Your adoption is being finalized.', { es: 'Tu pago ha sido verificado. Tu adopción se está finalizando.', fr: 'Votre paiement a été vérifié. Votre adoption est en cours de finalisation.', de: 'Ihre Zahlung wurde überprüft. Ihre Adoption wird abgeschlossen.', ar: 'تم التحقق من دفعتك. جاري إنهاء إجراءات التبني.', sw: 'Malipo yako yamethibitishwa. Uasili wako unakamilishwa.', ha: 'An tabbatar da biyanka. Ana kammala aikin riko.', yo: 'A ti ṣàyẹ̀wò ìsanwó rẹ. Ìgbà-sílé rẹ ń parí lọ́wọ́.', zu: 'Inkokhelo yakho iqinisekisiwe. Ukuthathwa kwakho kuyaphothulwa.', am: 'ክፍያዎ ተረጋግጧል። የጉዲፈቻ ሂደትዎ በመጠናቀቅ ላይ ነው።', af: 'Jou betaling is geverifieer. Jou aanneming word gefinaliseer.' }],
+        ['Reference:', { es: 'Referencia:', fr: 'Référence :', de: 'Referenz:', ar: 'المرجع:', sw: 'Rejea:', ha: 'Lambar Shaida:', yo: 'Ìtọ́kasí:', zu: 'Inkomba:', am: 'ማጣቀሻ:', af: 'Verwysing:' }],
+        ['Application:', { es: 'Solicitud:', fr: 'Demande :', de: 'Antrag:', ar: 'الطلب:', sw: 'Ombi:', ha: 'Bukata:', yo: 'Ìbéèrè:', zu: 'Isicelo:', am: 'ማመልከቻ:', af: 'Aansoek:' }],
+        ['Dog:', { es: 'Perro:', fr: 'Chien :', de: 'Hund:', ar: 'الكلب:', sw: 'Mbwa:', ha: 'Kare:', yo: 'Ajá:', zu: 'Inja:', am: 'ውሻ:', af: 'Hond:' }],
+        ['Method:', { es: 'Método:', fr: 'Méthode :', de: 'Methode:', ar: 'الطريقة:', sw: 'Njia:', ha: 'Hanya:', yo: 'Ọ̀nà:', zu: 'Indlela:', am: 'ዘዴ:', af: 'Metode:' }],
+        ['Amount Paid:', { es: 'Monto Pagado:', fr: 'Montant Payé :', de: 'Bezahlter Betrag:', ar: 'المبلغ المدفوع:', sw: 'Kiasi Kilicholipwa:', ha: 'Adadin da Aka Biya:', yo: 'Iye Tí A San:', zu: 'Inani Elikhokhiwe:', am: 'የተከፈለ መጠን:', af: 'Bedrag Betaal:' }],
+        ['Close Receipt', { es: 'Cerrar Recibo', fr: 'Fermer le Reçu', de: 'Beleg Schließen', ar: 'إغلاق الإيصال', sw: 'Funga Risiti', ha: 'Rufe Rasit', yo: 'Pa Ìwé Ìsanwó Dé', zu: 'Vala Irisidi', am: 'ደረሰኝ ዝጋ', af: 'Maak Kwitansie Toe' }],
+
+        // Application Details, Feedback & Dog Detail Modals
+        ['Completed', { es: 'Completada', fr: 'Terminée', de: 'Abgeschlossen', ar: 'مكتمل', sw: 'Imekamilika', ha: 'An Kammala', yo: 'Ti Parí', zu: 'Kuqediwe', am: 'ተጠናቋል', af: 'Voltooi' }],
+        ['Dog Information', { es: 'Información del Perro', fr: 'Informations sur le Chien', de: 'Hundeinformationen', ar: 'معلومات الكلب', sw: 'Taarifa za Mbwa', ha: 'Bayanan Kare', yo: 'Àlàyé Ajá', zu: 'Imininingwane Yenja', am: 'የውሻ መረጃ', af: 'Hond Inligting' }],
+        ['Personal Information', { es: 'Información Personal', fr: 'Informations Personnelles', de: 'Persönliche Daten', ar: 'المعلومات الشخصية', sw: 'Taarifa Binafsi', ha: 'Bayanan Kai', yo: 'Àlàyé Ara Ẹni', zu: 'Imininingwane Yakho', am: 'የግል መረጃ', af: 'Persoonlike Inligting' }],
+        ['Email', { es: 'Correo Electrónico', fr: 'E-mail', de: 'E-Mail', ar: 'البريد الإلكتروني', sw: 'Barua Pepe', ha: 'Imel', yo: 'Ìmeèlì', zu: 'I-imeyili', am: 'ኢሜይል', af: 'E-pos' }],
+        ['Phone', { es: 'Teléfono', fr: 'Téléphone', de: 'Telefon', ar: 'الهاتف', sw: 'Simu', ha: 'Waya', yo: 'Fóònù', zu: 'Ucingo', am: 'ስልክ', af: 'Telefoon' }],
+        ['Age', { es: 'Edad', fr: 'Âge', de: 'Alter', ar: 'العمر', sw: 'Umri', ha: 'Shekaru', yo: 'Ọjọ́-orí', zu: 'Iminyaka', am: 'ዕድሜ', af: 'Ouderdom' }],
+        ['City', { es: 'Ciudad', fr: 'Ville', de: 'Stadt', ar: 'المدينة', sw: 'Mji', ha: 'Gari', yo: 'Ìlú', zu: 'Idolobha', am: 'ከተማ', af: 'Stad' }],
+        ['Emergency contact', { es: 'Contacto de emergencia', fr: 'Contact d\'urgence', de: 'Notfallkontakt', ar: 'جهة اتصال الطوارئ', sw: 'Mtu wa dharura', ha: 'Lambar gaggawa', yo: 'Olùbásọ̀rọ̀ pajawiri', zu: 'Othintwayo esimeni esiphuthumayo', am: 'የአደጋ ጊዜ ተጠሪ', af: 'Noodkontak' }],
+        ['Living Environment', { es: 'Entorno de Vida', fr: 'Cadre de Vie', de: 'Wohnumfeld', ar: 'بيئة المعيشة', sw: 'Mazingira ya Kuishi', ha: 'Yanayin Rayuwa', yo: 'Àyíká Ìgbé', zu: 'Indawo Yokuhlala', am: 'የመኖሪያ አካባቢ', af: 'Leefomgewing' }],
+        ['Outdoor space', { es: 'Espacio exterior', fr: 'Espace extérieur', de: 'Außenbereich', ar: 'مساحة خارجية', sw: 'Nafasi ya nje', ha: 'Filin waje', yo: 'Ààyè ìta', zu: 'Indawo yangaphandle', am: 'የውጭ ቦታ', af: 'Buitenshuise ruimte' }],
+        ['Other pets', { es: 'Otras mascotas', fr: 'Autres animaux', de: 'Andere Haustiere', ar: 'حيوانات أليفة أخرى', sw: 'Wanyama wengine', ha: 'Sauran dabbobi', yo: 'Àwọn ẹranko míì', zu: 'Ezinye izilwane', am: 'ሌሎች የቤት እንስሳት', af: 'Ander troeteldiere' }],
+        ['Owned dog before', { es: 'Ha tenido perro antes', fr: 'Déjà eu un chien', de: 'Bereits Hund gehabt', ar: 'سبق اقتناء كلب', sw: 'Amewahi kufuga mbwa', ha: 'Ya taɓa kiwon kare', yo: 'Ti ní ajá rí', zu: 'Uke waba nenja', am: 'ከዚህ በፊት ውሻ ነበረዎት', af: 'Voorheen \'n hond besit' }],
+        ['Hours alone daily', { es: 'Horas solo al día', fr: 'Heures seul par jour', de: 'Stunden allein pro Tag', ar: 'ساعات البقاء بمفرده يومياً', sw: 'Saa akiwa peke yake', ha: 'Awanni shi kaɗai a rana', yo: 'Wákàtí nìkan lójúmọ́', zu: 'Amahora eyedwa ngosuku', am: 'በቀን ብቻውን የሚቆይበት ሰዓት', af: 'Ure alleen per dag' }],
+        ['Yes', { es: 'Sí', fr: 'Oui', de: 'Ja', ar: 'نعم', sw: 'Ndiyo', ha: 'Eh', yo: 'Bẹ́ẹ̀ ni', zu: 'Yebo', am: 'አዎ', af: 'Ja' }],
+        ['No', { es: 'No', fr: 'Non', de: 'Nein', ar: 'لا', sw: 'Hapana', ha: 'A\'a', yo: 'Rárá', zu: 'Cha', am: 'አይ', af: 'Nee' }],
+        ['Reason for Adoption', { es: 'Motivo de Adopción', fr: 'Raison de l\'Adoption', de: 'Grund für die Adoption', ar: 'سبب التبني', sw: 'Sababu ya Kuasili', ha: 'Dalilin Riko', yo: 'Ìdí Ìgbà-sílé', zu: 'Isizathu Sokuthatha', am: 'የጉዲፈቻ ምክንያት', af: 'Rede Vir Aanneming' }],
+        ['Submitted on', { es: 'Enviado el', fr: 'Soumis le', de: 'Eingereicht am', ar: 'تاريخ التقديم', sw: 'Imetumwa tarehe', ha: 'An aika ranar', yo: 'Ti fi ránṣẹ́ ní', zu: 'Kuthunyelwe ngomhla', am: 'የቀረበበት ቀን', af: 'Ingedien op' }],
+        ['Your application has been recorded. Our team updates this status as review, payment, and handover progress.', { es: 'Tu solicitud ha sido registrada. Nuestro equipo actualiza este estado a medida que avanzan la revisión, el pago y la entrega.', fr: 'Votre demande a été enregistrée. Notre équipe met à jour ce statut au fil de l\'examen, du paiement et de la remise.', de: 'Ihr Antrag wurde gespeichert. Unser Team aktualisiert diesen Status während Prüfung, Zahlung und Übergabe.', ar: 'تم تسجيل طلبك. يقوم فريقنا بتحديث هذه الحالة مع تقدم المراجعة والدفع والتسليم.', sw: 'Ombi lako limesajiliwa. Timu yetu inasasisha hali hii kadri hatua zinavyoendelea.', ha: 'An rubuta bukatarka. Tawagarmu na sabunta matsayin yayin da ake ci gaba.', yo: 'A ti kọ ìbéèrè rẹ sílẹ̀. Ẹgbẹ́ wa máa ń ṣe àtúnṣe ipò rẹ̀ bí àyẹ̀wò àti ìsanwó ṣe ń lọ.', zu: 'Isicelo sakho sirekhodiwe. Ithimba lethu libuyekeza lesi simo njengoba inqubo iqhubeka.', am: 'ማመልከቻዎ ተመዝግቧል። ቡድናችን ግምገማ፣ ክፍያ እና ርክክብ ሲቀጥል ሁኔታውን ያዘምናል።', af: 'Jou aansoek is aangeteken. Ons span werk hierdie status op soos hersiening, betaling en oorhandiging vorder.' }],
+        ['Free', { es: 'Gratis', fr: 'Gratuit', de: 'Kostenlos', ar: 'مجاني', sw: 'Bure', ha: 'Kyauta', yo: 'Ọ̀fẹ́', zu: 'Mahhala', am: 'ነጻ', af: 'Gratis' }],
+        ['Free Adoption', { es: 'Adopción Gratuita', fr: 'Adoption Gratuite', de: 'Kostenlose Adoption', ar: 'تبني مجاني', sw: 'Uasili wa Bure', ha: 'Riko Kyauta', yo: 'Ìgbà-sílé Ọ̀fẹ́', zu: 'Ukuthatha Mahhala', am: 'ነጻ ጉዲፈቻ', af: 'Gratis Aanneming' }],
+        ['Application Feedback', { es: 'Comentarios de la Solicitud', fr: 'Retour sur la Demande', de: 'Antrags-Feedback', ar: 'ملاحظات الطلب', sw: 'Maoni ya Ombi', ha: 'Jawabin Bukata', yo: 'Èsì Ìbéèrè', zu: 'Impendulo Yesicelo', am: 'የማመልከቻ ግብረመልስ', af: 'Aansoek Terugvoer' }],
+        ['Provider\'s Decision', { es: 'Decisión del Refugio', fr: 'Décision du Refuge', de: 'Entscheidung des Anbieters', ar: 'قرار الموفر', sw: 'Uamuzi wa Mtoa Huduma', ha: 'Shawarar Mai Bayarwa', yo: 'Ìpinnu Olùpèsè', zu: 'Isinqumo Somhlinzeki', am: 'የአቅራቢው ውሳኔ', af: 'Verskaffer Se Besluit' }],
+        ['Application Not Approved', { es: 'Solicitud No Aprobada', fr: 'Demande Non Approuvée', de: 'Antrag Nicht Genehmigt', ar: 'لم تتم الموافقة على الطلب', sw: 'Ombi Halikuidhinishwa', ha: 'Ba a Amince da Bukata Ba', yo: 'A Kò Fọwọ́sí Ìbéèrè', zu: 'Isicelo Asivunywanga', am: 'ማመልከቻው አልጸደቀም', af: 'Aansoek Nie Goedgekeur Nie' }],
+        ['💬 Feedback from the provider', { es: '💬 Comentarios del refugio', fr: '💬 Retour du refuge', de: '💬 Feedback vom Anbieter', ar: '💬 ملاحظات من الموفر', sw: '💬 Maoni kutoka kwa mtoa huduma', ha: '💬 Jawabi daga mai bayarwa', yo: '💬 Èsì láti ọ̀dọ̀ olùpèsè', zu: '💬 Impendulo yomhlinzeki', am: '💬 ከአቅራቢው የተሰጠ አስተያየት', af: '💬 Terugvoer van die verskaffer' }],
+        ['Reviewed on', { es: 'Revisado el', fr: 'Examiné le', de: 'Geprüft am', ar: 'تمت المراجعة في', sw: 'Imekaguliwa tarehe', ha: 'An duba ranar', yo: 'Ti ṣàyẹ̀wò ní', zu: 'Kubuyekezwe ngomhla', am: 'የተገመገመበት ቀን', af: 'Hersien op' }],
+        ['Reviewed by', { es: 'Revisado por', fr: 'Examiné par', de: 'Geprüft von', ar: 'تمت المراجعة بواسطة', sw: 'Imekaguliwa na', ha: 'Wanda ya duba', yo: 'Ṣàyẹ̀wò láti ọ̀dọ̀', zu: 'Kubuyekezwe ngu', am: 'የገመገመው', af: 'Hersien deur' }],
+        ['Dog Provider', { es: 'Refugio / Cuidador', fr: 'Refuge / Éleveur', de: 'Hundeanbieter', ar: 'موفر الكلب', sw: 'Mtoa Huduma wa Mbwa', ha: 'Mai Bayar da Kare', yo: 'Olùpèsè Ajá', zu: 'Umhlinzeki Wenja', am: 'የውሻ አቅራቢ', af: 'Hond Verskaffer' }],
+        ['What can you do next?', { es: '¿Qué puedes hacer ahora?', fr: 'Que pouvez-vous faire ensuite ?', de: 'Was können Sie als Nächstes tun?', ar: 'ماذا يمكنك فعله بعد ذلك؟', sw: 'Unaweza kufanya nini sasa?', ha: 'Me za ka iya yi gaba?', yo: 'Kí ni o lè ṣe tẹ̀lé?', zu: 'Yini ongayenza ngokulandelayo?', am: 'ቀጥሎ ምን ማድረግ ይችላሉ?', af: 'Wat kan jy volgende doen?' }],
+        ['• Contact the adoption team for clarification.', { es: '• Contacta al equipo de adopción para más detalles.', fr: '• Contactez l\'équipe d\'adoption pour obtenir des précisions.', de: '• Kontaktieren Sie das Adoptionsteam für weitere Infos.', ar: '• تواصل مع فريق التبني لمزيد من التوضيح.', sw: '• Wasiliana na timu ya uasili kwa ufafanuzi.', ha: '• Tuntuɓi ƙungiyar riko don ƙarin bayani.', yo: '• Kan sí ẹgbẹ́ ìgbà-sílé fún àlàyé.', zu: '• Thinta ithimba lokuthatha izinja ukuze uthole incazelo.', am: '• ለተጨማሪ ማብራሪያ የጉዲፈቻ ቡድኑን ያነጋግሩ።', af: '• Kontak die aannemingspan vir verduideliking.' }],
+        ['• Explore other dogs that may suit your circumstances.', { es: '• Explora otros perros que puedan adaptarse a tu situación.', fr: '• Découvrez d\'autres chiens adaptés à votre situation.', de: '• Entdecken Sie andere Hunde, die zu Ihnen passen.', ar: '• استكشف كلاباً أخرى قد تناسب ظروفك.', sw: '• Chunguza mbwa wengine wanaoweza kukufaa.', ha: '• Bincika wasu karnukan da za su dace da kai.', yo: '• Ṣàwárí àwọn ajá míì tó lè bá ipò rẹ mu.', zu: '• Hlola ezinye izinja ezingakufanela.', am: '• ከሁኔታዎ ጋር የሚስማሙ ሌሎች ውሾችን ይመልከቱ።', af: '• Verken ander honde wat by jou omstandighede pas.' }],
+        ['Browse Available Dogs', { es: 'Ver Perros Disponibles', fr: 'Voir les Chiens Disponibles', de: 'Verfügbare Hunde Ansehen', ar: 'تصفح الكلاب المتاحة', sw: 'Vinjari Mbwa Wanaopatikana', ha: 'Duba Karnuka Masu Samuwa', yo: 'Ṣàwárí Àwọn Ajá Tó Wà', zu: 'Bhrawuza Izinja Ezitholakalayo', am: 'ዝግጁ የሆኑ ውሾችን ይመልከቱ', af: 'Blaai Beskikbare Honde' }],
+        ['Available Only', { es: 'Solo Disponibles', fr: 'Disponibles Uniquement', de: 'Nur Verfügbare', ar: 'المتاحة فقط', sw: 'Wanaopatikana Pekee', ha: 'Masu Samuwa Kawai', yo: 'Àwọn Tó Wà Nìkan', zu: 'Ezitholakalayo Kuphela', am: 'ዝግጁ የሆኑ ብቻ', af: 'Slegs Beskikbaar' }],
+        ['Pending Match', { es: 'Adopción en Curso', fr: 'Adoption en Cours', de: 'In Vermittlung', ar: 'قيد المطابقة', sw: 'Inasubiri Mechi', ha: 'Ana Jiran Daidaito', yo: 'Ń Retí Ìbámu', zu: 'Kulindwe Ukufaniswa', am: 'በሂደት ላይ', af: 'Hangende Pasmaat' }],
+        ['Photos', { es: 'Fotos', fr: 'Photos', de: 'Fotos', ar: 'الصور', sw: 'Picha', ha: 'Hotuna', yo: 'Àwọn Àwòrán', zu: 'Izithombe', am: 'ፎቶዎች', af: 'Foto\'s' }],
+        ['▶ Watch Video', { es: '▶ Ver Video', fr: '▶ Voir la Vidéo', de: '▶ Video Ansehen', ar: '▶ مشاهدة الفيديو', sw: '▶ Tazama Video', ha: '▶ Kalli Bidiyo', yo: '▶ Wo Fídíò', zu: '▶ Buka Ividiyo', am: '▶ ቪዲዮ ይመልከቱ', af: '▶ Kyk Video' }],
+        ['Open on YouTube ↗', { es: 'Abrir en YouTube ↗', fr: 'Ouvrir sur YouTube ↗', de: 'Auf YouTube öffnen ↗', ar: 'فتح على YouTube ↗', sw: 'Fungua YouTube ↗', ha: 'Buɗe a YouTube ↗', yo: 'Ṣí lórí YouTube ↗', zu: 'Vula ku-YouTube ↗', am: 'በ YouTube ክፈት ↗', af: 'Maak op YouTube oop ↗' }],
+        ['Loading video...', { es: 'Cargando video...', fr: 'Chargement de la vidéo...', de: 'Video wird geladen...', ar: 'جاري تحميل الفيديو...', sw: 'Inapakia video...', ha: 'Ana loda bidiyo...', yo: 'Ń gbé fídíò wá...', zu: 'Ilayisha ividiyo...', am: 'ቪዲዮ በመጫን ላይ...', af: 'Laai video...' }],
+        ['Color', { es: 'Color', fr: 'Couleur', de: 'Farbe', ar: 'اللون', sw: 'Rangi', ha: 'Launi', yo: 'Àwọ̀', zu: 'Umbala', am: 'ቀለም', af: 'Kleur' }],
+        ['Weight', { es: 'Peso', fr: 'Poids', de: 'Gewicht', ar: 'الوزن', sw: 'Uzito', ha: 'Nauyi', yo: 'Ìwọ̀n', zu: 'Isisindo', am: 'ክብደት', af: 'Gewig' }],
+        ['Date of Birth', { es: 'Fecha de Nacimiento', fr: 'Date de Naissance', de: 'Geburtsdatum', ar: 'تاريخ الميلاد', sw: 'Tarehe ya Kuzaliwa', ha: 'Ranar Haihuwa', yo: 'Ọjọ́ Ìbí', zu: 'Usuku Lokuzalwa', am: 'የትውልድ ቀን', af: 'Geboortedatum' }],
+        ['Address', { es: 'Dirección', fr: 'Adresse', de: 'Adresse', ar: 'العنوان', sw: 'Anwani', ha: 'Adireshi', yo: 'Àdírẹ́sì', zu: 'Ikheli', am: 'አድራሻ', af: 'Adres' }],
+        ['Health information', { es: 'Información de salud', fr: 'Informations de santé', de: 'Gesundheitsinfos', ar: 'المعلومات الصحية', sw: 'Taarifa za afya', ha: 'Bayanan lafiya', yo: 'Àlàyé ìlera', zu: 'Imininingwane yezempilo', am: 'የጤና መረጃ', af: 'Gesondheidsinligting' }],
+        ['Vaccination', { es: 'Vacunación', fr: 'Vaccination', de: 'Impfung', ar: 'التطعيم', sw: 'Chanjo', ha: 'Rigakafi', yo: 'Abẹ́rẹ́ àjẹsára', zu: 'Ukugonywa', am: 'ክትባት', af: 'Inenting' }],
+        ['Vaccinated', { es: 'Vacunado', fr: 'Vacciné', de: 'Geimpft', ar: 'مطعم', sw: 'Amechanjwa', ha: 'An yi masa rigakafi', yo: 'Ti gba abẹ́rẹ́', zu: 'Ugonyiwe', am: 'ተከትቧል', af: 'Gevaksineer' }],
+        ['Deworming', { es: 'Desparasitación', fr: 'Vermifuge', de: 'Entwurmung', ar: 'التخلص من الديدان', sw: 'Dawa ya minyoo', ha: 'Maganin tsutsa', yo: 'Ìtọ́jú kòkòrò', zu: 'Ukwelashwa kwezikelemu', am: 'የትል መድኃኒት', af: 'Ontwurming' }],
+        ['Neutered / Spayed', { es: 'Esterilizado', fr: 'Stérilisé', de: 'Kastriert', ar: 'معقم', sw: 'Amehasiwa', ha: 'An yi masa tiyata', yo: 'Ti ṣe ìdènà ọmọ', zu: 'Utheniwe', am: 'የተመከነ', af: 'Gesteriliseer' }],
+        ['Neutered', { es: 'Esterilizado', fr: 'Stérilisé', de: 'Kastriert', ar: 'معقم', sw: 'Amehasiwa', ha: 'An yi masa tiyata', yo: 'Ti ṣe ìdènà ọmọ', zu: 'Utheniwe', am: 'የተመከነ', af: 'Gesteriliseer' }],
+        ['Not yet', { es: 'Aún no', fr: 'Pas encore', de: 'Noch nicht', ar: 'ليس بعد', sw: 'Bado', ha: 'Har yanzu ba tukuna', yo: 'Kò tíì ṣe', zu: 'Hhayi okwamanje', am: 'ገና አልተደረገም', af: 'Nog nie' }],
+        ['Microchipped', { es: 'Con microchip', fr: 'Pucé', de: 'Gechipt', ar: 'مزود بشريحة', sw: 'Ana microchip', ha: 'Yana da microchip', yo: 'Ní microchip', zu: 'Une-microchip', am: 'ማይክሮቺፕ አለው', af: 'Met mikroskyfie' }],
+        ['Medical conditions or special care:', { es: 'Condiciones médicas o cuidados especiales:', fr: 'Conditions médicales ou soins particuliers :', de: 'Erkrankungen oder besondere Pflege:', ar: 'حالات طبية أو رعاية خاصة:', sw: 'Hali ya kiafya au uangalizi maalum:', ha: 'Yanayin lafiya ko kulawa ta musamman:', yo: 'Ipò ìlera tàbí ìtọ́jú pàtàkì:', zu: 'Izimo zezempilo noma ukunakekelwa okukhethekile:', am: 'የሕክምና ሁኔታ ወይም ልዩ እንክብካቤ:', af: 'Mediese toestande of spesiale sorg:' }],
+        ['Listed by', { es: 'Publicado por', fr: 'Publié par', de: 'Eingestellt von', ar: 'نُشر بواسطة', sw: 'Imeorodheshwa na', ha: 'Wanda ya saka', yo: 'Ti tẹ̀ jáde láti ọ̀dọ̀', zu: 'Kufakwe ngu', am: 'የዘረዘረው', af: 'Gelys deur' }],
+        ['← Previous', { es: '← Anterior', fr: '← Précédent', de: '← Zurück', ar: '← السابق', sw: '← Iliyopita', ha: '← Baya', yo: '← Tẹ́lẹ̀', zu: '← Okwedlule', am: '← ቀዳሚ', af: '← Vorige' }],
+        ['Next →', { es: 'Siguiente →', fr: 'Suivant →', de: 'Weiter →', ar: 'التالي →', sw: 'Ifuatayo →', ha: 'Gaba →', yo: 'Tókàn →', zu: 'Okulandelayo →', am: 'ቀጣይ →', af: 'Volgende →' }],
+
+        // Provider, Admin & Notifications Views
+        ['Open →', { es: 'Abrir →', fr: 'Ouvrir →', de: 'Öffnen →', ar: 'فتح ←', sw: 'Fungua →', ha: 'Buɗe →', yo: 'Ṣí →', zu: 'Vula →', am: 'ክፈት →', af: 'Maak Oop →' }],
+        ['Sanctuary Overview Breakdown', { es: 'Resumen General del Refugio', fr: 'Aperçu Général du Refuge', de: 'Tierheim-Übersicht', ar: 'ملخص نظرة عامة على الملاذ', sw: 'Muhtasari wa Kimbilio', ha: 'Taƙaitaccen Bayanin Wurin Kula', yo: 'Àkópọ̀ Ibi Ààbò', zu: 'Ukubukezwa Kwendawo', am: 'የማሳደጊያው አጠቃላይ እይታ', af: 'Skuiling Oorsig Uiteensetting' }],
+        ['Under your shelter / foster care', { es: 'Bajo tu refugio o acogida', fr: 'Sous votre refuge ou famille d\'accueil', de: 'In Ihrem Tierheim / Ihrer Pflege', ar: 'تحت رعاية مأواك', sw: 'Chini ya kituo chako', ha: 'Ƙarƙashin kulawarka', yo: 'Lábẹ́ ìtọ́jú ibi ààbò rẹ', zu: 'Ngaphansi kwendawo yakho', am: 'በመጠለያዎ ሥር ያሉ', af: 'Onder jou skuiling / pleegsorg' }],
+        ['Ready for adoption', { es: 'Listos para adopción', fr: 'Prêt pour l\'adoption', de: 'Bereit zur Adoption', ar: 'جاهز للتبني', sw: 'Tayari kwa uasili', ha: 'A shirye don riko', yo: 'Ṣetán fún ìgbà-sílé', zu: 'Ilungele ukuthathwa', am: 'ለጉዲፈቻ ዝግጁ', af: 'Gereed vir aanneming' }],
+        ['Awaiting your approval', { es: 'Esperando tu aprobación', fr: 'En attente de votre approbation', de: 'Wartet auf Ihre Genehmigung', ar: 'بانتظار موافقتك', sw: 'Inasubiri idhini yako', ha: 'Ana jiran amincewarka', yo: 'Ń retí ìfọwọ́sí rẹ', zu: 'Kulinde imvume yakho', am: 'የእርስዎን ማጽደቅ በመጠበቅ ላይ', af: 'Wag op jou goedkeuring' }],
+        ['Awaiting approval', { es: 'Esperando aprobación', fr: 'En attente d\'approbation', de: 'Wartet auf Genehmigung', ar: 'بانتظار الموافقة', sw: 'Inasubiri idhini', ha: 'Ana jiran amincewa', yo: 'Ń retí ìfọwọ́sí', zu: 'Kulinde imvume', am: 'ማጽደቅ በመጠበቅ ላይ', af: 'Wag op goedkeuring' }],
+        ['Successfully adopted companions', { es: 'Compañeros adoptados con éxito', fr: 'Compagnons adoptés avec succès', de: 'Erfolgreich adoptierte Gefährten', ar: 'رفاق تم تبنيهم بنجاح', sw: 'Marafiki waliopokelewa kwa mafanikio', ha: 'Abokan da suka samu gida', yo: 'Àwọn ajá tí a gbà sílé láṣeyọrí', zu: 'Abangani abathathwe ngempumelelo', am: 'በተሳካ ሁኔታ የተወሰዱ ጓደኞች', af: 'Suksesvol aangenome metgeselle' }],
+        ['Successfully adopted', { es: 'Adoptados con éxito', fr: 'Adopté avec succès', de: 'Erfolgreich adoptiert', ar: 'تم التبني بنجاح', sw: 'Amepokelewa kwa mafanikio', ha: 'Ya samu gida lafiya', yo: 'Ti gbà sílé láṣeyọrí', zu: 'Uthathwe ngempumelelo', am: 'በተሳካ ሁኔታ ተወስዷል', af: 'Suksesvol aangeneem' }],
+        ['Pending Adoption', { es: 'Adopción Pendiente', fr: 'Adoption en Cours', de: 'Adoption Ausstehend', ar: 'تبني قيد الانتظار', sw: 'Uasili Unasubiri', ha: 'Riko na Jira', yo: 'Ìgbà-sílé Ń Lọ', zu: 'Ukuthathwa Kulindile', am: 'በሂደት ላይ ያለ ጉዲፈቻ', af: 'Hangende Aanneming' }],
+        ['In progress', { es: 'En progreso', fr: 'En cours', de: 'In Bearbeitung', ar: 'قيد التنفيذ', sw: 'Inaendelea', ha: 'Ana ci gaba', yo: 'Ń lọ lọ́wọ́', zu: 'Iyaqhubeka', am: 'በሂደት ላይ', af: 'Aan die gang' }],
+        ['Declined requests', { es: 'Solicitudes rechazadas', fr: 'Demandes refusées', de: 'Abgelehnte Anträge', ar: 'الطلبات المرفوضة', sw: 'Maombi yaliyokataliwa', ha: 'Bukatun da aka ƙi', yo: 'Àwọn ìbéèrè tí a kọ̀', zu: 'Izicelo ezinqatshiwe', am: 'ውድቅ የተደረጉ ጥያቄዎች', af: 'Afgekeurde versoeke' }],
+        ['Handed over', { es: 'Entregado', fr: 'Remis à la famille', de: 'Übergeben', ar: 'تم التسليم', sw: 'Amekabidhiwa', ha: 'An miƙa', yo: 'Ti fi lé lọ́wọ́', zu: 'Idluliselwe', am: 'ተረክቧል', af: 'Oorhandig' }],
+        ['Listed', { es: 'Publicado', fr: 'Publiés', de: 'Gelistet', ar: 'معروض', sw: 'Imeorodheshwa', ha: 'An Saka', yo: 'Ti Kọ Sílẹ̀', zu: 'Kufakiwe', am: 'የተዘረዘረ', af: 'Gelys' }],
+        ['Deleted', { es: 'Eliminado', fr: 'Supprimé', de: 'Gelöscht', ar: 'محذوف', sw: 'Imefutwa', ha: 'An Share', yo: 'Ti Pa Rẹ́', zu: 'Kususiwe', am: 'የተሰረዘ', af: 'Geskrap' }],
+        ['Archived in DB', { es: 'Archivado en BD', fr: 'Archivé en BDD', de: 'In DB Archiviert', ar: 'مؤرشف في القاعدة', sw: 'Imehifadhiwa kwenye DB', ha: 'An Ajiye a DB', yo: 'Ti Fipamọ́ sí DB', zu: 'Kugcinwe ku-DB', am: 'በመረጃ ቋት ተቀምጧል', af: 'In DB Geargiveer' }],
+        ['Available & rehomed dogs', { es: 'Perros disponibles y reubicados', fr: 'Chiens disponibles et réadoptés', de: 'Verfügbare & vermittelte Hunde', ar: 'الكلاب المتاحة والموطّنة', sw: 'Mbwa wanaopatikana na waliopata makao', ha: 'Karnuka masu samuwa da masu gida', yo: 'Àwọn ajá tó wà àti tí ó rí ilé', zu: 'Izinja ezitholakalayo nezithole amakhaya', am: 'ዝግጁ እና ቤት ያገኙ ውሾች', af: 'Beskikbare & hervestigde honde' }],
+        ['Applications', { es: 'Solicitudes', fr: 'Demandes', de: 'Anträge', ar: 'الطلبات', sw: 'Maombi', ha: 'Bukatu', yo: 'Àwọn Ìbéèrè', zu: 'Izicelo', am: 'ማመልከቻዎች', af: 'Aansoeke' }],
+        ['All Activity', { es: 'Toda la Actividad', fr: 'Toute l\'Activité', de: 'Alle Aktivitäten', ar: 'كل النشاط', sw: 'Shughuli Zote', ha: 'Duk Ayyuka', yo: 'Gbogbo Iṣẹ́', zu: 'Yonke Imisebenzi', am: 'ሁሉም እንቅስቃሴ', af: 'Alle Aktiwiteit' }],
+        ['Dogs Listed', { es: 'Perros Publicados', fr: 'Chiens Publiés', de: 'Eingestellte Hunde', ar: 'الكلاب المدرجة', sw: 'Mbwa Walioorodheshwa', ha: 'Karnukan da Aka Saka', yo: 'Àwọn Ajá Tí A Kọ Sílẹ̀', zu: 'Izinja Ezifakiwe', am: 'የተዘረዘሩ ውሾች', af: 'Honde Gelys' }],
+        ['New Users', { es: 'Nuevos Usuarios', fr: 'Nouveaux Utilisateurs', de: 'Neue Benutzer', ar: 'مستخدمون جدد', sw: 'Watumiaji Wapya', ha: 'Sabbin Masu Amfani', yo: 'Àwọn Olùmúlò Tuntun', zu: 'Abasebenzisi Abasha', am: 'አዲስ ተጠቃሚዎች', af: 'Nuwe Gebruikers' }],
+        ['Activity Events', { es: 'Eventos de Actividad', fr: 'Événements d\'Activité', de: 'Aktivitätsereignisse', ar: 'أحداث النشاط', sw: 'Matukio ya Shughuli', ha: 'Abubuwan Aiki', yo: 'Àwọn Ìṣẹ̀lẹ̀ Iṣẹ́', zu: 'Izehlakalo Zemisebenzi', am: 'የእንቅስቃሴ ክስተቶች', af: 'Aktiwiteitsgebeure' }],
+        ['Current Period', { es: 'Período Actual', fr: 'Période Actuelle', de: 'Aktueller Zeitraum', ar: 'الفترة الحالية', sw: 'Kipindi cha Sasa', ha: 'Lokacin Yanzu', yo: 'Àkókò Lọ́wọ́lọ́wọ́', zu: 'Isikhathi Samanje', am: 'የአሁኑ ጊዜ', af: 'Huidige Tydperk' }],
+        ['Weekly trends across listed dogs, applications, users, and logged events.', { es: 'Tendencias semanales de perros, solicitudes, usuarios y eventos.', fr: 'Tendances hebdomadaires des chiens, demandes, utilisateurs et événements.', de: 'Wöchentliche Trends bei Hunden, Anträgen, Nutzern und Ereignissen.', ar: 'الاتجاهات الأسبوعية للكلاب والطلبات والمستخدمين والأحداث.', sw: 'Mwenendo wa kila wiki wa mbwa, maombi, watumiaji na matukio.', ha: 'Bayanin mako-mako na karnuka, bukatu, masu amfani da ayyuka.', yo: 'Ìtàn ọ̀sẹ̀ ti àwọn ajá, ìbéèrè, olùmúlò àti ìṣẹ̀lẹ̀.', zu: 'Izitayela zeviki zezinja, izicelo, abasebenzisi nezehlakalo.', am: 'ሳምንታዊ የውሾች፣ ማመልከቻዎች፣ ተጠቃሚዎች እና ክስተቶች አዝማሚያ።', af: 'Weeklikse neigings oor honde, aansoeke, gebruikers en gebeure.' }],
+        ['Monthly trends across listed dogs, applications, users, and logged events.', { es: 'Tendencias mensuales de perros, solicitudes, usuarios y eventos.', fr: 'Tendances mensuelles des chiens, demandes, utilisateurs et événements.', de: 'Monatliche Trends bei Hunden, Anträgen, Nutzern und Ereignissen.', ar: 'الاتجاهات الشهرية للكلاب والطلبات والمستخدمين والأحداث.', sw: 'Mwenendo wa kila mwezi wa mbwa, maombi, watumiaji na matukio.', ha: 'Bayanin wata-wata na karnuka, bukatu, masu amfani da ayyuka.', yo: 'Ìtàn oṣù ti àwọn ajá, ìbéèrè, olùmúlò àti ìṣẹ̀lẹ̀.', zu: 'Izitayela zenyanga zezinja, izicelo, abasebenzisi nezehlakalo.', am: 'ወርሃዊ የውሾች፣ ማመልከቻዎች፣ ተጠቃሚዎች እና ክስተቶች አዝማሚያ።', af: 'Maandelikse neigings oor honde, aansoeke, gebruikers en gebeure.' }],
+        ['All Roles', { es: 'Todos los Roles', fr: 'Tous les Rôles', de: 'Alle Rollen', ar: 'جميع الأدوار', sw: 'Majukumu Yote', ha: 'Duk Matsayi', yo: 'Gbogbo Ipa', zu: 'Zonke Izindima', am: 'ሁሉም ሚናዎች', af: 'Alle Rolle' }],
+        ['Date & Time', { es: 'Fecha y Hora', fr: 'Date et Heure', de: 'Datum & Uhrzeit', ar: 'التاريخ والوقت', sw: 'Tarehe na Saa', ha: 'Kwanan Wata da Lokaci', yo: 'Ọjọ́ àti Àkókò', zu: 'Usuku Nesikhathi', am: 'ቀን እና ሰዓት', af: 'Datum & Tyd' }],
+        ['User', { es: 'Usuario', fr: 'Utilisateur', de: 'Benutzer', ar: 'المستخدم', sw: 'Mtumiaji', ha: 'Mai Amfani', yo: 'Olùmúlò', zu: 'Umsebenzisi', am: 'ተጠቃሚ', af: 'Gebruiker' }],
+        ['Activity', { es: 'Actividad', fr: 'Activité', de: 'Aktivität', ar: 'النشاط', sw: 'Shughuli', ha: 'Aiki', yo: 'Iṣẹ́', zu: 'Umsebenzi', am: 'እንቅስቃሴ', af: 'Aktiwiteit' }],
+        ['Details', { es: 'Detalles', fr: 'Détails', de: 'Details', ar: 'التفاصيل', sw: 'Maelezo', ha: 'Cikakken Bayani', yo: 'Àlàyé', zu: 'Imininingwane', am: 'ዝርዝር', af: 'Besonderhede' }],
+        ['Role', { es: 'Rol', fr: 'Rôle', de: 'Rolle', ar: 'الدور', sw: 'Jukumu', ha: 'Matsayi', yo: 'Ipa', zu: 'Indima', am: 'ሚና', af: 'Rol' }],
+        ['Contact', { es: 'Contacto', fr: 'Contact', de: 'Kontakt', ar: 'الاتصال', sw: 'Mawasiliano', ha: 'Tuntuɓa', yo: 'Ìbánisọ̀rọ̀', zu: 'Ukuxhumana', am: 'መገኛ', af: 'Kontak' }],
+        ['Location', { es: 'Ubicación', fr: 'Localisation', de: 'Standort', ar: 'الموقع', sw: 'Mahali', ha: 'Wuri', yo: 'Ibùgbé', zu: 'Indawo', am: 'ቦታ', af: 'Ligging' }],
+        ['Joined', { es: 'Registro', fr: 'Inscrit le', de: 'Beigetreten', ar: 'تاريخ الانضمام', sw: 'Alijiunga', ha: 'Ya Shiga', yo: 'Darapọ̀', zu: 'Ujoyine', am: 'የተመዘገበበት', af: 'Aangesluit' }],
+        ['Actions', { es: 'Acciones', fr: 'Actions', de: 'Aktionen', ar: 'الإجراءات', sw: 'Vitendo', ha: 'Ayyuka', yo: 'Àwọn Ìgbésẹ̀', zu: 'Izenzo', am: 'ድርጊቶች', af: 'Aksies' }],
+        ['Client Adopter', { es: 'Cliente Adoptante', fr: 'Client Adoptant', de: 'Adoptant', ar: 'عميل متبنٍ', sw: 'Mteja Mlezi', ha: 'Abokin Ciniki Mai Riko', yo: 'Olùgbà', zu: 'Ikhasimende Elithathayo', am: 'አሳዳጊ ደንበኛ', af: 'Kliënt Aannemer' }],
+        ['Administrator', { es: 'Administrador', fr: 'Administrateur', de: 'Administrator', ar: 'مسؤول', sw: 'Msimamizi', ha: 'Mai Gudanarwa', yo: 'Alákòóso', zu: 'Umlawuli', am: 'አስተዳዳሪ', af: 'Administrateur' }],
+        ['Adoption Alerts', { es: 'Alertas de Adopción', fr: 'Alertes d\'Adoption', de: 'Adoptionsmeldungen', ar: 'تنبيهات التبني', sw: 'Arifa za Uasili', ha: 'Sanarwar Riko', yo: 'Àwọn Ìfitọ́nilétí Ìgbà-sílé', zu: 'Izaziso Zokuthatha', am: 'የጉዲፈቻ ማንቂያዎች', af: 'Aannemingswaarskuwings' }],
+        ['Platform Activity Alerts', { es: 'Alertas de Actividad', fr: 'Alertes d\'Activité de la Plateforme', de: 'Plattform-Aktivitätsmeldungen', ar: 'تنبيهات نشاط المنصة', sw: 'Arifa za Shughuli', ha: 'Sanarwar Ayyukan Dandamali', yo: 'Àwọn Ìfitọ́nilétí Iṣẹ́', zu: 'Izaziso Zemisebenzi', am: 'የመድረክ እንቅስቃሴ ማንቂያዎች', af: 'Platform Aktiwiteitswaarskuwings' }],
+        ['All Applications →', { es: 'Todas las Solicitudes →', fr: 'Toutes les Demandes →', de: 'Alle Anträge →', ar: 'جميع الطلبات ←', sw: 'Maombi Yote →', ha: 'Duk Bukatu →', yo: 'Gbogbo Ìbéèrè →', zu: 'Zonke Izicelo →', am: 'ሁሉም ማመልከቻዎች →', af: 'Alle Aansoeke →' }],
+        ['Not Paid', { es: 'No Pagado', fr: 'Non Payé', de: 'Unbezahlt', ar: 'غير مدفوع', sw: 'Haijalipwa', ha: 'Ba a Biya Ba', yo: 'Kò Tíì Sanwó', zu: 'Akukhokhiwe', am: 'አልተከፈለም', af: 'Nie Betaal Nie' }],
+        ['View Listed Dogs →', { es: 'Ver Perros Publicados →', fr: 'Voir les Chiens Publiés →', de: 'Gelistete Hunde Ansehen →', ar: 'عرض الكلاب المدرجة ←', sw: 'Tazama Mbwa →', ha: 'Duba Karnuka →', yo: 'Wo Àwọn Ajá →', zu: 'Buka Izinja →', am: 'የተዘረዘሩ ውሾችን ይመልከቱ →', af: 'Sien Gelysde Honde →' }],
+        ['View My Dogs', { es: 'Ver Mis Perros', fr: 'Voir Mes Chiens', de: 'Meine Hunde Ansehen', ar: 'عرض كلابي', sw: 'Tazama Mbwa Wangu', ha: 'Duba Karnukana', yo: 'Wo Àwọn Ajá Mi', zu: 'Buka Izinja Zami', am: 'ውሾቼን ይመልከቱ', af: 'Sien My Honde' }],
+        ['Edit Profile Details', { es: 'Editar Detalles del Perfil', fr: 'Modifier les Détails du Profil', de: 'Profildetails Bearbeiten', ar: 'تعديل تفاصيل الملف', sw: 'Hariri Maelezo ya Wasifu', ha: 'Gyara Bayanin Profile', yo: 'Ṣàtúnṣe Àlàyé Pẹ́ẹ̀lì', zu: 'Hlela Imininingwane Yephrofayela', am: 'የመገለጫ ዝርዝር አስተካክል', af: 'Wysig Profielbesonderhede' }],
+        ['Shelter / Provider Name', { es: 'Nombre del Refugio / Proveedor', fr: 'Nom du Refuge / Prestataire', de: 'Name des Tierheims / Anbieters', ar: 'اسم المأوى / الموفر', sw: 'Jina la Kituo / Mtoa Huduma', ha: 'Sunan Wurin Kula / Mai Bayarwa', yo: 'Orúkọ Ibi Ààbò / Olùpèsè', zu: 'Igama Lendawo / Lomhlinzeki', am: 'የመጠለያ / አቅራቢ ስም', af: 'Skuiling / Verskaffer Naam' }],
+        ['City / State', { es: 'Ciudad / Estado', fr: 'Ville / Région', de: 'Stadt / Region', ar: 'المدينة / الولاية', sw: 'Mji / Mkoa', ha: 'Gari / Jiha', yo: 'Ìlú / Ìpínlẹ̀', zu: 'Idolobha / Isifundazwe', am: 'ከተማ / ክልል', af: 'Stad / Provinsie' }],
+        ['Not provided', { es: 'No proporcionado', fr: 'Non renseigné', de: 'Nicht angegeben', ar: 'غير متوفر', sw: 'Haijatolewa', ha: 'Ba a bayar ba', yo: 'Kò sí', zu: 'Akunikezwanga', am: 'አልተሰጠም', af: 'Nie verskaf nie' }],
+        ['Not set', { es: 'No establecido', fr: 'Non défini', de: 'Nicht festgelegt', ar: 'غير محدد', sw: 'Haijawekwa', ha: 'Ba a saita ba', yo: 'Kò tíì ṣètò', zu: 'Akusethwanga', am: 'አልተቀመጠም', af: 'Nie gestel nie' }],
+        ['Verified Sanctuary Client', { es: 'Cliente Verificado del Santuario', fr: 'Client Vérifié du Refuge', de: 'Geprüfter Kunde', ar: 'عميل موثق في الملاذ', sw: 'Mteja Aliyethibitishwa', ha: 'Abokin Ciniki Mai Tabbaci', yo: 'Olùgbà Tó Dájú', zu: 'Ikhasimende Eliqinisekisiwe', am: 'የተረጋገጠ ደንበኛ', af: 'Geverifieerde Skuiling Kliënt' }],
+        ['Verified Sanctuary Dog Provider', { es: 'Proveedor Verificado del Santuario', fr: 'Refuge / Prestataire Vérifié', de: 'Geprüfter Hundeanbieter', ar: 'موفر كلاب موثق', sw: 'Mtoa Huduma Aliyethibitishwa', ha: 'Mai Bayarwa Mai Tabbaci', yo: 'Olùpèsè Tó Dájú', zu: 'Umhlinzeki Oqinisekisiwe', am: 'የተረጋገጠ የውሻ አቅራቢ', af: 'Geverifieerde Hond Verskaffer' }],
+        ['View your provider sanctuary credentials and update your contact details.', { es: 'Consulta tus credenciales del refugio y actualiza tus datos de contacto.', fr: 'Consultez les identifiants de votre refuge et mettez à jour vos coordonnées.', de: 'Sehen Sie Ihre Tierheim-Daten ein und aktualisieren Sie Ihre Kontakte.', ar: 'اعرض بيانات المأوى الخاص بك وحدّث معلومات الاتصال.', sw: 'Tazama na usasishe maelezo ya kituo chako.', ha: 'Duba kuma sabunta bayanan wurin kulawarka.', yo: 'Wo àti ṣàtúnṣe àlàyé ibi ààbò rẹ.', zu: 'Buka futhi ubuyekeze imininingwane yendawo yakho.', am: 'የመጠለያ መረጃዎን ይመልከቱ እና የመገኛ መረጃዎን ያዘምኑ።', af: 'Bekyk jou skuiling se geloofsbriewe en dateer jou kontakbesonderhede op.' }],
+        ['Email address is managed by authentication provider.', { es: 'El correo es gestionado por el proveedor de autenticación.', fr: 'L\'adresse e-mail est gérée par le fournisseur d\'authentification.', de: 'Die E-Mail-Adresse wird vom Authentifizierungsanbieter verwaltet.', ar: 'تتم إدارة البريد الإلكتروني بواسطة مزود المصادقة.', sw: 'Barua pepe inasimamiwa na mtoa huduma wa uthibitishaji.', ha: 'Mai bayar da izini ne ke sarrafa adireshin imel.', yo: 'Olùpèsè ìfọwọ́sowọ́pọ̀ ló ń ṣàkóso ìmeèlì.', zu: 'Ikheli le-imeyili liphethwe umhlinzeki wokuqinisekisa.', am: 'የኢሜይል አድራሻ በማረጋገጫ አቅራቢው ይተዳደራል።', af: 'E-posadres word deur die verifikasieverskaffer bestuur.' }],
+        ['New adoption requests and payments from adopters will appear here directly from the database.', { es: 'Las nuevas solicitudes y pagos aparecerán aquí directamente desde la base de datos.', fr: 'Les nouvelles demandes d\'adoption et paiements apparaîtront ici directement depuis la base de données.', de: 'Neue Adoptionsanträge und Zahlungen erscheinen hier direkt aus der Datenbank.', ar: 'ستظهر طلبات التبني والمدفوعات الجديدة هنا مباشرة من قاعدة البيانات.', sw: 'Maombi mapya na malipo yataonekana hapa moja kwa moja.', ha: 'Sabbin bukatun riko da biya za su bayyana anan.', yo: 'Àwọn ìbéèrè tuntun àti ìsanwó yóò hàn níhìn-ín.', zu: 'Izicelo ezintsha nezinkokhelo zizovela lapha.', am: 'አዲስ የጉዲፈቻ ጥያቄዎች እና ክፍያዎች እዚህ በቀጥታ ይታያሉ።', af: 'Nuwe aannemingsaansoeke en betalings sal direk hier verskyn.' }],
+        ['Search dogs by name, breed, city, provider...', { es: 'Buscar perros por nombre, raza, ciudad, refugio...', fr: 'Rechercher par nom, race, ville, refuge...', de: 'Hunde nach Name, Rasse, Stadt, Anbieter suchen...', ar: 'ابحث بالاسم أو السلالة أو المدينة أو الموفر...', sw: 'Tafuta mbwa kwa jina, aina, mji...', ha: 'Nemo karnuka da suna, iri, gari...', yo: 'Wá ajá nípa orúkọ, ìran, ìlú...', zu: 'Sesha izinja ngegama, uhlobo, idolobha...', am: 'ውሾችን በስም፣ ዝርያ፣ ከተማ ይፈልጉ...', af: 'Soek honde volgens naam, ras, stad, verskaffer...' }],
+        ['Search name, email, phone, city...', { es: 'Buscar nombre, correo, teléfono, ciudad...', fr: 'Rechercher nom, e-mail, téléphone, ville...', de: 'Name, E-Mail, Telefon, Stadt suchen...', ar: 'ابحث بالاسم أو البريد أو الهاتف أو المدينة...', sw: 'Tafuta jina, barua pepe, simu, mji...', ha: 'Nema suna, imel, waya, gari...', yo: 'Wá orúkọ, ìmeèlì, fóònù, ìlú...', zu: 'Sesha igama, i-imeyili, ucingo, idolobha...', am: 'ስም፣ ኢሜይል፣ ስልክ፣ ከተማ ይፈልጉ...', af: 'Soek naam, e-pos, telefoon, stad...' }],
+        ['Search user, action, description...', { es: 'Buscar usuario, acción, descripción...', fr: 'Rechercher utilisateur, action, description...', de: 'Benutzer, Aktion, Beschreibung suchen...', ar: 'ابحث بالمستخدم أو الإجراء أو الوصف...', sw: 'Tafuta mtumiaji, kitendo, maelezo...', ha: 'Nema mai amfani, aiki, bayani...', yo: 'Wá olùmúlò, ìgbésẹ̀, àlàyé...', zu: 'Sesha umsebenzisi, isenzo, incazelo...', am: 'ተጠቃሚ፣ ድርጊት፣ መግለጫ ይፈልጉ...', af: 'Soek gebruiker, aksie, beskrywing...' }],
+        ['Search by name, breed, gender, city...', { es: 'Buscar por nombre, raza, sexo, ciudad...', fr: 'Rechercher par nom, race, sexe, ville...', de: 'Nach Name, Rasse, Geschlecht, Stadt suchen...', ar: 'ابحث بالاسم أو السلالة أو الجنس أو المدينة...', sw: 'Tafuta kwa jina, aina, jinsia, mji...', ha: 'Nema da suna, iri, jinsi, gari...', yo: 'Wá nípa orúkọ, ìran, ìlú...', zu: 'Sesha ngegama, uhlobo, ubulili, idolobha...', am: 'በስም፣ ዝርያ፣ ጾታ፣ ከተማ ይፈልጉ...', af: 'Soek volgens naam, ras, geslag, stad...' }],
+        ['Search APP ID, applicant, dog...', { es: 'Buscar ID APP, solicitante, perro...', fr: 'Rechercher n° APP, demandeur, chien...', de: 'APP-ID, Bewerber, Hund suchen...', ar: 'ابحث برقم الطلب أو المتقدم أو الكلب...', sw: 'Tafuta namba ya APP, mwombaji, mbwa...', ha: 'Nema lambar APP, mai nema, kare...', yo: 'Wá APP ID, olùbéèrè, ajá...', zu: 'Sesha i-APP ID, umfakisicelo, inja...', am: 'የ APP መለያ፣ አመልካች፣ ውሻ ይፈልጉ...', af: 'Soek APP-ID, aansoeker, hond...' }],
+        ['Administrator Decision', { es: 'Decisión del Administrador', fr: 'Décision de l\'Administrateur', de: 'Administrator-Entscheidung', ar: 'قرار المسؤول', sw: 'Uamuzi wa Msimamizi', ha: 'Shawarar Mai Gudanarwa', yo: 'Ìpinnu Alákòóso', zu: 'Isinqumo Somlawuli', am: 'የአስተዳዳሪ ውሳኔ', af: 'Administrateur Besluit' }],
+        ['Activity Logs →', { es: 'Registros de Actividad →', fr: 'Journal d\'Activité →', de: 'Aktivitätsprotokoll →', ar: 'سجل النشاط ←', sw: 'Kumbukumbu za Shughuli →', ha: 'Tarihin Aiki →', yo: 'Àkọsílẹ̀ Iṣẹ́ →', zu: 'Amarekhodi Emisebenzi →', am: 'የእንቅስቃሴ መዝገቦች →', af: 'Aktiwiteitslogboeke →' }],
+        ['Read-Only View', { es: 'Solo Lectura', fr: 'Lecture Seule', de: 'Nur Lesen', ar: 'عرض للقراءة فقط', sw: 'Kusoma Tu', ha: 'Kallo Kawai', yo: 'Kíkà Nìkan', zu: 'Ukufunda Kuphela', am: 'ለማንበብ ብቻ', af: 'Leesalleen Aansig' }],
+        ['Current Status', { es: 'Estado Actual', fr: 'Statut Actuel', de: 'Aktueller Status', ar: 'الحالة الحالية', sw: 'Hali ya Sasa', ha: 'Matsayin Yanzu', yo: 'Ipò Lọ́wọ́lọ́wọ́', zu: 'Isimo Samanje', am: 'የአሁኑ ሁኔታ', af: 'Huidige Status' }],
+        ['Read-only view. Only the owning dog provider can approve, reject, or change application status.', { es: 'Vista de solo lectura. Solo el refugio propietario puede aprobar, rechazar o cambiar el estado.', fr: 'Vue en lecture seule. Seul le refuge propriétaire peut approuver, refuser ou modifier le statut de la demande.', de: 'Nur-Lese-Ansicht. Nur der zuständige Anbieter kann den Status ändern.', ar: 'عرض للقراءة فقط. يمكن لموفر الكلب فقط الموافقة أو الرفض أو تغيير الحالة.', sw: 'Mwonekano wa kusoma tu. Mtoa huduma pekee anaweza kubadilisha hali.', ha: 'Kallo kawai. Mai bayarwa kaɗai zai iya canza matsayin bukata.', yo: 'Ìwòran kíkà nìkan. Olùpèsè nìkan ló lè yí ipò padà.', zu: 'Ukubuka kuphela. Umhlinzeki kuphela ongashintsha isimo.', am: 'ለማንበብ ብቻ። የውሻው አቅራቢ ብቻ ሁኔታውን መቀየር ይችላል።', af: 'Leesalleen aansig. Slegs die eienaar-verskaffer kan aansoekstatus verander.' }],
+        ['Add New User', { es: 'Añadir Nuevo Usuario', fr: 'Ajouter un Utilisateur', de: 'Neuen Benutzer Hinzufügen', ar: 'إضافة مستخدم جديد', sw: 'Ongeza Mtumiaji Mpya', ha: 'Ƙara Sabon Mai Amfani', yo: 'Fi Olùmúlò Tuntun Kún', zu: 'Faka Umsebenzisi Omusha', am: 'አዲስ ተጠቃሚ ጨምር', af: 'Voeg Nuwe Gebruiker By' }],
+        ['second', { es: 'segundo', fr: 'seconde', de: 'Sekunde', ar: 'ثانية', sw: 'sekunde', ha: 'daƙiƙa', yo: 'ìṣẹ́jú-àáyá', zu: 'isekhondi', am: 'ሰከንድ', af: 'sekonde' }],
+        ['seconds', { es: 'segundos', fr: 'secondes', de: 'Sekunden', ar: 'ثوانٍ', sw: 'sekunde', ha: 'daƙiƙa', yo: 'ìṣẹ́jú-àáyá', zu: 'amasekhondi', am: 'ሰከንዶች', af: 'sekondes' }],
+        ['minute', { es: 'minuto', fr: 'minute', de: 'Minute', ar: 'دقيقة', sw: 'dakika', ha: 'minti', yo: 'ìṣẹ́jú', zu: 'umzuzu', am: 'ደቂቃ', af: 'minuut' }],
+        ['minutes', { es: 'minutos', fr: 'minutes', de: 'Minuten', ar: 'دقائق', sw: 'dakika', ha: 'mintuna', yo: 'ìṣẹ́jú', zu: 'imizuzu', am: 'ደቂቃዎች', af: 'minute' }],
+        ['hour', { es: 'hora', fr: 'heure', de: 'Stunde', ar: 'ساعة', sw: 'saa', ha: 'awa', yo: 'wákàtí', zu: 'ihora', am: 'ሰዓት', af: 'uur' }],
+        ['hours', { es: 'horas', fr: 'heures', de: 'Stunden', ar: 'ساعات', sw: 'saa', ha: 'awanni', yo: 'wákàtí', zu: 'amahora', am: 'ሰዓታት', af: 'ure' }],
+        ['day', { es: 'día', fr: 'jour', de: 'Tag', ar: 'يوم', sw: 'siku', ha: 'rana', yo: 'ọjọ́', zu: 'usuku', am: 'ቀን', af: 'dag' }],
+        ['days', { es: 'días', fr: 'jours', de: 'Tagen', ar: 'أيام', sw: 'siku', ha: 'kwanaki', yo: 'ọjọ́', zu: 'izinsuku', am: 'ቀናት', af: 'dae' }],
+        ['week', { es: 'semana', fr: 'semaine', de: 'Woche', ar: 'أسبوع', sw: 'wiki', ha: 'mako', yo: 'ọ̀sẹ̀', zu: 'iviki', am: 'ሳምንት', af: 'week' }],
+        ['weeks', { es: 'semanas', fr: 'semaines', de: 'Wochen', ar: 'أسابيع', sw: 'wiki', ha: 'makonni', yo: 'ọ̀sẹ̀', zu: 'amaviki', am: 'ሳምንታት', af: 'weke' }],
+        ['month', { es: 'mes', fr: 'mois', de: 'Monat', ar: 'شهر', sw: 'mwezi', ha: 'wata', yo: 'oṣù', zu: 'inyanga', am: 'ወር', af: 'maand' }],
+        ['months', { es: 'meses', fr: 'mois', de: 'Monaten', ar: 'أشهر', sw: 'miezi', ha: 'watanni', yo: 'oṣù', zu: 'izinyanga', am: 'ወራት', af: 'maande' }],
+        ['year', { es: 'año', fr: 'an', de: 'Jahr', ar: 'سنة', sw: 'mwaka', ha: 'shekara', yo: 'ọdún', zu: 'unyaka', am: 'ዓመት', af: 'jaar' }],
+        ['years', { es: 'años', fr: 'ans', de: 'Jahren', ar: 'سنوات', sw: 'miaka', ha: 'shekaru', yo: 'ọdún', zu: 'iminyaka', am: 'ዓመታት', af: 'jaar' }],
+        ['All Activities', { es: 'Todas las Actividades', fr: 'Toutes les Activités', de: 'Alle Aktivitäten', ar: 'جميع الأنشطة', sw: 'Shughuli Zote', ha: 'Duk Ayyuka', yo: 'Gbogbo Àṣẹ', zu: 'Zonke Izenzo', am: 'ሁሉም እንቅስቃሴዎች', af: 'Alle Aktiwiteite' }],
+        ['Logins & Accounts', { es: 'Inicios de Sesión y Cuentas', fr: 'Connexions et Comptes', de: 'Anmeldungen & Konten', ar: 'تسجيلات الدخول والحسابات', sw: 'Kuingia na Akaunti', ha: 'Shiga da Asusai', yo: 'Ìwọlé àti Àkọọ́lẹ̀', zu: 'Ukungena nama-Akhawunti', am: 'መግቢያዎች እና መለያዎች', af: 'Aanmeldings & Rekeninge' }],
+        ['Page Views', { es: 'Páginas Vistas', fr: 'Pages Consultées', de: 'Seitenaufrufe', ar: 'مشاهدات الصفحات', sw: 'Kurasa Zilizotazamwa', ha: 'Shafukan Da Aka Duba', yo: 'Àwọn Ojú-ìwé Tí A Wò', zu: 'Amakhasi Abukiwe', am: 'የታዩ ገጾች', af: 'Bladsybesigtigings' }],
+        ['dog deleted', { es: 'perro eliminado', fr: 'chien supprimé', de: 'hund gelöscht', ar: 'تم حذف كلب', sw: 'mbwa amefutwa', ha: 'an share kare', yo: 'ajá tí a pa rẹ́', zu: 'inja isusiwe', am: 'ውሻ ተሰርዟል', af: 'hond geskrap' }],
+        ['External Video Link', { es: 'Enlace de Video Externo', fr: 'Lien Vidéo Externe', de: 'Externer Video-Link', ar: 'رابط فيديو خارجي', sw: 'Kiungo cha Video cha Nje', ha: 'Hanyar Bidiyo ta Waje', yo: 'Ìjápọ̀ Fídíò Ìta', zu: 'Isixhumanisi Sevidiyo Yangaphandle', am: 'የውጭ ቪዲዮ አገናኝ', af: 'Eksterne Videoskakel' }],
+        ['This video is hosted on an external website that blocks inline playback. Click below to watch it immediately.', { es: 'Este video está alojado en un sitio externo que bloquea la reproducción integrada. Haz clic abajo para verlo de inmediato.', fr: 'Cette vidéo est hébergée sur un site externe qui bloque la lecture intégrée. Cliquez ci-dessous pour la regarder immédiatement.', de: 'Dieses Video wird auf einer externen Website gehostet, die die direkte Wiedergabe blockiert. Klicken Sie unten, um es sofort anzusehen.', ar: 'هذا الفيديو مستضاف على موقع خارجي يمنع التشغيل المدمج. انقر أدناه لمشاهدته فوراً.', sw: 'Video hii iko kwenye tovuti ya nje. Bofya hapa chini ili kuitazama mara moja.', ha: 'Wannan bidiyon yana kan wani shafin waje. Danna ƙasa don kallonsa nan take.', yo: 'Fídíò yìí wà lórí ojú-òpó ìta. Tẹ ìsàlẹ̀ láti wò ó lẹ́sẹ̀kẹsẹ̀.', zu: 'Le vidiyo isendaweni yangaphandle. Chofoza ngezansi ukuze uyibuke ngokushesha.', am: 'ይህ ቪዲዮ በውጭ ድረ-ገጽ ላይ ነው። ወዲያውኑ ለመመልከት ከታች ይጫኑ።', af: 'Hierdie video is op \'n eksterne webwerf. Klik hieronder om dit dadelik te kyk.' }],
+        ['Open Video ↗', { es: 'Abrir Video ↗', fr: 'Ouvrir la Vidéo ↗', de: 'Video Öffnen ↗', ar: 'فتح الفيديو ↗', sw: 'Fungua Video ↗', ha: 'Buɗe Bidiyo ↗', yo: 'Ṣí Fídíò ↗', zu: 'Vula Ividiyo ↗', am: 'ቪዲዮ ክፈት ↗', af: 'Maak Video Oop ↗' }],
+        ['Location on Map', { es: 'Ubicación en el Mapa', fr: 'Localisation sur la Carte', de: 'Standort auf der Karte', ar: 'الموقع على الخريطة', sw: 'Mahali kwenye Ramani', ha: 'Wuri a Taswira', yo: 'Ibùdó lórí Mápù', zu: 'Indawo Emephini', am: 'በካርታ ላይ ያለው ቦታ', af: 'Ligging op Kaart' }],
+        ['Open in Google Maps ↗', { es: 'Abrir en Google Maps ↗', fr: 'Ouvrir dans Google Maps ↗', de: 'In Google Maps öffnen ↗', ar: 'فتح في خرائط جوجل ↗', sw: 'Fungua katika Google Maps ↗', ha: 'Buɗe a Google Maps ↗', yo: 'Ṣí ní Google Maps ↗', zu: 'Vula ku-Google Maps ↗', am: 'በGoogle Maps ክፈት ↗', af: 'Maak oop in Google Maps ↗' }],
+        ['Message via Gmail', { es: 'Mensaje por Gmail', fr: 'Message via Gmail', de: 'Nachricht per Gmail', ar: 'رسالة عبر Gmail', sw: 'Tuma Ujumbe Gmail', ha: 'Saƙo ta Gmail', yo: 'Ìfiranṣẹ́ nípasẹ̀ Gmail', zu: 'Umlayezo nge-Gmail', am: 'በGmail መልዕክት ላክ', af: 'Boodskap via Gmail' }],
+        ['Message Provider via Gmail', { es: 'Enviar Mensaje al Refugio vía Gmail', fr: 'Contacter le Refuge via Gmail', de: 'Anbieter per Gmail kontaktieren', ar: 'راسل الموفر عبر Gmail', sw: 'Wasiliana na Mtoa Huduma Gmail', ha: 'Tuntuɓi Mai Bayarwa ta Gmail', yo: 'Kàn sí Olùpèsè nípasẹ̀ Gmail', zu: 'Thinta Umhlinzeki nge-Gmail', am: 'አቅራቢውን በGmail ያግኙ', af: 'Kontak Verskaffer via Gmail' }],
+        ['Conversations continue directly in Gmail', { es: 'Las conversaciones continúan directamente en Gmail', fr: 'Les échanges continuent directement sur Gmail', de: 'Gespräche laufen direkt über Gmail', ar: 'تستمر المحادثات مباشرة عبر Gmail', sw: 'Mazungumzo yanaendelea moja kwa moja kwenye Gmail', ha: 'Tattaunawa tana ci gaba kai tsaye a Gmail', yo: 'Ìjíròrò ń tẹ̀síwájú tààrà lórí Gmail', zu: 'Izingxoxo ziqhubeka ngqo ku-Gmail', am: 'ውይይቶች በቀጥታ በGmail ይቀጥላሉ', af: 'Gesprekke gaan direk in Gmail voort' }],
+        ['Send your message to the dog provider\'s Gmail inbox. They will see it on Gmail and reply directly to your Gmail so you can continue the conversation there.', { es: 'Envía tu mensaje a la bandeja de Gmail del refugio. Lo verán en Gmail y te responderán directamente a tu Gmail.', fr: 'Envoyez votre message dans la boîte Gmail du refuge. Il le verra sur Gmail et vous répondra directement sur votre Gmail pour poursuivre la discussion.', de: 'Senden Sie Ihre Nachricht an das Gmail-Postfach des Anbieters. Er antwortet direkt an Ihr Gmail-Konto.', ar: 'أرسل رسالتك إلى بريد Gmail الخاص بالموفر. سيراها على Gmail ويرد مباشرة على بريدك.', sw: 'Tuma ujumbe wako kwenye Gmail ya mtoa huduma. Watajibu moja kwa moja kwenye Gmail yako.', ha: 'Aika saƙonka zuwa Gmail na mai bayarwa. Za su gani a Gmail kuma su amsa kai tsaye zuwa Gmail naka.', yo: 'Fi ìfiranṣẹ́ rẹ ránṣẹ́ sí Gmail olùpèsè. Wọ́n yóò rí i lórí Gmail wọ́n sì máa dáhùn tààrà sí Gmail rẹ.', zu: 'Thumela umlayezo ku-Gmail yomhlinzeki. Bazowubona ku-Gmail baphendule ngqo ku-Gmail yakho.', am: 'መልዕክትዎን ወደ አቅራቢው Gmail ይላኩ። በGmail አይተው በቀጥታ ወደ እርስዎ Gmail ይመልሳሉ።', af: 'Stuur jou boodskap na die verskaffer se Gmail. Hulle sal direk op jou Gmail antwoord.' }],
+        ['Select Dog Provider', { es: 'Seleccionar Refugio', fr: 'Sélectionner le Refuge', de: 'Anbieter wählen', ar: 'اختر موفر الكلاب', sw: 'Chagua Mtoa Huduma', ha: 'Zaɓi Mai Bayarwa', yo: 'Yan Olùpèsè Ajá', zu: 'Khetha Umhlinzeki', am: 'የውሻ አቅራቢ ይምረጡ', af: 'Kies Hondeverskaffer' }],
+        ['Send Email', { es: 'Enviar Correo', fr: 'Envoyer l\'E-mail', de: 'E-Mail Senden', ar: 'إرسال بريد', sw: 'Tuma Barua Pepe', ha: 'Aika Imel', yo: 'Fi Ìmeèlì Ránṣẹ́', zu: 'Thumela I-imeyili', am: 'ኢሜይል ላክ', af: 'Stuur E-pos' }],
+        ['Open in Gmail ↗', { es: 'Abrir en Gmail ↗', fr: 'Ouvrir dans Gmail ↗', de: 'In Gmail Öffnen ↗', ar: 'فتح في Gmail ↗', sw: 'Fungua Gmail ↗', ha: 'Buɗe a Gmail ↗', yo: 'Ṣí ní Gmail ↗', zu: 'Vula ku-Gmail ↗', am: 'በGmail ክፈት ↗', af: 'Maak oop in Gmail ↗' }],
+        ['application deleted', { es: 'solicitud eliminada', fr: 'demande supprimée', de: 'antrag gelöscht', ar: 'تم حذف الطلب', sw: 'ombi limefutwa', ha: 'an share bukata', yo: 'ìbéèrè tí a pa rẹ́', zu: 'isicelo sisusiwe', am: 'ማመልከቻ ተሰርዟል', af: 'aansoek geskrap' }],
+        ['Message Us', { es: 'Escríbenos', fr: 'Nous Écrire', de: 'Schreib Uns', ar: 'راسلنا', sw: 'Tuandikie', ha: 'Aika Mana Saƙo', yo: 'Kọ̀wé Sí Wa', zu: 'Sibhalele', am: 'መልዕክት ይላኩልን', af: 'Stuur Boodskap' }],
+        ['Dogs listed, adoption applications, and new users per week.', { es: 'Perros publicados, solicitudes de adopción y nuevos usuarios por semana.', fr: 'Chiens publiés, demandes d\'adoption et nouveaux utilisateurs par semaine.', de: 'Gelistete Hunde, Adoptionsanträge und neue Benutzer pro Woche.', ar: 'الكلاب المضافة وطلبات التبني والمستخدمون الجدد أسبوعياً.', sw: 'Mbwa walioorodheshwa, maombi ya malezi na watumiaji wapya kwa wiki.', ha: 'Karnuka da aka jera, bukatun riko da sabbin masu amfani a mako.', yo: 'Àwọn ajá, ìbéèrè ìgbàtọ́jú àti àwọn olùmúlò tuntun lọ́sẹ̀.', zu: 'Izinja ezifakiwe, izicelo nabasebenzisi abasha ngeviki.', am: 'በሳምንት የተመዘገቡ ውሾች፣ ማመልከቻዎች እና አዲስ ተጠቃሚዎች።', af: 'Honde gelys, aansoeke en nuwe gebruikers per week.' }],
+        ['Dogs listed, adoption applications, and new users per month.', { es: 'Perros publicados, solicitudes de adopción y nuevos usuarios por mes.', fr: 'Chiens publiés, demandes d\'adoption et nouveaux utilisateurs par mois.', de: 'Gelistete Hunde, Adoptionsanträge und neue Benutzer pro Monat.', ar: 'الكلاب المضافة وطلبات التبني والمستخدمون الجدد شهرياً.', sw: 'Mbwa walioorodheshwa, maombi ya malezi na watumiaji wapya kwa mwezi.', ha: 'Karnuka da aka jera, bukatun riko da sabbin masu amfani a wata.', yo: 'Àwọn ajá, ìbéèrè ìgbàtọ́jú àti àwọn olùmúlò tuntun lóṣù.', zu: 'Izinja ezifakiwe, izicelo nabasebenzisi abasha ngenyanga.', am: 'በወር የተመዘገቡ ውሾች፣ ማመልከቻዎች እና አዲስ ተጠቃሚዎች።', af: 'Honde gelys, aansoeke en nuwe gebruikers per maand.' }]
     ];
 
     const EXACT_MAP = new Map();
@@ -480,11 +656,738 @@
                 am: '{1} ደንበኞች · {2} አቅራቢዎች',
                 af: '{1} kliënte · {2} verskaffers'
             }
+        },
+        {
+            regex: /^reference:\s*(.+)$/i,
+            dict: {
+                es: 'Referencia: {1}',
+                fr: 'Référence : {1}',
+                de: 'Referenz: {1}',
+                ar: 'المرجع: {1}',
+                sw: 'Rejea: {1}',
+                ha: 'Lambar Shaida: {1}',
+                yo: 'Ìtọ́kasí: {1}',
+                zu: 'Inkomba: {1}',
+                am: 'ማጣቀሻ: {1}',
+                af: 'Verwysing: {1}'
+            }
+        },
+        {
+            regex: /^application\s+(APP-\d+)$/i,
+            dict: {
+                es: 'Solicitud {1}',
+                fr: 'Demande {1}',
+                de: 'Antrag {1}',
+                ar: 'الطلب {1}',
+                sw: 'Ombi {1}',
+                ha: 'Bukata {1}',
+                yo: 'Ìbéèrè {1}',
+                zu: 'Isicelo {1}',
+                am: 'ማመልከቻ {1}',
+                af: 'Aansoek {1}'
+            }
+        },
+        {
+            regex: /^⏱\s*application status:\s*(.+)$/i,
+            dict: {
+                es: '⏱ Estado de la solicitud: {1}',
+                fr: '⏱ Statut de la demande : {1}',
+                de: '⏱ Antragsstatus: {1}',
+                ar: '⏱ حالة الطلب: {1}',
+                sw: '⏱ Hali ya ombi: {1}',
+                ha: '⏱ Matsayin bukata: {1}',
+                yo: '⏱ Ipò ìbéèrè: {1}',
+                zu: '⏱ Isimo sesicelo: {1}',
+                am: '⏱ የማመልከቻ ሁኔታ: {1}',
+                af: '⏱ Aansoekstatus: {1}'
+            },
+            translateGroup: 1
+        },
+        {
+            regex: /^(\d+)\s+years?\s+(\d+)\s+months?$/i,
+            dict: {
+                es: '{1} años {2} meses',
+                fr: '{1} ans {2} mois',
+                de: '{1} Jahre {2} Monate',
+                ar: '{1} سنة و{2} شهر',
+                sw: 'Miaka {1} miezi {2}',
+                ha: 'Shekara {1} wata {2}',
+                yo: 'Ọdún {1} oṣù {2}',
+                zu: 'Iminyaka {1} izinyanga {2}',
+                am: '{1} ዓመት {2} ወር',
+                af: '{1} jaar {2} maande'
+            }
+        },
+        {
+            regex: /^(\d+)\s+years?$/i,
+            dict: {
+                es: '{1} años',
+                fr: '{1} ans',
+                de: '{1} Jahre',
+                ar: '{1} سنة',
+                sw: 'Miaka {1}',
+                ha: 'Shekara {1}',
+                yo: 'Ọdún {1}',
+                zu: 'Iminyaka {1}',
+                am: '{1} ዓመት',
+                af: '{1} jaar'
+            }
+        },
+        {
+            regex: /^(\d+)\s+months?$/i,
+            dict: {
+                es: '{1} meses',
+                fr: '{1} mois',
+                de: '{1} Monate',
+                ar: '{1} شهر',
+                sw: 'Miezi {1}',
+                ha: 'Wata {1}',
+                yo: 'Oṣù {1}',
+                zu: 'Izinyanga {1}',
+                am: '{1} ወር',
+                af: '{1} maande'
+            }
+        },
+        {
+            regex: /^about\s+(.+)$/i,
+            dict: {
+                es: 'Acerca de {1}',
+                fr: 'À propos de {1}',
+                de: 'Über {1}',
+                ar: 'حول {1}',
+                sw: 'Kuhusu {1}',
+                ha: 'Game da {1}',
+                yo: 'Nípa {1}',
+                zu: 'Mayelana no-{1}',
+                am: 'ስለ {1}',
+                af: 'Oor {1}'
+            }
+        },
+        {
+            regex: /^all dogs\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Todos los Perros ({1})',
+                fr: 'Tous les Chiens ({1})',
+                de: 'Alle Hunde ({1})',
+                ar: 'جميع الكلاب ({1})',
+                sw: 'Mbwa Wote ({1})',
+                ha: 'Duk Karnuka ({1})',
+                yo: 'Gbogbo Ajá ({1})',
+                zu: 'Zonke Izinja ({1})',
+                am: 'ሁሉም ውሾች ({1})',
+                af: 'Alle Honde ({1})'
+            }
+        },
+        {
+            regex: /^(\d+)\s+applications?$/i,
+            dict: {
+                es: '{1} solicitud(es)',
+                fr: '{1} demande(s)',
+                de: '{1} Antrag/Anträge',
+                ar: '{1} طلبات',
+                sw: 'Maombi {1}',
+                ha: 'Bukatu {1}',
+                yo: 'Ìbéèrè {1}',
+                zu: 'Izicelo {1}',
+                am: '{1} ማመልከቻዎች',
+                af: '{1} aansoek(e)'
+            }
+        },
+        {
+            regex: /^page\s+(\d+)\s+of\s+(\d+)$/i,
+            dict: {
+                es: 'Página {1} de {2}',
+                fr: 'Page {1} sur {2}',
+                de: 'Seite {1} von {2}',
+                ar: 'صفحة {1} من {2}',
+                sw: 'Ukurasa {1} wa {2}',
+                ha: 'Shafi {1} cikin {2}',
+                yo: 'Ojú-ìwé {1} nínú {2}',
+                zu: 'Ikhasi {1} kwangu-{2}',
+                am: 'ገጽ {1} ከ {2}',
+                af: 'Bladsy {1} van {2}'
+            }
+        },
+        {
+            regex: /^sign in to adopt\s+(.+)!$/i,
+            dict: {
+                es: '¡Inicia sesión para adoptar a {1}!',
+                fr: 'Connectez-vous pour adopter {1} !',
+                de: 'Melden Sie sich an, um {1} zu adoptieren!',
+                ar: 'سجل الدخول لتبني {1}!',
+                sw: 'Ingia ili kumchukua {1}!',
+                ha: 'Shiga don rike {1}!',
+                yo: 'Wọlé láti gba {1} sílé!',
+                zu: 'Ngena ukuze uthathe u-{1}!',
+                am: '{1}ን ለማሳደግ ይግቡ!',
+                af: 'Teken in om {1} aan te neem!'
+            }
+        },
+        {
+            regex: /^create your free account to adopt\s+(.+)!$/i,
+            dict: {
+                es: '¡Crea tu cuenta gratis para adoptar a {1}!',
+                fr: 'Créez votre compte gratuit pour adopter {1} !',
+                de: 'Erstellen Sie Ihr kostenloses Konto, um {1} zu adoptieren!',
+                ar: 'أنشئ حسابك المجاني لتبني {1}!',
+                sw: 'Fungua akaunti ya bure ili kumchukua {1}!',
+                ha: 'Buɗe asusu kyauta don rike {1}!',
+                yo: 'Ṣẹ̀dá àkọọ́lẹ̀ ọ̀fẹ́ rẹ láti gba {1} sílé!',
+                zu: 'Dala i-akhawunti yamahhala ukuze uthathe u-{1}!',
+                am: '{1}ን ለማሳደግ ነጻ መለያዎን ይፍጠሩ!',
+                af: 'Skep jou gratis rekening om {1} aan te neem!'
+            }
+        },
+        {
+            regex: /^·\s*(.+)$/,
+            dict: {
+                es: '· {1}',
+                fr: '· {1}',
+                de: '· {1}',
+                ar: '· {1}',
+                sw: '· {1}',
+                ha: '· {1}',
+                yo: '· {1}',
+                zu: '· {1}',
+                am: '· {1}',
+                af: '· {1}'
+            },
+            translateGroup: 1
+        },
+        {
+            regex: /^visual proportion of all\s+(\d+)\s+listed\s+dogs?\s+across statuses\.?$/i,
+            dict: {
+                es: 'Proporción visual de los {1} perros publicados por estado.',
+                fr: 'Répartition visuelle des {1} chien(s) publié(s) par statut.',
+                de: 'Visuelle Aufteilung aller {1} gelisteten Hunde nach Status.',
+                ar: 'التوزيع المرئي لجميع الكلاب المدرجة ({1}) حسب الحالة.',
+                sw: 'Mgawanyo wa mbwa {1} walioorodheshwa kwa hali.',
+                ha: 'Rabe-raben karnuka {1} da aka saka.',
+                yo: 'Ìpín gbogbo àwọn ajá {1} tí a kọ sílẹ̀.',
+                zu: 'Ukuhlukaniswa kwezinja ezingu-{1} ezifakiwe.',
+                am: 'የሁሉም {1} የተዘረዘሩ ውሾች ሁኔታ ድርሻ።',
+                af: 'Visuele verdeling van al {1} gelyste hond(e) per status.'
+            }
+        },
+        {
+            regex: /^visual proportion of all\s+(\d+)\s+adoption\s+applications?\s+received\.?$/i,
+            dict: {
+                es: 'Proporción visual de las {1} solicitudes de adopción recibidas.',
+                fr: 'Répartition visuelle des {1} demande(s) d\'adoption reçue(s).',
+                de: 'Visuelle Aufteilung aller {1} erhaltenen Adoptionsanträge.',
+                ar: 'التوزيع المرئي لجميع طلبات التبني المستلمة ({1}).',
+                sw: 'Mgawanyo wa maombi {1} ya uasili yaliyopokelewa.',
+                ha: 'Rabe-raben bukatun riko {1} da aka karɓa.',
+                yo: 'Ìpín gbogbo àwọn ìbéèrè {1} tí a gbà.',
+                zu: 'Ukuhlukaniswa kwezicelo ezingu-{1} ezitholiwe.',
+                am: 'የተቀበሏቸው {1} የጉዲፈቻ ማመልከቻዎች ድርሻ።',
+                af: 'Visuele verdeling van al {1} aannemingsaansoeke ontvang.'
+            }
+        },
+        {
+            regex: /^visual proportion of all\s+(\d+)\s+submitted\s+applications?\s+across each stage\.?$/i,
+            dict: {
+                es: 'Proporción visual de las {1} solicitudes enviadas por etapa.',
+                fr: 'Répartition visuelle des {1} demande(s) soumise(s) par étape.',
+                de: 'Visuelle Aufteilung aller {1} eingereichten Anträge nach Phase.',
+                ar: 'التوزيع المرئي لجميع الطلبات المقدمة ({1}) حسب المرحلة.',
+                sw: 'Mgawanyo wa maombi {1} yaliyotumwa katika kila hatua.',
+                ha: 'Rabe-raben bukatu {1} da aka aika a kowane mataki.',
+                yo: 'Ìpín gbogbo ìbéèrè {1} tí a fi ránṣẹ́.',
+                zu: 'Ukuhlukaniswa kwezicelo ezingu-{1} ezithunyelwe.',
+                am: 'የቀረቡት {1} ማመልከቻዎች በእያንዳንዱ ደረጃ ድርሻ።',
+                af: 'Visuele verdeling van al {1} ingediende aansoeke per stadium.'
+            }
+        },
+        {
+            regex: /^dogs\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Perros ({1})',
+                fr: 'Chiens ({1})',
+                de: 'Hunde ({1})',
+                ar: 'الكلاب ({1})',
+                sw: 'Mbwa ({1})',
+                ha: 'Karnuka ({1})',
+                yo: 'Àwọn Ajá ({1})',
+                zu: 'Izinja ({1})',
+                am: 'ውሾች ({1})',
+                af: 'Honde ({1})'
+            }
+        },
+        {
+            regex: /^applications\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Solicitudes ({1})',
+                fr: 'Demandes ({1})',
+                de: 'Anträge ({1})',
+                ar: 'الطلبات ({1})',
+                sw: 'Maombi ({1})',
+                ha: 'Bukatu ({1})',
+                yo: 'Àwọn Ìbéèrè ({1})',
+                zu: 'Izicelo ({1})',
+                am: 'ማመልከቻዎች ({1})',
+                af: 'Aansoeke ({1})'
+            }
+        },
+        {
+            regex: /^all\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Todos ({1})',
+                fr: 'Tous ({1})',
+                de: 'Alle ({1})',
+                ar: 'الكل ({1})',
+                sw: 'Zote ({1})',
+                ha: 'Duka ({1})',
+                yo: 'Gbogbo ({1})',
+                zu: 'Zonke ({1})',
+                am: 'ሁሉም ({1})',
+                af: 'Alles ({1})'
+            }
+        },
+        {
+            regex: /^all users\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Todos los Usuarios ({1})',
+                fr: 'Tous les Utilisateurs ({1})',
+                de: 'Alle Benutzer ({1})',
+                ar: 'جميع المستخدمين ({1})',
+                sw: 'Watumiaji Wote ({1})',
+                ha: 'Duk Masu Amfani ({1})',
+                yo: 'Gbogbo Olùmúlò ({1})',
+                zu: 'Bonke Abasebenzisi ({1})',
+                am: 'ሁሉም ተጠቃሚዎች ({1})',
+                af: 'Alle Gebruikers ({1})'
+            }
+        },
+        {
+            regex: /^deleted\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Eliminados ({1})',
+                fr: 'Supprimés ({1})',
+                de: 'Gelöscht ({1})',
+                ar: 'المحذوفة ({1})',
+                sw: 'Zilizofutwa ({1})',
+                ha: 'Waɗanda Aka Share ({1})',
+                yo: 'Tí A Pa Rẹ́ ({1})',
+                zu: 'Ezisusiwe ({1})',
+                am: 'የተሰረዙ ({1})',
+                af: 'Geskrap ({1})'
+            }
+        },
+        {
+            regex: /^clear read\s*\((\d+)\)$/i,
+            dict: {
+                es: 'Limpiar Leídas ({1})',
+                fr: 'Effacer les Lues ({1})',
+                de: 'Gelesene Leeren ({1})',
+                ar: 'مسح المقروءة ({1})',
+                sw: 'Futa Zilizosomwa ({1})',
+                ha: 'Share Karantattu ({1})',
+                yo: 'Kó Tí A Ti Kà Kúrò ({1})',
+                zu: 'Sula Ezifundiwe ({1})',
+                am: 'የተነበቡትን አጽዳ ({1})',
+                af: 'Maak Geleestes Skoon ({1})'
+            }
+        },
+        {
+            regex: /^(\d+)\s+awaiting review$/i,
+            dict: {
+                es: '{1} esperando revisión',
+                fr: '{1} en attente d\'examen',
+                de: '{1} warten auf Prüfung',
+                ar: '{1} بانتظار المراجعة',
+                sw: '{1} zinasubiri ukaguzi',
+                ha: '{1} na jiran dubawa',
+                yo: '{1} ń retí àyẹ̀wò',
+                zu: '{1} zilinde ukubuyekezwa',
+                am: '{1} ግምገማ በመጠበቅ ላይ',
+                af: '{1} wag op hersiening'
+            }
+        },
+        {
+            regex: /^(listed dogs|total applications):\s*(\d+)$/i,
+            dict: {
+                es: '{1}: {2}',
+                fr: '{1} : {2}',
+                de: '{1}: {2}',
+                ar: '{1}: {2}',
+                sw: '{1}: {2}',
+                ha: '{1}: {2}',
+                yo: '{1}: {2}',
+                zu: '{1}: {2}',
+                am: '{1}: {2}',
+                af: '{1}: {2}'
+            },
+            translateGroup: 1
+        },
+        {
+            regex: /^(available|pending adoption|rehomed|pending|under review|approved|rejected|adopted|completed):\s*(\d+)\s*\(([\d.]+)%\)$/i,
+            dict: {
+                es: '{1}: {2} ({3}%)',
+                fr: '{1} : {2} ({3}%)',
+                de: '{1}: {2} ({3}%)',
+                ar: '{1}: {2} ({3}%)',
+                sw: '{1}: {2} ({3}%)',
+                ha: '{1}: {2} ({3}%)',
+                yo: '{1}: {2} ({3}%)',
+                zu: '{1}: {2} ({3}%)',
+                am: '{1}: {2} ({3}%)',
+                af: '{1}: {2} ({3}%)'
+            },
+            translateGroup: 1
+        },
+        {
+            regex: /^chat from\s+(.+)$/i,
+            dict: {
+                es: 'Mensaje de {1}',
+                fr: 'Message de {1}',
+                de: 'Nachricht von {1}',
+                ar: 'رسالة من {1}',
+                sw: 'Ujumbe kutoka {1}',
+                ha: 'Saƙo daga {1}',
+                yo: 'Ìránṣẹ́ láti ọ̀dọ̀ {1}',
+                zu: 'Umlayezo ovela ku-{1}',
+                am: 'መልእክት ከ {1}',
+                af: 'Boodskap van {1}'
+            }
+        },
+        {
+            regex: /^payment confirmed for\s+(.+)$/i,
+            dict: {
+                es: 'Pago confirmado para {1}',
+                fr: 'Paiement confirmé pour {1}',
+                de: 'Zahlung bestätigt für {1}',
+                ar: 'تم تأكيد الدفع لـ {1}',
+                sw: 'Malipo yamethibitishwa kwa {1}',
+                ha: 'An tabbatar da biya ga {1}',
+                yo: 'Ìsanwó fọwọ́sí fún {1}',
+                zu: 'Inkokhelo iqinisekisiwe ku-{1}',
+                am: 'ለ {1} ክፍያ ተረጋግጧል',
+                af: 'Betaling bevestig vir {1}'
+            }
+        },
+        {
+            regex: /^payment confirmed:\s*(.+)$/i,
+            dict: {
+                es: 'Pago confirmado: {1}',
+                fr: 'Paiement confirmé : {1}',
+                de: 'Zahlung bestätigt: {1}',
+                ar: 'تم تأكيد الدفع: {1}',
+                sw: 'Malipo yamethibitishwa: {1}',
+                ha: 'An tabbatar da biya: {1}',
+                yo: 'Ìsanwó ti fọwọ́sí: {1}',
+                zu: 'Inkokhelo iqinisekisiwe: {1}',
+                am: 'ክፍያ ተረጋግጧል: {1}',
+                af: 'Betaling bevestig: {1}'
+            }
+        },
+        {
+            regex: /^verify\s+(.+?)\s+payment for\s+(.+)$/i,
+            dict: {
+                es: 'Verificar pago {1} para {2}',
+                fr: 'Vérifier le paiement {1} pour {2}',
+                de: '{1}-Zahlung für {2} prüfen',
+                ar: 'تحقق من دفعة {1} لـ {2}',
+                sw: 'Thibitisha malipo ya {1} kwa {2}',
+                ha: 'Tabbatar da biyan {1} don {2}',
+                yo: 'Ṣàyẹ̀wò ìsanwó {1} fún {2}',
+                zu: 'Qinisekisa inkokhelo ye-{1} ku-{2}',
+                am: 'ለ {2} የ {1} ክፍያን ያረጋግጡ',
+                af: 'Verifieer {1}-betaling vir {2}'
+            }
+        },
+        {
+            regex: /^send\s+(.+?)\s+account for\s+(.+)$/i,
+            dict: {
+                es: 'Enviar cuenta {1} para {2}',
+                fr: 'Envoyer le compte {1} pour {2}',
+                de: '{1}-Konto für {2} senden',
+                ar: 'أرسل حساب {1} لـ {2}',
+                sw: 'Tuma akaunti ya {1} kwa {2}',
+                ha: 'Aika asusun {1} don {2}',
+                yo: 'Fi àkọọ́lẹ̀ {1} ránṣẹ́ fún {2}',
+                zu: 'Thumela i-akhawunti ye-{1} ku-{2}',
+                am: 'ለ {2} የ {1} ሂሳብ ይላኩ',
+                af: 'Stuur {1}-rekening vir {2}'
+            }
+        },
+        {
+            regex: /^payment requested:\s*(.+)$/i,
+            dict: {
+                es: 'Pago solicitado: {1}',
+                fr: 'Paiement demandé : {1}',
+                de: 'Zahlung angefordert: {1}',
+                ar: 'تم طلب الدفع: {1}',
+                sw: 'Malipo yameombwa: {1}',
+                ha: 'An nemi biya: {1}',
+                yo: 'Ìbéèrè ìsanwó: {1}',
+                zu: 'Inkokhelo iceliwe: {1}',
+                am: 'ክፍያ ተጠይቋል: {1}',
+                af: 'Betaling aangevra: {1}'
+            }
+        },
+        {
+            regex: /^payment sent by client:\s*(.+)$/i,
+            dict: {
+                es: 'Pago enviado por el cliente: {1}',
+                fr: 'Paiement envoyé par le client : {1}',
+                de: 'Zahlung vom Kunden gesendet: {1}',
+                ar: 'تم إرسال الدفع من العميل: {1}',
+                sw: 'Malipo yametumwa na mteja: {1}',
+                ha: 'Abokin ciniki ya aika biya: {1}',
+                yo: 'Olùgbà fi ìsanwó ránṣẹ́: {1}',
+                zu: 'Inkokhelo ithunyelwe yikhasimende: {1}',
+                am: 'ደንበኛው ክፍያ ልኳል: {1}',
+                af: 'Betaling deur kliënt gestuur: {1}'
+            }
+        },
+        {
+            regex: /^payment account sent for\s+(.+)$/i,
+            dict: {
+                es: 'Cuenta de pago enviada para {1}',
+                fr: 'Compte de paiement envoyé pour {1}',
+                de: 'Zahlungskonto gesendet für {1}',
+                ar: 'تم إرسال حساب الدفع لـ {1}',
+                sw: 'Akaunti ya malipo imetumwa kwa {1}',
+                ha: 'An aika asusun biya don {1}',
+                yo: 'A ti fi àkọọ́lẹ̀ ìsanwó ránṣẹ́ fún {1}',
+                zu: 'I-akhawunti yokukhokha ithunyelwe ku-{1}',
+                am: 'ለ {1} የክፍያ ሂሳብ ተልኳል',
+                af: 'Betaalrekening gestuur vir {1}'
+            }
+        },
+        {
+            regex: /^(.+?)\s+paid\s+\$([\d,]+)\s+\((.+?)\)\s+for\s+(.+?)\.?$/i,
+            dict: {
+                es: '{1} pagó ${2} ({3}) por {4}.',
+                fr: '{1} a payé ${2} ({3}) pour {4}.',
+                de: '{1} zahlte ${2} ({3}) für {4}.',
+                ar: 'دفع {1} مبلغ ${2} ({3}) لـ {4}.',
+                sw: '{1} alilipa ${2} ({3}) kwa {4}.',
+                ha: '{1} ya biya ${2} ({3}) don {4}.',
+                yo: '{1} san ${2} ({3}) fún {4}.',
+                zu: '{1} ukhokhe ${2} ({3}) ku-{4}.',
+                am: '{1} ለ {4} ${2} ({3}) ከፍሏል።',
+                af: '{1} het ${2} ({3}) betaal vir {4}.'
+            }
+        },
+        {
+            regex: /^(.+?)\s+paid\s+\$([\d,]+)\s+via\s+(.+?)\s+\((.+?)\)\s+for\s+(.+?)\.?$/i,
+            dict: {
+                es: '{1} pagó ${2} vía {3} ({4}) por {5}.',
+                fr: '{1} a payé ${2} via {3} ({4}) pour {5}.',
+                de: '{1} zahlte ${2} per {3} ({4}) für {5}.',
+                ar: 'دفع {1} مبلغ ${2} عبر {3} ({4}) لـ {5}.',
+                sw: '{1} alilipa ${2} kupitia {3} ({4}) kwa {5}.',
+                ha: '{1} ya biya ${2} ta {3} ({4}) don {5}.',
+                yo: '{1} san ${2} nípasẹ̀ {3} ({4}) fún {5}.',
+                zu: '{1} ukhokhe ${2} nge-{3} ({4}) ku-{5}.',
+                am: '{1} በ{3} ${2} ({4}) ለ {5} ከፍሏል።',
+                af: '{1} het ${2} via {3} ({4}) betaal vir {5}.'
+            }
+        },
+        {
+            regex: /^(.+?)\s+marked\s+\$([\d,]+)\s+\((.+?)\)\s+as sent\.\s*Confirm once received\.?$/i,
+            dict: {
+                es: '{1} marcó ${2} ({3}) como enviado. Confirma cuando lo recibas.',
+                fr: '{1} a signalé ${2} ({3}) comme envoyé. Confirmez dès réception.',
+                de: '{1} hat ${2} ({3}) als gesendet markiert. Nach Erhalt bestätigen.',
+                ar: 'أشار {1} إلى إرسال ${2} ({3}). أكّد فور الاستلام.',
+                sw: '{1} alisema ametuma ${2} ({3}). Thibitisha ukipokea.',
+                ha: '{1} ya ce ya aika ${2} ({3}). Tabbatar da zarar ka karɓa.',
+                yo: '{1} sọ pé òun ti fi ${2} ({3}) ránṣẹ́. Fọwọ́sí nígbà tí o bá gbà á.',
+                zu: '{1} uthe uthumele ${2} ({3}). Qinisekisa uma usukutholile.',
+                am: '{1} ${2} ({3}) እንደላከ አመልክቷል። ሲደርስዎ ያረጋግጡ።',
+                af: '{1} het ${2} ({3}) as gestuur gemerk. Bevestig sodra ontvang.'
+            }
+        },
+        {
+            regex: /^(.+?)\s+wants to pay\s+\$([\d,]+)\s+via\s+(.+?)\s+for\s+(.+?)\.\s*Send your payment account details\.?$/i,
+            dict: {
+                es: '{1} desea pagar ${2} vía {3} por {4}. Envía tus datos de pago.',
+                fr: '{1} souhaite payer ${2} via {3} pour {4}. Envoyez vos coordonnées de paiement.',
+                de: '{1} möchte ${2} per {3} für {4} zahlen. Senden Sie Ihre Kontodaten.',
+                ar: 'يرغب {1} في دفع ${2} عبر {3} لـ {4}. أرسل بيانات حساب الدفع.',
+                sw: '{1} anataka kulipa ${2} kupitia {3} kwa {4}. Tuma maelezo ya akaunti yako.',
+                ha: '{1} yana son biya ${2} ta {3} don {4}. Aika bayanan asusunka.',
+                yo: '{1} fẹ́ san ${2} nípasẹ̀ {3} fún {4}. Fi àlàyé àkọọ́lẹ̀ rẹ ránṣẹ́.',
+                zu: '{1} ufuna ukukhokha ${2} nge-{3} ku-{4}. Thumela imininingwane yakho.',
+                am: '{1} ለ {4} ${2} በ{3} መክፈል ይፈልጋል። የክፍያ ሂሳብዎን ይላኩ።',
+                af: '{1} wil ${2} via {3} betaal vir {4}. Stuur jou betaalrekening besonderhede.'
+            }
+        },
+        {
+            regex: /^new dog added:\s*(.+)$/i,
+            dict: {
+                es: 'Nuevo perro añadido: {1}',
+                fr: 'Nouveau chien ajouté : {1}',
+                de: 'Neuer Hund hinzugefügt: {1}',
+                ar: 'تمت إضافة كلب جديد: {1}',
+                sw: 'Mbwa mpya ameongezwa: {1}',
+                ha: 'An ƙara sabon kare: {1}',
+                yo: 'A fi ajá tuntun kún un: {1}',
+                zu: 'Inja entsha ifakiwe: {1}',
+                am: 'አዲስ ውሻ ታክሏል: {1}',
+                af: 'Nuwe hond bygevoeg: {1}'
+            }
+        },
+        {
+            regex: /^dog removed by provider:\s*(.+)$/i,
+            dict: {
+                es: 'Perro eliminado por el refugio: {1}',
+                fr: 'Chien retiré par le refuge : {1}',
+                de: 'Hund vom Anbieter entfernt: {1}',
+                ar: 'تمت إزالة كلب بواسطة الموفر: {1}',
+                sw: 'Mbwa ameondolewa na mtoa huduma: {1}',
+                ha: 'Mai bayarwa ya cire kare: {1}',
+                yo: 'Olùpèsè ti yọ ajá kúrò: {1}',
+                zu: 'Inja isuswe umhlinzeki: {1}',
+                am: 'አቅራቢው ውሻውን አስወግዷል: {1}',
+                af: 'Hond deur verskaffer verwyder: {1}'
+            }
+        },
+        {
+            regex: /^new request for\s+(.+)$/i,
+            dict: {
+                es: 'Nueva solicitud para {1}',
+                fr: 'Nouvelle demande pour {1}',
+                de: 'Neue Anfrage für {1}',
+                ar: 'طلب جديد لـ {1}',
+                sw: 'Ombi jipya kwa {1}',
+                ha: 'Sabuwar bukata don {1}',
+                yo: 'Ìbéèrè tuntun fún {1}',
+                zu: 'Isicelo esisha sika-{1}',
+                am: 'ለ {1} አዲስ ጥያቄ',
+                af: 'Nuwe versoek vir {1}'
+            }
+        },
+        {
+            regex: /^new application\s+(.+)$/i,
+            dict: {
+                es: 'Nueva solicitud {1}',
+                fr: 'Nouvelle demande {1}',
+                de: 'Neuer Antrag {1}',
+                ar: 'طلب جديد {1}',
+                sw: 'Ombi jipya {1}',
+                ha: 'Sabuwar bukata {1}',
+                yo: 'Ìbéèrè tuntun {1}',
+                zu: 'Isicelo esisha {1}',
+                am: 'አዲስ ማመልከቻ {1}',
+                af: 'Nuwe aansoek {1}'
+            }
+        },
+        {
+            regex: /^application\s+(approved|rejected|under review|completed|pending review):\s*(.+)$/i,
+            dict: {
+                es: 'Solicitud ({1}): {2}',
+                fr: 'Demande ({1}) : {2}',
+                de: 'Antrag ({1}): {2}',
+                ar: 'الطلب ({1}): {2}',
+                sw: 'Ombi ({1}): {2}',
+                ha: 'Bukata ({1}): {2}',
+                yo: 'Ìbéèrè ({1}): {2}',
+                zu: 'Isicelo ({1}): {2}',
+                am: 'ማመልከቻ ({1}): {2}',
+                af: 'Aansoek ({1}): {2}'
+            }
+        },
+        {
+            regex: /^(.+?)\s+listed\s+(.+?)\s+\((.+?)\)\s+in\s+(.+?)\.?$/i,
+            dict: {
+                es: '{1} publicó a {2} ({3}) en {4}.',
+                fr: '{1} a ajouté {2} ({3}) à {4}.',
+                de: '{1} hat {2} ({3}) in {4} gelistet.',
+                ar: 'أضاف {1} الكلب {2} ({3}) في {4}.',
+                sw: '{1} aliongeza {2} ({3}) katika {4}.',
+                ha: '{1} ya jera {2} ({3}) a {4}.',
+                yo: '{1} fi {2} ({3}) kún àkójọ ní {4}.',
+                zu: '{1} ufake u-{2} ({3}) e-{4}.',
+                am: '{1} {2} ({3}) በ{4} ዘርዝሯል።',
+                af: '{1} het {2} ({3}) in {4} gelys.'
+            }
+        },
+        {
+            regex: /^(.+?)\s+deleted\s+(.+?)\s+\((.+?)\)\s+from the platform\.?$/i,
+            dict: {
+                es: '{1} eliminó a {2} ({3}) de la plataforma.',
+                fr: '{1} a supprimé {2} ({3}) de la plateforme.',
+                de: '{1} hat {2} ({3}) von der Plattform entfernt.',
+                ar: 'حذف {1} الكلب {2} ({3}) من المنصة.',
+                sw: '{1} alifuta {2} ({3}) kwenye jukwaa.',
+                ha: '{1} ya share {2} ({3}) daga dandalin.',
+                yo: '{1} pa {2} ({3}) rẹ́ kúrò lórí pẹpẹ.',
+                zu: '{1} ususe u-{2} ({3}) endaweni.',
+                am: '{1} {2} ({3}) ከመድረኩ ሰርዟል።',
+                af: '{1} het {2} ({3}) van die platform verwyder.'
+            }
+        },
+        {
+            regex: /^(.+?)\s+applied for\s+(.+?)\.?$/i,
+            dict: {
+                es: '{1} solicitó adoptar a {2}.',
+                fr: '{1} a postulé pour {2}.',
+                de: '{1} hat sich für {2} beworben.',
+                ar: 'تقدم {1} بطلب لتبني {2}.',
+                sw: '{1} aliomba kumchukua {2}.',
+                ha: '{1} ya nemi {2}.',
+                yo: '{1} béèrè fún {2}.',
+                zu: '{1} ufake isicelo sika-{2}.',
+                am: '{1} ለ {2} አመልክቷል።',
+                af: '{1} het vir {2} aansoek gedoen.'
+            }
+        },
+        {
+            regex: /^(.+?)\s+marked\s+(.+?)\s+\((.+?)\s+for\s+(.+?)\)\s+as\s+(.+?)\.?$/i,
+            dict: {
+                es: '{1} marcó {2} ({3} para {4}) como {5}.',
+                fr: '{1} a marqué {2} ({3} pour {4}) comme {5}.',
+                de: '{1} hat {2} ({3} für {4}) als {5} markiert.',
+                ar: 'حدّد {1} الطلب {2} ({3} لـ {4}) كـ {5}.',
+                sw: '{1} aliweka {2} ({3} kwa {4}) kuwa {5}.',
+                ha: '{1} ya sanya {2} ({3} don {4}) a matsayin {5}.',
+                yo: '{1} ṣàfihàn {2} ({3} fún {4}) gẹ́gẹ́ bí {5}.',
+                zu: '{1} ubeke u-{2} ({3} ka-{4}) njenge-{5}.',
+                am: '{1} {2} ({3} ለ {4}) እንደ {5} ምልክት አድርጓል።',
+                af: '{1} het {2} ({3} vir {4}) as {5} gemerk.'
+            }
+        },
+        {
+            regex: /^provider:\s*(.+)$/i,
+            dict: {
+                es: 'Refugio: {1}',
+                fr: 'Refuge : {1}',
+                de: 'Anbieter: {1}',
+                ar: 'الموفر: {1}',
+                sw: 'Mtoa huduma: {1}',
+                ha: 'Mai bayarwa: {1}',
+                yo: 'Olùpèsè: {1}',
+                zu: 'Umhlinzeki: {1}',
+                am: 'አቅራቢ: {1}',
+                af: 'Verskaffer: {1}'
+            }
+        },
+        {
+            regex: /^(\d+)\s+(seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago(.*)$/i,
+            dict: {
+                es: 'Hace {1} {2}{3}',
+                fr: 'Il y a {1} {2}{3}',
+                de: 'Vor {1} {2}{3}',
+                ar: 'منذ {1} {2}{3}',
+                sw: '{1} {2} zilizopita{3}',
+                ha: 'Kafin {1} {2}{3}',
+                yo: '{1} {2} sẹ́yìn{3}',
+                zu: 'Emuva kwe-{1} {2}{3}',
+                am: 'ከ{1} {2} በፊት{3}',
+                af: '{1} {2} gelede{3}'
+            },
+            translateGroup: 2
         }
     ];
 
     const originalTextMap = new WeakMap();
+    const translatedLangMap = new WeakMap();
     const originalPlaceholderMap = new WeakMap();
+    const placeholderLangMap = new WeakMap();
     let currentLang = 'en';
     let observer = null;
     let isApplying = false;
@@ -529,7 +1432,14 @@
         for (const rule of PATTERN_RULES) {
             const match = normalized.match(rule.regex);
             if (match && rule.dict[lang]) {
-                const replaced = rule.dict[lang].replace(/\{(\d+)\}/g, (_, n) => match[Number(n)] ?? '');
+                const replaced = rule.dict[lang].replace(/\{(\d+)\}/g, (_, n) => {
+                    const idx = Number(n);
+                    const val = match[idx] ?? '';
+                    if (rule.translateGroup === idx && val) {
+                        return translateRawText(val, lang);
+                    }
+                    return val;
+                });
                 const lead = original.match(/^\s*/)?.[0] || '';
                 const trail = original.match(/\s*$/)?.[0] || '';
                 return lead + replaced + trail;
@@ -548,40 +1458,67 @@
         return false;
     }
 
+    function translateTextNode(node, lang) {
+        if (shouldSkipNode(node)) return;
+        if (!originalTextMap.has(node)) {
+            originalTextMap.set(node, node.nodeValue);
+        } else if (translatedLangMap.get(node) === lang) {
+            return;
+        }
+        const sourceText = originalTextMap.get(node);
+        const targetText = translateRawText(sourceText, lang);
+        translatedLangMap.set(node, lang);
+        if (node.nodeValue !== targetText) {
+            node.nodeValue = targetText;
+        }
+    }
+
+    function translatePlaceholderEl(el, lang) {
+        if (el.closest('[data-no-translate]')) return;
+        if (!originalPlaceholderMap.has(el)) {
+            originalPlaceholderMap.set(el, el.getAttribute('placeholder') || '');
+        } else if (placeholderLangMap.get(el) === lang) {
+            return;
+        }
+        const sourcePh = originalPlaceholderMap.get(el);
+        const targetPh = translateRawText(sourcePh, lang);
+        placeholderLangMap.set(el, lang);
+        if (el.getAttribute('placeholder') !== targetPh) {
+            el.setAttribute('placeholder', targetPh);
+        }
+    }
+
     function applyTranslationsToRoot(root, lang) {
         if (!root || isApplying) return;
         isApplying = true;
         try {
+            if (root.nodeType === Node.TEXT_NODE) {
+                translateTextNode(root, lang);
+                return;
+            }
+
             const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
             let node;
             while ((node = walker.nextNode())) {
-                if (shouldSkipNode(node)) continue;
-                if (!originalTextMap.has(node)) {
-                    originalTextMap.set(node, node.nodeValue);
-                }
-                const sourceText = originalTextMap.get(node);
-                const targetText = translateRawText(sourceText, lang);
-                if (node.nodeValue !== targetText) {
-                    node.nodeValue = targetText;
-                }
+                translateTextNode(node, lang);
+            }
+
+            if (root.matches && root.matches('input[placeholder], textarea[placeholder]')) {
+                translatePlaceholderEl(root, lang);
             }
 
             const fields = root.querySelectorAll ? root.querySelectorAll('input[placeholder], textarea[placeholder]') : [];
-            fields.forEach(el => {
-                if (el.closest('[data-no-translate]')) return;
-                if (!originalPlaceholderMap.has(el)) {
-                    originalPlaceholderMap.set(el, el.getAttribute('placeholder') || '');
-                }
-                const sourcePh = originalPlaceholderMap.get(el);
-                const targetPh = translateRawText(sourcePh, lang);
-                if (el.getAttribute('placeholder') !== targetPh) {
-                    el.setAttribute('placeholder', targetPh);
-                }
-            });
+            fields.forEach(el => translatePlaceholderEl(el, lang));
         } finally {
             isApplying = false;
         }
     }
+
+    window.retranslateElement = function (el) {
+        if (el && currentLang !== 'en') {
+            applyTranslationsToRoot(el, currentLang);
+        }
+    };
 
     function updateToggleLabels(meta) {
         const currentLangLabel = document.getElementById('current-lang-label');
@@ -615,8 +1552,69 @@
         updateToggleLabels(meta);
         if (document.body) {
             applyTranslationsToRoot(document.body, meta.code);
+            updateDynamicTimeGreetings(meta.code);
         }
+        window.dispatchEvent(new CustomEvent('site-language-changed', { detail: { code: meta.code } }));
     }
+
+    const TIME_GREETINGS = {
+        morning: {
+            en: 'GOOD MORNING',
+            fr: 'BONJOUR',
+            es: 'BUENOS DÍAS',
+            de: 'GUTEN MORGEN',
+            ar: 'صباح الخير',
+            sw: 'HABARI YA ASUBUHI',
+            ha: 'INA KWANA',
+            yo: 'E KÁÀRỌ̀',
+            zu: 'SAWUBONA',
+            am: 'እንደምን አደሩ',
+            af: 'GOEIEMÔRE'
+        },
+        afternoon: {
+            en: 'GOOD AFTERNOON',
+            fr: 'BON APRÈS-MIDI',
+            es: 'BUENAS TARDES',
+            de: 'GUTEN TAG',
+            ar: 'مساء الخير',
+            sw: 'HABARI YA MCHANA',
+            ha: 'BARKA DA RANA',
+            yo: 'E KÁÀSÁN',
+            zu: 'SAWUBONA',
+            am: 'እንደምን ዋሉ',
+            af: 'GOEIEMIDDAG'
+        },
+        evening: {
+            en: 'GOOD EVENING',
+            fr: 'BONSOIR',
+            es: 'BUENAS NOCHES',
+            de: 'GUTEN ABEND',
+            ar: 'مساء الخير',
+            sw: 'HABARI YA JIONI',
+            ha: 'BARKA DA YAMMA',
+            yo: 'E KÁALẸ́',
+            zu: 'SAWUBONA',
+            am: 'እንደምን አመሹ',
+            af: 'GOEIENAAND'
+        }
+    };
+
+    function updateDynamicTimeGreetings(langCode) {
+        const hour = new Date().getHours();
+        const slot = hour < 12 ? 'morning' : (hour < 18 ? 'afternoon' : 'evening');
+        const lang = langCode || currentLang || 'en';
+        const prefix = (TIME_GREETINGS[slot] && TIME_GREETINGS[slot][lang]) || TIME_GREETINGS[slot].en;
+        document.querySelectorAll('[data-greeting-name]').forEach(el => {
+            const name = (el.getAttribute('data-greeting-name') || '').trim();
+            el.textContent = name ? `${prefix} ${name}` : prefix;
+        });
+    }
+
+    setInterval(() => updateDynamicTimeGreetings(currentLang), 60000);
+
+    window.getSiteLanguage = function () {
+        return currentLang || 'en';
+    };
 
     window.setSiteLanguage = function (code, flagOrDisplay, maybeLabel) {
         const info = LANG_META[code] || DEFAULT_META;
@@ -646,12 +1644,27 @@
 
         if (!observer && document.body) {
             let scheduled = false;
-            observer = new MutationObserver(() => {
-                if (currentLang === 'en' || isApplying || scheduled) return;
+            const pendingNodes = new Set();
+            observer = new MutationObserver((mutations) => {
+                if (currentLang === 'en' || isApplying) return;
+                for (const m of mutations) {
+                    for (const added of m.addedNodes) {
+                        if (added.nodeType === Node.ELEMENT_NODE || added.nodeType === Node.TEXT_NODE) {
+                            pendingNodes.add(added);
+                        }
+                    }
+                }
+                if (pendingNodes.size === 0 || scheduled) return;
                 scheduled = true;
                 requestAnimationFrame(() => {
                     scheduled = false;
-                    applyTranslationsToRoot(document.body, currentLang);
+                    const batch = Array.from(pendingNodes);
+                    pendingNodes.clear();
+                    for (const target of batch) {
+                        if (target.isConnected) {
+                            applyTranslationsToRoot(target, currentLang);
+                        }
+                    }
                 });
             });
             observer.observe(document.body, { childList: true, subtree: true });
@@ -687,6 +1700,26 @@
 
     function bootNavigationPolish() {
         window.addEventListener('pageshow', resetNavProgress);
+
+        // Instant hover prefetching for internal links so tab switches open immediately
+        const prefetchedUrls = new Set();
+        document.addEventListener('pointerenter', function (e) {
+            const anchor = e.target?.closest?.('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href') || '';
+            if (!href || href.startsWith('#') || href.startsWith('javascript:') || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+            try {
+                const url = new URL(anchor.href, window.location.origin);
+                if (url.origin !== window.location.origin || url.href === window.location.href) return;
+                if (prefetchedUrls.has(url.href) || url.pathname.includes('logout')) return;
+                prefetchedUrls.add(url.href);
+                const link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.as = 'document';
+                link.href = url.href;
+                document.head.appendChild(link);
+            } catch (_) {}
+        }, true);
 
         document.addEventListener('click', function (e) {
             if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

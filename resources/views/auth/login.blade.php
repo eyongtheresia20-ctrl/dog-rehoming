@@ -82,7 +82,7 @@
                 @endif
 
                 <!-- Form Fields -->
-                <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                <form method="POST" action="{{ route('login') }}" autocomplete="off" class="space-y-4">
                     @csrf
                     @if (request('dog_id'))
                         <input type="hidden" name="dog_id" value="{{ request('dog_id') }}">
@@ -91,8 +91,11 @@
                     <!-- Email Address -->
                     <div>
                         <label for="email" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Email Address</label>
-                        <input id="email" name="email" type="email" required autofocus value="{{ old('email') }}" placeholder="you@example.com"
-                               class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                        <input id="email" name="email" type="email" required autocomplete="off"
+                               value="{{ old('email') }}" data-has-old="{{ old('email') ? '1' : '0' }}"
+                               @if (! old('email')) readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" @endif
+                               placeholder="you@example.com"
+                               class="w-full text-sm px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                     </div>
 
                     <!-- Password -->
@@ -101,8 +104,11 @@
                             <label for="password" class="block text-xs font-bold uppercase tracking-wider text-zinc-900">Password</label>
                         </div>
                         <div class="relative">
-                            <input id="password" name="password" type="password" required placeholder="••••••••"
-                                   class="w-full text-sm pl-4 pr-11 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all">
+                            <input id="password" name="password" type="password" required autocomplete="new-password"
+                                   value="" data-has-old="0" readonly
+                                   onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')"
+                                   placeholder="••••••••"
+                                   class="w-full text-sm pl-4 pr-11 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-[#faf8f5]/60 transition-all cursor-text">
                             @include('partials.password-toggle', ['inputId' => 'password'])
                         </div>
                     </div>
@@ -171,6 +177,20 @@
 
     </div>
 
+    <script>
+        (function () {
+            function clearAutofilledAuthFields() {
+                document.querySelectorAll('form input[data-has-old="0"]').forEach(function (input) {
+                    if (document.activeElement !== input) {
+                        input.value = '';
+                    }
+                });
+            }
+            window.addEventListener('DOMContentLoaded', clearAutofilledAuthFields);
+            window.addEventListener('pageshow', clearAutofilledAuthFields);
+            setTimeout(clearAutofilledAuthFields, 150);
+        })();
+    </script>
     @include('partials.site-translator')
 </body>
 </html>

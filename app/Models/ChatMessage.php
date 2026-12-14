@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoIncrementId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use MongoDB\Laravel\Eloquent\Model;
 
 class ChatMessage extends Model
 {
-    use HasFactory;
+    use HasAutoIncrementId, HasFactory;
 
     /**
      * The attributes that are mass assignable.
@@ -33,6 +34,7 @@ class ChatMessage extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
             'emailed_at' => 'datetime',
         ];
     }

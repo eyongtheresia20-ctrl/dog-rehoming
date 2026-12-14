@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoIncrementId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use MongoDB\Laravel\Eloquent\Model;
 
 class ActivityLog extends Model
 {
-    use HasFactory;
+    use HasAutoIncrementId, HasFactory;
 
     /**
      * The attributes that are mass assignable.
@@ -37,6 +38,8 @@ class ActivityLog extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
+            'subject_id' => 'integer',
             'metadata' => 'array',
         ];
     }
@@ -78,14 +81,22 @@ class ActivityLog extends Model
             'metadata' => $metadata !== [] ? $metadata : null,
         ];
 
-        defer(static function () use ($payload): void {
-            try {
-                static::create($payload);
-            } catch (\Throwable) {
-                // Keep primary workflows resilient if activity logging fails.
-            }
-        });
+        if ($category === 'navigation' || $action === 'notifications_viewed') {
+            defer(static function () use ($payload): void {
+                try {
+                    static::create($payload);
+                } catch (\Throwable) {
+                    // Keep primary workflows resilient if activity logging fails.
+                }
+            });
 
-        return null;
+            return null;
+        }
+
+        try {
+            return static::create($payload);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

@@ -81,10 +81,43 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label for="dog-form-dob" class="block text-xs font-bold text-zinc-700 mb-1.5">Date of Birth</label>
-                        <input type="date" name="date_of_birth" id="dog-form-dob" max="{{ now()->toDateString() }}"
-                               class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c] transition">
+                    <div class="relative" id="dog-dob-picker-wrap">
+                        <label for="dog-dob-trigger" class="block text-xs font-bold text-zinc-700 mb-1.5">Date of Birth</label>
+                        <input type="hidden" name="date_of_birth" id="dog-form-dob" value="">
+                        <button type="button"
+                                id="dog-dob-trigger"
+                                onclick="toggleDogDobPicker(event)"
+                                class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c] transition flex items-center justify-between gap-2 text-left">
+                            <span id="dog-dob-display" class="text-zinc-400 font-medium truncate">Select date</span>
+                            <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </button>
+
+                        <!-- Language-Aware Custom Calendar Popover (respects app language toggle) -->
+                        <div id="dog-dob-popover"
+                             onclick="event.stopPropagation()"
+                             class="hidden absolute right-0 sm:left-0 top-full mt-2 z-50 w-72 bg-white rounded-2xl shadow-2xl border border-stone-200 p-3.5 select-none">
+                            <div class="flex items-center justify-between gap-1.5 mb-3">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <select id="dog-dob-month" onchange="renderDogDobCalendar()" class="text-xs font-bold text-zinc-800 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#b4533c]"></select>
+                                    <select id="dog-dob-year" onchange="renderDogDobCalendar()" class="text-xs font-bold text-zinc-800 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#b4533c]"></select>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="shiftDogDobMonth(-1)" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-zinc-700 font-bold flex items-center justify-center transition" aria-label="Previous month">&lsaquo;</button>
+                                    <button type="button" onclick="shiftDogDobMonth(1)" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-zinc-700 font-bold flex items-center justify-center transition" aria-label="Next month">&rsaquo;</button>
+                                </div>
+                            </div>
+                            <div id="dog-dob-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-400 mb-1.5"></div>
+                            <div id="dog-dob-days" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+                            <div class="flex items-center justify-between pt-3 mt-2.5 border-t border-stone-100 text-xs font-bold">
+                                <button type="button" id="dog-dob-clear-btn" onclick="clearDogDobValue()" class="text-zinc-500 hover:text-red-600 transition">Clear</button>
+                                <button type="button" id="dog-dob-today-btn" onclick="selectDogDobToday()" class="text-[#b4533c] hover:text-[#923f2b] transition">Today</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
@@ -726,7 +759,7 @@
 
             document.getElementById('dog-form-name').value = dog.name || '';
             document.getElementById('dog-form-breed').value = dog.breed || '';
-            document.getElementById('dog-form-dob').value = dog.date_of_birth ? String(dog.date_of_birth).slice(0, 10) : '';
+            setDogDobValue(dog.date_of_birth ? String(dog.date_of_birth).slice(0, 10) : '');
             document.getElementById('dog-form-color').value = dog.color || '';
             document.getElementById('dog-form-weight').value = dog.weight || '';
             document.getElementById('dog-form-description').value = dog.description || '';
@@ -776,6 +809,7 @@
             submitBtn.textContent = 'Save Dog';
 
             form.reset();
+            setDogDobValue('');
             document.getElementById('dog-form-image').value = '/images/auth-dog-side.jpg';
             document.getElementById('dog-form-fee').value = '250';
             document.getElementById('dog-form-status').value = 'available';
@@ -793,9 +827,276 @@
             scrollEl.scrollTop = 0;
         }
         document.getElementById('dog-form-modal').classList.remove('hidden');
+        closeDogDobPicker();
+        refreshDogDobDisplay();
         if (scrollEl) {
             scrollEl.scrollTop = 0;
             scrollEl.focus({ preventScroll: true });
         }
     }
+
+    // ============================================================
+    // LANGUAGE-AWARE CUSTOM DATE PICKER (Respects site_language)
+    // ============================================================
+    const DOG_DOB_I18N = {
+        en: { placeholder: 'Select date', clear: 'Clear', today: 'Today' },
+        fr: { placeholder: 'Sélectionner une date', clear: 'Effacer', today: "Aujourd'hui" },
+        es: { placeholder: 'Seleccionar fecha', clear: 'Borrar', today: 'Hoy' },
+        de: { placeholder: 'Datum wählen', clear: 'Löschen', today: 'Heute' },
+        ar: { placeholder: 'اختر التاريخ', clear: 'مسح', today: 'اليوم' },
+        sw: { placeholder: 'Chagua tarehe', clear: 'Futa', today: 'Leo' },
+        ha: { placeholder: 'Zaɓi kwanan wata', clear: 'Share', today: 'Yau' },
+        yo: { placeholder: 'Yan ọjọ́', clear: 'Nu kúrò', today: 'Òní' },
+        zu: { placeholder: 'Khetha usuku', clear: 'Sula', today: 'Namuhla' },
+        am: { placeholder: 'ቀን ይምረጡ', clear: 'አጽዳ', today: 'ዛሬ' },
+        af: { placeholder: 'Kies datum', clear: 'Maak skoon', today: 'Vandag' }
+    };
+
+    function getDogDobLang() {
+        let lang = typeof window.getSiteLanguage === 'function'
+            ? window.getSiteLanguage()
+            : (document.documentElement.lang || 'en');
+        if (!lang || !DOG_DOB_I18N[lang.toLowerCase()]) {
+            try {
+                const raw = localStorage.getItem('site_language');
+                if (raw) {
+                    const parsed = raw.startsWith('{') ? JSON.parse(raw) : { code: raw };
+                    lang = parsed?.code || 'en';
+                }
+            } catch (_) {
+                lang = 'en';
+            }
+        }
+        lang = String(lang || 'en').toLowerCase().slice(0, 2);
+        return DOG_DOB_I18N[lang] ? lang : 'en';
+    }
+
+    function formatIsoDateForLocale(isoStr, lang) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+            return '';
+        }
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        try {
+            return new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: '2-digit' }).format(dt);
+        } catch (_) {
+            return isoStr;
+        }
+    }
+
+    function refreshDogDobDisplay() {
+        const lang = getDogDobLang();
+        const t = DOG_DOB_I18N[lang];
+        const hidden = document.getElementById('dog-form-dob');
+        const display = document.getElementById('dog-dob-display');
+        const clearBtn = document.getElementById('dog-dob-clear-btn');
+        const todayBtn = document.getElementById('dog-dob-today-btn');
+        if (clearBtn) clearBtn.textContent = t.clear;
+        if (todayBtn) todayBtn.textContent = t.today;
+        if (!display || !hidden) return;
+
+        const val = (hidden.value || '').trim();
+        if (val) {
+            display.textContent = formatIsoDateForLocale(val, lang);
+            display.className = 'text-zinc-900 font-semibold truncate';
+        } else {
+            display.textContent = t.placeholder;
+            display.className = 'text-zinc-400 font-medium truncate';
+        }
+    }
+
+    function setDogDobValue(isoStr) {
+        const hidden = document.getElementById('dog-form-dob');
+        if (hidden) {
+            hidden.value = isoStr || '';
+        }
+        refreshDogDobDisplay();
+    }
+
+    function closeDogDobPicker() {
+        document.getElementById('dog-dob-popover')?.classList.add('hidden');
+    }
+
+    function populateDogDobSelectors(yearVal, monthVal) {
+        const lang = getDogDobLang();
+        const monthSel = document.getElementById('dog-dob-month');
+        const yearSel = document.getElementById('dog-dob-year');
+        const now = new Date();
+        const maxYear = now.getFullYear();
+        const minYear = maxYear - 25;
+
+        if (monthSel) {
+            monthSel.innerHTML = '';
+            for (let m = 0; m < 12; m++) {
+                const opt = document.createElement('option');
+                opt.value = String(m);
+                try {
+                    const label = new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(2024, m, 1));
+                    opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+                } catch (_) {
+                    opt.textContent = String(m + 1);
+                }
+                if (m === monthVal) opt.selected = true;
+                monthSel.appendChild(opt);
+            }
+        }
+
+        if (yearSel) {
+            yearSel.innerHTML = '';
+            for (let y = maxYear; y >= minYear; y--) {
+                const opt = document.createElement('option');
+                opt.value = String(y);
+                opt.textContent = String(y);
+                if (y === yearVal) opt.selected = true;
+                yearSel.appendChild(opt);
+            }
+        }
+    }
+
+    function renderDogDobCalendar() {
+        const lang = getDogDobLang();
+        const monthSel = document.getElementById('dog-dob-month');
+        const yearSel = document.getElementById('dog-dob-year');
+        const weekdaysEl = document.getElementById('dog-dob-weekdays');
+        const daysEl = document.getElementById('dog-dob-days');
+        const hidden = document.getElementById('dog-form-dob');
+        if (!monthSel || !yearSel || !weekdaysEl || !daysEl) return;
+
+        const year = Number(yearSel.value);
+        const month = Number(monthSel.value);
+        const today = new Date();
+        const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const selectedIso = (hidden?.value || '').trim();
+
+        // Weekday headers (Monday -> Sunday) in selected language
+        weekdaysEl.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+            const refDate = new Date(2024, 0, 1 + i); // Jan 1 2024 is Monday
+            let wd = '';
+            try {
+                wd = new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(refDate).replace(/\.$/, '').slice(0, 3);
+            } catch (_) {
+                wd = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'][i];
+            }
+            const span = document.createElement('span');
+            span.textContent = wd;
+            weekdaysEl.appendChild(span);
+        }
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        daysEl.innerHTML = '';
+        for (let i = 0; i < startOffset; i++) {
+            daysEl.appendChild(document.createElement('span'));
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const cellDate = new Date(year, month, day);
+            const isFuture = cellDate > todayMidnight;
+            const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const isSelected = iso === selectedIso;
+            const isToday = cellDate.getTime() === todayMidnight.getTime();
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String(day);
+            btn.disabled = isFuture;
+
+            if (isFuture) {
+                btn.className = 'w-8 h-8 mx-auto rounded-lg text-zinc-300 cursor-not-allowed';
+            } else if (isSelected) {
+                btn.className = 'w-8 h-8 mx-auto rounded-lg bg-[#b4533c] text-white font-black shadow-xs transition';
+            } else if (isToday) {
+                btn.className = 'w-8 h-8 mx-auto rounded-lg border border-[#b4533c] text-[#b4533c] font-bold hover:bg-[#f3ddd1]/50 transition';
+            } else {
+                btn.className = 'w-8 h-8 mx-auto rounded-lg text-zinc-700 font-medium hover:bg-stone-100 transition';
+            }
+
+            if (!isFuture) {
+                btn.onclick = function () {
+                    setDogDobValue(iso);
+                    closeDogDobPicker();
+                };
+            }
+            daysEl.appendChild(btn);
+        }
+        refreshDogDobDisplay();
+    }
+
+    function shiftDogDobMonth(delta) {
+        const monthSel = document.getElementById('dog-dob-month');
+        const yearSel = document.getElementById('dog-dob-year');
+        if (!monthSel || !yearSel) return;
+        let m = Number(monthSel.value) + delta;
+        let y = Number(yearSel.value);
+        if (m < 0) {
+            m = 11;
+            y -= 1;
+        } else if (m > 11) {
+            m = 0;
+            y += 1;
+        }
+        const nowYear = new Date().getFullYear();
+        if (y > nowYear || y < nowYear - 25) return;
+        populateDogDobSelectors(y, m);
+        renderDogDobCalendar();
+    }
+
+    function toggleDogDobPicker(event) {
+        event?.stopPropagation();
+        const popover = document.getElementById('dog-dob-popover');
+        if (!popover) return;
+        const willOpen = popover.classList.contains('hidden');
+        if (!willOpen) {
+            closeDogDobPicker();
+            return;
+        }
+        const currentVal = (document.getElementById('dog-form-dob')?.value || '').trim();
+        const now = new Date();
+        let y = now.getFullYear();
+        let m = now.getMonth();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(currentVal)) {
+            const parts = currentVal.split('-').map(Number);
+            y = parts[0];
+            m = parts[1] - 1;
+        }
+        populateDogDobSelectors(y, m);
+        renderDogDobCalendar();
+        popover.classList.remove('hidden');
+    }
+
+    function clearDogDobValue() {
+        setDogDobValue('');
+        closeDogDobPicker();
+    }
+
+    function selectDogDobToday() {
+        const now = new Date();
+        const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        setDogDobValue(iso);
+        closeDogDobPicker();
+    }
+
+    document.addEventListener('click', function (event) {
+        const wrap = document.getElementById('dog-dob-picker-wrap');
+        if (wrap && !wrap.contains(event.target)) {
+            closeDogDobPicker();
+        }
+    });
+
+    window.addEventListener('storage', refreshDogDobDisplay);
+    window.addEventListener('site-language-changed', function () {
+        refreshDogDobDisplay();
+        const popover = document.getElementById('dog-dob-popover');
+        if (popover && !popover.classList.contains('hidden')) {
+            const monthSel = document.getElementById('dog-dob-month');
+            const yearSel = document.getElementById('dog-dob-year');
+            if (monthSel && yearSel) {
+                populateDogDobSelectors(Number(yearSel.value), Number(monthSel.value));
+                renderDogDobCalendar();
+            }
+        }
+    });
 </script>

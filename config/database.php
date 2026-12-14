@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'mongodb'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,6 +31,12 @@ return [
     */
 
     'connections' => [
+
+        'mongodb' => [
+            'driver' => 'mongodb',
+            'dsn' => env('MONGODB_URI', env('DB_URI', 'mongodb://127.0.0.1:27017')),
+            'database' => env('MONGODB_DATABASE', env('DB_DATABASE', 'dog_rehoming')),
+        ],
 
         'sqlite' => [
             'driver' => 'sqlite',
@@ -112,6 +118,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'require'),
+            'keepalives' => 1,
+            'keepalives_idle' => 30,
+            'keepalives_interval' => 10,
+            'keepalives_count' => 3,
             'options' => extension_loaded('pdo_pgsql') ? [
                 PDO::ATTR_PERSISTENT => (bool) env('SUPABASE_DB_PERSISTENT', true),
                 PDO::ATTR_EMULATE_PREPARES => (bool) env('SUPABASE_DB_EMULATE_PREPARES', true),

@@ -12,7 +12,6 @@ use App\Models\UserNotification;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -67,36 +66,5 @@ class AppServiceProvider extends ServiceProvider
             $modelClass::saved($handler);
             $modelClass::deleted($handler);
         }
-
-        View::composer('partials.client-chat-widget', static function ($view): void {
-            $user = Auth::user();
-            if (! $user) {
-                $view->with('clientChatMessages', collect());
-
-                return;
-            }
-
-            $verChat = (int) Cache::get('ver_chat', 1);
-            $rows = Cache::remember(
-                "client_chat_v{$verChat}_u{$user->id}",
-                3600,
-                static function () use ($user): array {
-                    try {
-                        return ChatMessage::where('user_id', $user->id)
-                            ->latest()
-                            ->limit(25)
-                            ->get()
-                            ->reverse()
-                            ->map(fn (ChatMessage $msg): array => $msg->getAttributes())
-                            ->values()
-                            ->all();
-                    } catch (\Throwable) {
-                        return [];
-                    }
-                }
-            );
-
-            $view->with('clientChatMessages', ChatMessage::hydrate($rows));
-        });
     }
 }

@@ -6,16 +6,14 @@ use App\Models\AdoptionApplication;
 use App\Models\Dog;
 use App\Models\User;
 use App\Models\UserNotification;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_landing_page_can_be_rendered(): void
     {
         $response = $this->get('/');
@@ -279,7 +277,8 @@ class AuthTest extends TestCase
         $this->actingAs($provider)->delete(route('provider.dogs.delete', $dog))
             ->assertRedirect(route('provider.dogs'));
 
-        $this->assertDatabaseMissing('dogs', ['id' => $dog->id]);
+        $this->assertSoftDeleted('dogs', ['id' => $dog->id]);
+        $this->assertDatabaseHas('dogs', ['id' => $dog->id, 'name' => 'Rocky Jr']);
     }
 
     public function test_provider_can_create_dog_with_full_details_multiple_photos_and_video(): void
@@ -430,9 +429,14 @@ class AuthTest extends TestCase
         $response->assertSee('1 clients &middot; 0 providers', false);
         $response->assertViewHas('totalUsers', 1);
         $response->assertSee('GOOD MORNING');
+        $response->assertSee('data-greeting-name', false);
         $response->assertSee('Platform Activity Overview');
         $response->assertSee('Per Week');
         $response->assertSee('Per Month');
+        $response->assertDontSee('admin-graph-metric-btn');
+        $response->assertDontSee('admin-readout-events');
+        $response->assertSee('id="notif-badge"', false);
+        $response->assertSee(route('admin.notifications'), false);
         $response->assertDontSee('Tracked user events');
         $response->assertDontSee('Public Home');
         $response->assertDontSee('Recent User Activity');
@@ -442,38 +446,47 @@ class AuthTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Copper')
             ->assertDontSee('+ Add a New Dog')
-            ->assertSee('Modify');
+            ->assertDontSee('admin-detail-modify-btn')
+            ->assertDontSee('admin-detail-delete-form')
+            ->assertDontSee('data-status="deleted"', false)
+            ->assertSee('Read-Only View');
 
-        // Admin can modify dog details & status directly in the database
+        // Admin has read-only access to dogs (cannot modify, change status, or delete)
         $this->actingAs($admin)->put(route('admin.dogs.update', $dog), [
             'name' => 'Copper Modified',
             'breed' => 'Goldendoodle',
             'city' => 'Yaounde',
             'status' => 'rehomed',
             'description' => 'Updated by platform admin.',
-        ])->assertRedirect(route('admin.dogs'));
+        ])->assertStatus(403);
+
+        $this->actingAs($admin)->post(route('admin.dogs.status', $dog), [
+            'status' => 'rehomed',
+        ])->assertStatus(403);
+
+        $this->actingAs($admin)->delete(route('admin.dogs.delete', $dog))
+            ->assertStatus(403);
+
         $this->assertDatabaseHas('dogs', [
             'id' => $dog->id,
-            'name' => 'Copper Modified',
-            'city' => 'Yaounde',
-            'status' => 'rehomed',
-        ]);
-
-        // Reverting status to available makes it visible to clients immediately and notifies them
-        $this->actingAs($admin)->post(route('admin.dogs.status', $dog), [
+            'name' => 'Copper',
             'status' => 'available',
-        ])->assertRedirect();
-        $this->assertDatabaseHas('dogs', ['id' => $dog->id, 'status' => 'available']);
-        $this->actingAs($client)->get(route('client.dogs'))
-            ->assertStatus(200)
-            ->assertSee('Copper Modified');
+            'deleted_at' => null,
+        ]);
 
         $this->actingAs($admin)->get(route('admin.users'))
             ->assertStatus(200)
             ->assertSee('Sample Adopter')
             ->assertSee('+ Add User')
+            ->assertViewHas('users', fn ($users) => $users->every(fn ($u) => $u->role !== 'admin' && $u->id !== $admin->id))
+            ->assertDontSee('data-role="admin"', false)
+            ->assertDontSee('data-role="deleted"', false)
             ->assertDontSee('Manage Platform Users')
             ->assertDontSee('Create an Adopter Client, Dog Provider, or Administrator account.');
+
+        // Admin cannot manage their own administrator account
+        $this->actingAs($admin)->post(route('admin.users.role', $admin), ['role' => 'client'])
+            ->assertStatus(403);
 
         // Admin can add a new user directly with country phone code
         $this->actingAs($admin)->post(route('admin.users.store'), [
@@ -501,11 +514,14 @@ class AuthTest extends TestCase
 
         $this->actingAs($admin)->delete(route('admin.users.delete', $client))
             ->assertRedirect();
-        $this->assertDatabaseMissing('users', ['id' => $client->id]);
+        $this->assertSoftDeleted('users', ['id' => $client->id]);
+        $this->assertDatabaseHas('users', ['id' => $client->id]);
 
         $this->actingAs($admin)->get(route('admin.logs'))
             ->assertStatus(200)
             ->assertSee('Activity Logs')
+            ->assertSee('All Activities')
+            ->assertSee('data-local-time', false)
             ->assertDontSee('Auth & Logins')
             ->assertSee('Sample Adopter')
             ->assertSee('Created Provider');
@@ -575,7 +591,7 @@ class AuthTest extends TestCase
             ->deleteJson(route('provider.dogs.delete', $dogA))
             ->assertOk()
             ->assertJson(['deleted' => true, 'id' => $dogA->id]);
-        $this->assertDatabaseMissing('dogs', ['id' => $dogA->id]);
+        $this->assertSoftDeleted('dogs', ['id' => $dogA->id]);
 
         $application = AdoptionApplication::create([
             'user_id' => $client->id,
@@ -588,26 +604,41 @@ class AuthTest extends TestCase
             'status' => 'pending',
         ]);
 
+        // Provider A cannot update Provider B's application
+        $this->actingAs($providerA)
+            ->postJson(route('provider.applications.update', $application), ['status' => 'under_review'])
+            ->assertStatus(403);
+
         $this->actingAs($providerB)
             ->postJson(route('provider.applications.update', $application), ['status' => 'under_review'])
             ->assertOk()
             ->assertJson(['updated' => true, 'id' => $application->id, 'status' => 'under_review', 'status_label' => 'Under Review']);
 
+        // Admin is strictly read-only on applications and dogs
         $this->actingAs($admin)
             ->postJson(route('admin.applications.update', $application), ['status' => 'approved'])
-            ->assertOk()
-            ->assertJson(['updated' => true, 'id' => $application->id, 'status' => 'approved', 'status_label' => 'Approved']);
+            ->assertStatus(403);
 
         $this->actingAs($admin)
             ->postJson(route('admin.dogs.status', $dogB), ['status' => 'pending'])
-            ->assertOk()
-            ->assertJson(['updated' => true, 'id' => $dogB->id, 'status' => 'pending']);
+            ->assertStatus(403);
 
         $this->actingAs($admin)
             ->deleteJson(route('admin.dogs.delete', $dogB))
+            ->assertStatus(403);
+        $this->assertDatabaseHas('dogs', ['id' => $dogB->id, 'deleted_at' => null]);
+
+        // Only owning provider can approve application or soft-delete their dog
+        $this->actingAs($providerB)
+            ->postJson(route('provider.applications.update', $application), ['status' => 'approved'])
+            ->assertOk()
+            ->assertJson(['updated' => true, 'id' => $application->id, 'status' => 'approved', 'status_label' => 'Approved']);
+
+        $this->actingAs($providerB)
+            ->deleteJson(route('provider.dogs.delete', $dogB))
             ->assertOk()
             ->assertJson(['deleted' => true, 'id' => $dogB->id]);
-        $this->assertDatabaseMissing('dogs', ['id' => $dogB->id]);
+        $this->assertSoftDeleted('dogs', ['id' => $dogB->id]);
 
         $this->actingAs($admin)
             ->postJson(route('admin.users.role', $client), ['role' => 'provider'])
@@ -618,7 +649,142 @@ class AuthTest extends TestCase
             ->deleteJson(route('admin.users.delete', $client))
             ->assertOk()
             ->assertJson(['deleted' => true, 'id' => $client->id]);
-        $this->assertDatabaseMissing('users', ['id' => $client->id]);
+        $this->assertSoftDeleted('users', ['id' => $client->id]);
+    }
+
+    public function test_user_actions_stay_scoped_to_own_space_while_deletions_remain_in_database_for_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $providerA = User::factory()->create(['role' => 'provider', 'name' => 'Shelter Alpha']);
+        $providerB = User::factory()->create(['role' => 'provider', 'name' => 'Shelter Beta']);
+        $client = User::factory()->create(['role' => 'client']);
+
+        $dogA = Dog::create([
+            'user_id' => $providerA->id,
+            'provider_name' => $providerA->name,
+            'name' => 'AlphaPup',
+            'breed' => 'Goldendoodle',
+            'age' => '1 Year',
+            'city' => 'Douala',
+            'description' => 'Owned by Shelter Alpha',
+            'status' => 'available',
+        ]);
+
+        // Provider A deletes AlphaPup: gone from provider/client views, stays in DB, logged & visible to Admin
+        $this->actingAs($providerA)
+            ->deleteJson(route('provider.dogs.delete', $dogA))
+            ->assertOk();
+
+        $this->assertSoftDeleted('dogs', ['id' => $dogA->id]);
+        $this->assertDatabaseHas('dogs', ['id' => $dogA->id, 'name' => 'AlphaPup']);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $providerA->id,
+            'action' => 'dog_deleted',
+            'subject_id' => $dogA->id,
+        ]);
+        // Admin receives a platform oversight notification that the provider deleted the dog
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $admin->id,
+            'type' => 'dog_deleted',
+            'dog_id' => $dogA->id,
+        ]);
+        // Clients and other providers do NOT get notified about dog deletion
+        $this->assertDatabaseMissing('user_notifications', [
+            'user_id' => $client->id,
+            'type' => 'dog_deleted',
+        ]);
+
+        // When a client opens notifications and dismisses one, Admin sees both actions in Activity Logs while the record stays in DB
+        $clientNotif = UserNotification::create([
+            'user_id' => $client->id,
+            'type' => 'application_updated',
+            'title' => 'Application Approved: AlphaPup',
+            'message' => 'Your application was approved.',
+        ]);
+
+        $this->actingAs($client)->get(route('client.notifications'))
+            ->assertStatus(200)
+            ->assertSee('Application Approved: AlphaPup');
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $client->id,
+            'action' => 'notifications_viewed',
+        ]);
+
+        $this->actingAs($client)->postJson(route('notifications.read', $clientNotif))
+            ->assertOk();
+
+        $this->assertSoftDeleted('user_notifications', ['id' => $clientNotif->id]);
+        $this->assertDatabaseHas('user_notifications', ['id' => $clientNotif->id, 'title' => 'Application Approved: AlphaPup']);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $client->id,
+            'action' => 'notification_dismissed',
+            'subject_id' => $clientNotif->id,
+        ]);
+
+        // Deleted dog disappears everywhere on the site (provider, client, landing, map, admin dogs)
+        // while staying preserved in the database and recorded in Admin Activity Logs
+        $this->actingAs($providerA)->get(route('provider.dogs'))
+            ->assertStatus(200)
+            ->assertDontSee('AlphaPup');
+
+        $this->actingAs($client)->get(route('client.dogs'))
+            ->assertStatus(200)
+            ->assertDontSee('AlphaPup');
+
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertDontSee('AlphaPup');
+
+        $this->getJson(route('dogs.map-feed'))
+            ->assertStatus(200)
+            ->assertJsonMissing(['name' => 'AlphaPup']);
+
+        $this->actingAs($admin)->get(route('admin.dogs'))
+            ->assertStatus(200)
+            ->assertDontSee('AlphaPup')
+            ->assertDontSee('Deleted (');
+
+        $this->actingAs($admin)->get(route('admin.logs'))
+            ->assertStatus(200)
+            ->assertSee('AlphaPup')
+            ->assertSee('Shelter Alpha');
+
+        // Dismissing notifications only affects the acting user's space and preserves rows in DB
+        $notifA = UserNotification::create([
+            'user_id' => $providerA->id,
+            'type' => 'client_chat',
+            'title' => 'Chat for Alpha',
+            'message' => 'Hello Alpha',
+        ]);
+        $notifB = UserNotification::create([
+            'user_id' => $providerB->id,
+            'type' => 'client_chat',
+            'title' => 'Chat for Beta',
+            'message' => 'Hello Beta',
+        ]);
+
+        // Provider A cannot dismiss Provider B's notification
+        $this->actingAs($providerA)
+            ->postJson(route('notifications.read', $notifB))
+            ->assertStatus(403);
+
+        // Provider A clears their own notifications: stays in DB (soft-deleted), Provider B unaffected
+        $this->actingAs($providerA)
+            ->postJson(route('notifications.read-all'))
+            ->assertOk();
+
+        $this->assertSoftDeleted('user_notifications', ['id' => $notifA->id]);
+        $this->assertDatabaseHas('user_notifications', ['id' => $notifA->id, 'title' => 'Chat for Alpha']);
+        $this->assertNull($notifB->fresh()->deleted_at);
+
+        $this->actingAs($providerA)->get(route('provider.notifications'))
+            ->assertStatus(200)
+            ->assertDontSee('Chat for Alpha');
+
+        $this->actingAs($providerB)->get(route('provider.notifications'))
+            ->assertStatus(200)
+            ->assertSee('Chat for Beta');
     }
 
     public function test_provider_can_store_dog_via_json_and_compressed_photo_data_urls(): void
@@ -661,5 +827,163 @@ class AuthTest extends TestCase
                 File::delete($savedPath);
             }
         }
+    }
+
+    public function test_mongodb_cached_models_round_trip_through_file_cache_without_incomplete_class(): void
+    {
+        $provider = User::factory()->create(['role' => 'provider', 'name' => 'Cache Shelter']);
+        $client = User::factory()->create(['role' => 'client', 'name' => 'Cache Adopter']);
+        $dog = Dog::create([
+            'user_id' => $provider->id,
+            'provider_name' => $provider->name,
+            'name' => 'CachePup',
+            'breed' => 'Poodle',
+            'age' => '2 Years',
+            'city' => 'Kribi',
+            'description' => 'Friendly dog',
+            'status' => 'available',
+        ]);
+        AdoptionApplication::create([
+            'user_id' => $client->id,
+            'dog_id' => $dog->id,
+            'applicant_name' => $client->name,
+            'applicant_email' => $client->email,
+            'applicant_phone' => '+237 677000111',
+            'home_environment' => 'House',
+            'care_plan' => 'Daily walks',
+            'status' => 'pending',
+            'submitted_at' => now(),
+        ]);
+
+        config(['cache.default' => 'file']);
+        Cache::store('file')->flush();
+
+        // Hit twice: first populates file cache, second reads from file cache (verifying zero __PHP_Incomplete_Class)
+        for ($i = 0; $i < 2; $i++) {
+            $this->actingAs($provider)->get(route('provider.dogs'))
+                ->assertStatus(200)
+                ->assertSee('CachePup')
+                ->assertSee('All (1)');
+
+            $this->actingAs($provider)->get(route('provider.applications'))
+                ->assertStatus(200)
+                ->assertSee('CachePup')
+                ->assertSee('Cache Adopter');
+        }
+
+        Cache::store('file')->flush();
+    }
+
+    public function test_users_can_delete_applications_from_own_space_while_preserving_db_and_logging_for_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $provider = User::factory()->create(['role' => 'provider', 'name' => 'Kribi Shelter']);
+        $otherProvider = User::factory()->create(['role' => 'provider', 'name' => 'Other Shelter']);
+        $client = User::factory()->create(['role' => 'client', 'name' => 'Client One', 'email' => 'client.one@gmail.com']);
+        $otherClient = User::factory()->create(['role' => 'client', 'name' => 'Client Two']);
+
+        $dog = Dog::create([
+            'user_id' => $provider->id,
+            'provider_name' => $provider->name,
+            'name' => 'KribiPup',
+            'breed' => 'Poodle',
+            'age' => '2 Years',
+            'city' => 'Kribi',
+            'country' => 'Cameroon',
+            'latitude' => 2.94341,
+            'longitude' => 9.912699,
+            'description' => 'Playful dog',
+            'status' => 'available',
+        ]);
+
+        $app = AdoptionApplication::create([
+            'user_id' => $client->id,
+            'dog_id' => $dog->id,
+            'applicant_name' => $client->name,
+            'applicant_email' => $client->email,
+            'applicant_phone' => '+237 677000111',
+            'home_environment' => 'House',
+            'care_plan' => 'Love and care',
+            'status' => 'under_review',
+            'submitted_at' => now(),
+        ]);
+
+        // Provider profile edit button function & dog location map are present
+        $this->actingAs($provider)->get(route('provider.profile'))
+            ->assertStatus(200)
+            ->assertSee('function toggleProfileEdit', false);
+
+        $this->actingAs($client)->get(route('client.dogs'))
+            ->assertStatus(200)
+            ->assertSee('Location on Map')
+            ->assertSee('detail-location-map-iframe', false)
+            ->assertSee('Message Us')
+            ->assertSee('mail.google.com/mail/', false)
+            ->assertSee('authuser='.rawurlencode($client->email), false)
+            ->assertSee('data-mailto="mailto:tarakarkidoodlesrescueandrehom@gmail.com"', false)
+            ->assertSee('https://web.whatsapp.com/send?phone=15107752317&amp;text=%20', false)
+            ->assertSee('data-mobile-href="https://wa.me/15107752317"', false)
+            ->assertSee('+1 (510) 775-2317');
+
+        // Other users cannot delete this application
+        $this->actingAs($otherClient)->deleteJson(route('client.applications.delete', $app))
+            ->assertStatus(403);
+        $this->actingAs($otherProvider)->deleteJson(route('provider.applications.delete', $app))
+            ->assertStatus(403);
+
+        // Client deletes application from their page -> hidden for client, STILL visible for provider & admin & in DB
+        $this->actingAs($client)->deleteJson(route('client.applications.delete', $app))
+            ->assertOk()
+            ->assertJson(['deleted' => true, 'id' => $app->id]);
+
+        $this->assertDatabaseHas('adoption_applications', ['id' => $app->id]);
+        $this->assertNotNull($app->fresh()->client_deleted_at);
+        $this->assertNull($app->fresh()->provider_deleted_at);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $client->id,
+            'action' => 'application_deleted',
+            'subject_id' => $app->id,
+        ]);
+
+        $this->actingAs($client)->get(route('client.adoption'))
+            ->assertStatus(200)
+            ->assertViewHas('applications', fn ($apps): bool => $apps->isEmpty())
+            ->assertDontSee('KribiPup');
+
+        $this->actingAs($provider)->get(route('provider.applications'))
+            ->assertStatus(200)
+            ->assertSee($app->formattedCode());
+
+        // Provider Home reflects under_review even if the dog is soft-deleted later
+        $dog->delete();
+        $this->actingAs($provider)->get(route('provider.dashboard'))
+            ->assertStatus(200)
+            ->assertViewHas('underReviewAppsCount', 1);
+
+        // Provider deletes application from their page -> hidden for provider, STILL in DB & visible to Admin
+        $this->actingAs($provider)->deleteJson(route('provider.applications.delete', $app))
+            ->assertOk()
+            ->assertJson(['deleted' => true, 'id' => $app->id]);
+
+        $this->assertDatabaseHas('adoption_applications', ['id' => $app->id]);
+        $this->assertNotNull($app->fresh()->provider_deleted_at);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $provider->id,
+            'action' => 'application_deleted',
+            'subject_id' => $app->id,
+        ]);
+
+        $this->actingAs($provider)->get(route('provider.applications'))
+            ->assertStatus(200)
+            ->assertDontSee($app->formattedCode());
+
+        $this->actingAs($admin)->get(route('admin.applications'))
+            ->assertStatus(200)
+            ->assertSee($app->formattedCode());
+
+        $this->actingAs($admin)->get(route('admin.logs'))
+            ->assertStatus(200)
+            ->assertSee($app->formattedCode())
+            ->assertSee('application deleted');
     }
 }
