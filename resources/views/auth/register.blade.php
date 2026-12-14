@@ -176,7 +176,8 @@
                         <div>
                             <label for="password" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Password</label>
                             <div class="relative">
-                                <input id="password" name="password" type="password" required autocomplete="new-password"
+                                <input id="password" name="password" type="password" required autocomplete="one-time-code"
+                                       data-lpignore="true" data-1p-ignore="true" data-form-type="other"
                                        value="" data-has-old="0" readonly
                                        onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')"
                                        placeholder="••••••••"
@@ -187,7 +188,8 @@
                         <div>
                             <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-zinc-900 mb-1.5">Confirm</label>
                             <div class="relative">
-                                <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
+                                <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="one-time-code"
+                                       data-lpignore="true" data-1p-ignore="true" data-form-type="other"
                                        value="" data-has-old="0" readonly
                                        onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')"
                                        placeholder="••••••••"

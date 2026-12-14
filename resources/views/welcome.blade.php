@@ -181,47 +181,47 @@
                 </nav>
 
                 <!-- TOP RIGHT: Create Account, Login, Dashboard, Sign Out -->
-                <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                <div class="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
                     @auth
-                        <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                        <div class="flex items-center justify-end gap-2 sm:gap-3">
                             <!-- Role Dashboard Link -->
                             @if (Auth::user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}" 
-                                   class="px-4 py-2 rounded-full text-xs font-black text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm flex items-center gap-1.5 transition">
+                                   class="px-3.5 sm:px-4 py-2 rounded-full text-xs font-black text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm flex items-center gap-1.5 whitespace-nowrap transition">
                                     <span>👑</span> Admin Panel
                                 </a>
                             @elseif (Auth::user()->isProvider())
                                 <a href="{{ route('provider.dashboard') }}" 
-                                   class="px-4 py-2 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm flex items-center gap-1.5 transition">
+                                   class="px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm flex items-center gap-1.5 whitespace-nowrap transition">
                                     <span>🏡</span> Provider Portal
                                 </a>
                             @else
                                 <a href="{{ route('client.dashboard') }}" 
-                                   class="px-4 py-2 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm flex items-center gap-1.5 transition">
+                                   class="px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm flex items-center gap-1.5 whitespace-nowrap transition">
                                     <span>📋</span> Adopter Dashboard
                                 </a>
                             @endif
 
-                            <span class="hidden sm:inline text-xs font-bold text-zinc-900">{{ Auth::user()->name }}</span>
+                            <span class="hidden md:inline text-xs font-bold text-zinc-900">{{ Auth::user()->name }}</span>
                             
-                            <form method="POST" action="{{ route('logout') }}">
+                            <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
                                 @csrf
                                 <button type="submit" 
-                                        class="px-3.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-full transition-all">
+                                        class="px-3.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-full whitespace-nowrap transition-all">
                                     Sign Out
                                 </button>
                             </form>
                         </div>
                     @else
-                        <!-- Log In -->
+                        <!-- Log In (Shown on tablet/desktop; inside mobile menu on phones) -->
                         <a href="{{ route('login') }}" 
-                           class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-zinc-900 hover:text-[#7c3322] hover:underline underline-offset-4 border border-stone-300 hover:border-[#b4533c] rounded-full transition-all">
+                           class="hidden sm:inline-flex items-center px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-zinc-900 hover:text-[#7c3322] hover:underline underline-offset-4 border border-stone-300 hover:border-[#b4533c] rounded-full whitespace-nowrap transition-all">
                             Log In
                         </a>
 
-                        <!-- Create Account -->
+                        <!-- Create Account (Shown on tablet/desktop; inside mobile menu on phones) -->
                         <a href="{{ route('register') }}" 
-                           class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] active:bg-[#b4533c] rounded-full shadow-xs transition-all hover:-translate-y-0.5">
+                           class="hidden sm:inline-flex items-center px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] active:bg-[#b4533c] rounded-full shadow-xs whitespace-nowrap transition-all hover:-translate-y-0.5">
                             Create Account
                         </a>
                     @endauth
@@ -229,7 +229,7 @@
                     <!-- Mobile Menu Hamburger -->
                     <button type="button" 
                             onclick="toggleMobileMenu()" 
-                            class="lg:hidden p-2 text-zinc-900 hover:text-[#7c3322] shrink-0"
+                            class="lg:hidden p-2 rounded-xl border border-stone-200 bg-white text-zinc-900 hover:text-[#7c3322] shrink-0 shadow-xs"
                             aria-label="Toggle navigation">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
@@ -727,7 +727,7 @@
         <!-- FOOTER (Warm Terracotta Theme) -->
         <footer class="mt-auto bg-[#b4533c] text-[#f3ddd1] py-12 border-t border-[#923f2b]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
                     
                     <!-- Brand info -->
                     <div class="md:col-span-1">
@@ -768,22 +768,6 @@
                                 </li>
                             @endguest
                         </ul>
-                    </div>
-
-                    <!-- Hotline / WhatsApp -->
-                    <div>
-                        <h4 class="text-sm font-bold text-white mb-3">Rehoming Hotline</h4>
-                        <p class="text-xs text-[#f3ddd1]/90 mb-2">Direct WhatsApp assistance for urgent cases:</p>
-                        <a href="https://web.whatsapp.com/send?phone=15107752317&text=%20"
-                           data-mobile-href="https://wa.me/15107752317"
-                           target="whatsapp_chat"
-                           class="text-base font-extrabold text-white hover:text-[#f3ddd1] inline-flex items-center gap-2 mb-1">
-                            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.46-4.44 9.89-9.88 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
-                            </svg>
-                            <span>+1 (510) 775-2317</span>
-                        </a>
-                        <span class="text-[11px] text-[#f3ddd1]/80 block">WhatsApp · Available 24/7/365</span>
                     </div>
 
                 </div>

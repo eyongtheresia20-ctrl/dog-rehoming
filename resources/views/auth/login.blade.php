@@ -104,7 +104,8 @@
                             <label for="password" class="block text-xs font-bold uppercase tracking-wider text-zinc-900">Password</label>
                         </div>
                         <div class="relative">
-                            <input id="password" name="password" type="password" required autocomplete="new-password"
+                            <input id="password" name="password" type="password" required autocomplete="one-time-code"
+                                   data-lpignore="true" data-1p-ignore="true" data-form-type="other"
                                    value="" data-has-old="0" readonly
                                    onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')"
                                    placeholder="••••••••"
