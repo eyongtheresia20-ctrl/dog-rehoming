@@ -1452,7 +1452,7 @@
     function shouldSkipNode(node) {
         const parent = node.parentElement;
         if (!parent) return true;
-        if (parent.closest('script, style, noscript, code, pre, svg, [data-no-translate], #language-menu, #lang-dropdown, #current-lang-label, #current-lang-code, #current-lang-flag')) {
+        if (parent.closest('script, style, noscript, code, pre, svg, [data-no-translate], #language-menu, #lang-dropdown, #current-lang-label, #current-lang-code, #current-lang-short, #current-lang-flag')) {
             return true;
         }
         return false;
@@ -1532,6 +1532,10 @@
         const currentCode = document.getElementById('current-lang-code');
         if (currentCode) {
             currentCode.textContent = meta.display || meta.label || meta.code.toUpperCase();
+        }
+        const shortCode = document.getElementById('current-lang-short');
+        if (shortCode) {
+            shortCode.textContent = (meta.code || 'en').toUpperCase();
         }
     }
 

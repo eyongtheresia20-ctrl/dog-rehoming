@@ -99,27 +99,31 @@
                         <span>🗺️</span>
                         <span data-i18n="nav_map">Map</span>
                     </a>
+                </nav>
 
-                    <!-- LANGUAGE TOGGLE DROPDOWN -->
+                <!-- TOP RIGHT: Language Toggle, Person Account Dropdown (Mobile), Auth Buttons (Desktop), Slide Drawer Trigger -->
+                <div class="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
+                    <!-- UNIFIED LANGUAGE TOGGLE DROPDOWN (Compact up top on phone, full label on desktop) -->
                     <div class="relative inline-block text-left" id="language-dropdown-container">
-                        <button type="button" 
+                        <button type="button"
                                 id="language-toggle-btn"
                                 onclick="toggleLanguageMenu()"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-zinc-900 text-xs font-bold transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
-                            <svg class="w-4 h-4 text-[#b4533c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                aria-label="Select Language"
+                                class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-zinc-900 text-xs font-bold transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                            <svg class="w-4 h-4 text-[#b4533c] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="10" stroke-width="1.8"/>
                                 <path stroke-width="1.8" d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
                             </svg>
-                            <span id="current-lang-label">English (EN)</span>
-                            <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span id="current-lang-short" class="sm:hidden">EN</span>
+                            <span id="current-lang-label" class="hidden sm:inline">English (EN)</span>
+                            <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
 
-                        <!-- Dropdown Menu with African & Global Languages -->
-                        <div id="language-menu" 
-                             class="hidden absolute right-0 mt-2 w-64 max-h-96 overflow-y-auto rounded-2xl bg-white shadow-xl ring-1 ring-black/5 divide-y divide-zinc-100 focus:outline-none z-50 transform origin-top-right transition-all">
-                            <!-- African Languages Section -->
+                        <!-- Compact Language Dropdown Menu -->
+                        <div id="language-menu"
+                             class="hidden absolute right-0 mt-2 w-60 max-h-80 overflow-y-auto rounded-2xl bg-white shadow-xl ring-1 ring-black/5 divide-y divide-zinc-100 focus:outline-none z-50 transform origin-top-right transition-all">
                             <div class="p-2">
                                 <p class="px-3 py-1.5 text-[11px] font-black text-[#b4533c] uppercase tracking-wider flex items-center gap-1.5">
                                     <span>🌍</span> African Languages
@@ -149,8 +153,6 @@
                                     <span class="text-[10px] text-zinc-400 font-bold">AF</span>
                                 </button>
                             </div>
-
-                            <!-- International Languages Section -->
                             <div class="p-2">
                                 <p class="px-3 py-1.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                                     <span>🌐</span> International Languages
@@ -178,12 +180,66 @@
                             </div>
                         </div>
                     </div>
-                </nav>
 
-                <!-- TOP RIGHT: Create Account, Login, Dashboard, Sign Out -->
-                <div class="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
+                    <!-- MOBILE PERSON ICON ACCOUNT DROPDOWN (Log In / Create Account or Dashboard / Sign Out) -->
+                    <div class="relative sm:hidden" id="mobile-account-dropdown-container">
+                        <button type="button"
+                                onclick="toggleMobileAccountMenu()"
+                                aria-label="Account menu"
+                                class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-zinc-900 hover:text-[#b4533c] shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </button>
+
+                        <div id="mobile-account-menu"
+                             class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-xl ring-1 ring-black/5 p-2 z-50 transform origin-top-right">
+                            @guest
+                                <a href="{{ route('login') }}"
+                                   class="flex items-center gap-2.5 w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c] transition-colors">
+                                    <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>Log In</span>
+                                </a>
+                                <a href="{{ route('register') }}"
+                                   class="mt-1 flex items-center gap-2.5 w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                                    </svg>
+                                    <span>Create Account</span>
+                                </a>
+                            @else
+                                <div class="px-3 py-2 border-b border-stone-100 mb-1">
+                                    <p class="text-xs font-black text-zinc-900 truncate">{{ Auth::user()->name }}</p>
+                                    <p class="text-[10px] text-zinc-500 truncate">{{ Auth::user()->email }}</p>
+                                </div>
+                                @if (Auth::user()->isAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c]">
+                                        <span>👑</span> <span>Admin Panel</span>
+                                    </a>
+                                @elseif (Auth::user()->isProvider())
+                                    <a href="{{ route('provider.dashboard') }}" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c]">
+                                        <span>🏡</span> <span>Provider Portal</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('client.dashboard') }}" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c]">
+                                        <span>📋</span> <span>Adopter Dashboard</span>
+                                    </a>
+                                @endif
+                                <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition-colors">
+                                        Sign Out
+                                    </button>
+                                </form>
+                            @endguest
+                        </div>
+                    </div>
+
+                    <!-- DESKTOP / TABLET ACCOUNT BUTTONS -->
                     @auth
-                        <div class="flex items-center justify-end gap-2 sm:gap-3">
+                        <div class="hidden sm:flex items-center justify-end gap-2 sm:gap-3">
                             <!-- Role Dashboard Link -->
                             @if (Auth::user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}" 
@@ -204,7 +260,7 @@
 
                             <span class="hidden md:inline text-xs font-bold text-zinc-900">{{ Auth::user()->name }}</span>
                             
-                            <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
+                            <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" 
                                         class="px-3.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-full whitespace-nowrap transition-all">
@@ -213,68 +269,83 @@
                             </form>
                         </div>
                     @else
-                        <!-- Log In (Shown on tablet/desktop; inside mobile menu on phones) -->
+                        <!-- Log In (Tablet/Desktop) -->
                         <a href="{{ route('login') }}" 
                            class="hidden sm:inline-flex items-center px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-zinc-900 hover:text-[#7c3322] hover:underline underline-offset-4 border border-stone-300 hover:border-[#b4533c] rounded-full whitespace-nowrap transition-all">
                             Log In
                         </a>
 
-                        <!-- Create Account (Shown on tablet/desktop; inside mobile menu on phones) -->
+                        <!-- Create Account (Tablet/Desktop) -->
                         <a href="{{ route('register') }}" 
                            class="hidden sm:inline-flex items-center px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] active:bg-[#b4533c] rounded-full shadow-xs whitespace-nowrap transition-all hover:-translate-y-0.5">
                             Create Account
                         </a>
                     @endauth
 
-                    <!-- Mobile Menu Hamburger -->
+                    <!-- Mobile Slide Menu Hamburger -->
                     <button type="button" 
                             onclick="toggleMobileMenu()" 
-                            class="lg:hidden p-2 rounded-xl border border-stone-200 bg-white text-zinc-900 hover:text-[#7c3322] shrink-0 shadow-xs"
+                            class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-stone-300 bg-white text-zinc-900 hover:text-[#7c3322] shrink-0 shadow-xs"
                             aria-label="Toggle navigation">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
                         </svg>
                     </button>
                 </div>
 
             </div>
-
-            <!-- MOBILE NAV MENU -->
-            <div id="mobile-menu" class="hidden lg:hidden mt-4 pb-3 pt-2 border-t border-stone-200 flex-col gap-3">
-                <a href="#home" onclick="toggleMobileMenu()" class="py-2 text-sm font-bold text-zinc-900">Home</a>
-                <a href="#about" onclick="toggleMobileMenu()" class="py-2 text-sm font-bold text-zinc-900">About Us</a>
-                <a href="#why-choose-us" onclick="toggleMobileMenu()" class="py-2 text-sm font-bold text-zinc-900">Why Choose Us</a>
-                <a href="#dogs" onclick="toggleMobileMenu()" class="py-2 text-sm font-bold text-zinc-900">Dogs</a>
-                <a href="#map-section" onclick="toggleMobileMenu()" class="py-2 text-sm font-bold text-zinc-900">Map</a>
-                
-                <!-- Mobile Language Selector -->
-                <div class="py-2 border-t border-stone-200">
-                    <p class="text-[10px] font-black text-[#b4533c] uppercase tracking-wider mb-2">Select Language</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setLanguage('en', 'English (EN)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇬🇧 EN</button>
-                        <button onclick="setLanguage('sw', 'Kiswahili (SW)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇰🇪 Swahili</button>
-                        <button onclick="setLanguage('yo', 'Yorùbá (YO)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇳🇬 Yoruba</button>
-                        <button onclick="setLanguage('ha', 'Hausa (HA)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇳🇬 Hausa</button>
-                        <button onclick="setLanguage('zu', 'isiZulu (ZU)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇿🇦 Zulu</button>
-                        <button onclick="setLanguage('am', 'አማርኛ (AM)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇪🇹 Amharic</button>
-                        <button onclick="setLanguage('fr', 'Français (FR)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇫🇷 FR</button>
-                        <button onclick="setLanguage('ar', 'العربية (AR)')" class="px-2.5 py-1 text-xs rounded-full border border-stone-300 bg-white font-bold text-zinc-700">🇸🇦 AR</button>
-                    </div>
-                </div>
-                
-                @guest
-                    <div class="pt-2 border-t border-stone-200 flex items-center gap-3">
-                        <a href="{{ route('login') }}" class="flex-1 text-center py-2 text-xs font-bold text-zinc-900 border border-stone-300 rounded-full">Log In</a>
-                        <a href="{{ route('register') }}" class="flex-1 text-center py-2 text-xs font-bold text-white bg-[#b4533c] rounded-full">Create Account</a>
-                    </div>
-                @else
-                    <form method="POST" action="{{ route('logout') }}" class="pt-2">
-                        @csrf
-                        <button type="submit" class="w-full text-center py-2 text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-full">Sign Out ({{ Auth::user()->name }})</button>
-                    </form>
-                @endguest
-            </div>
         </header>
+
+        <!-- MOBILE SLIDE-OVER NAVIGATION DRAWER (Full-height slide overlay) -->
+        <div id="mobile-menu-backdrop"
+             onclick="toggleMobileMenu(true)"
+             class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 lg:hidden transition-opacity"></div>
+
+        <aside id="mobile-menu"
+               aria-label="Mobile Navigation"
+               class="fixed inset-y-0 right-0 w-72 max-w-[82vw] bg-[#fbf7f0] shadow-2xl z-50 lg:hidden transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-white">
+                <a href="{{ url('/') }}" onclick="toggleMobileMenu(true)" class="flex items-center gap-2.5">
+                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-[#b4533c] to-[#cf6f57] text-white shadow-xs">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M18 4a2 2 0 0 0-2 2v.56a5.98 5.98 0 0 0-8 0V6a2 2 0 1 0-4 0c0 4.14 2.5 7.6 6 8.65V18a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-3.35c3.5-1.05 6-4.51 6-8.65a2 2 0 0 0-2-2zm-12 2a.5.5 0 0 1 1 0v1.64c-.37.4-.7.83-1 1.3V6zm14 0v2.94c-.3-.47-.63-.9-1-1.3V6a.5.5 0 0 1 1 0zM12 7a4 4 0 0 1 4 4c0 1.93-1.07 3.5-2.5 3.88V13.5a1.5 1.5 0 0 0-3 0v1.38C9.07 14.5 8 12.93 8 11a4 4 0 0 1 4-4zm1.5 9.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V15h3v1.5z"/>
+                        </svg>
+                    </div>
+                    <span class="text-base font-black tracking-tight text-zinc-900">Goldendoodle</span>
+                </a>
+                <button type="button"
+                        onclick="toggleMobileMenu(true)"
+                        aria-label="Close menu"
+                        class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-stone-200 bg-stone-50 text-zinc-700 hover:text-[#b4533c]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-1.5">
+                <a href="#home" onclick="toggleMobileMenu(true)" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold text-zinc-900 hover:bg-white hover:text-[#b4533c] transition-colors">
+                    <span data-i18n="nav_home">Home</span>
+                    <span class="text-zinc-400">›</span>
+                </a>
+                <a href="#about" onclick="toggleMobileMenu(true)" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold text-zinc-900 hover:bg-white hover:text-[#b4533c] transition-colors">
+                    <span data-i18n="nav_about">About Us</span>
+                    <span class="text-zinc-400">›</span>
+                </a>
+                <a href="#why-choose-us" onclick="toggleMobileMenu(true)" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold text-zinc-900 hover:bg-white hover:text-[#b4533c] transition-colors">
+                    <span data-i18n="nav_why">Why Choose Us</span>
+                    <span class="text-zinc-400">›</span>
+                </a>
+                <a href="#dogs" onclick="toggleMobileMenu(true)" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold text-zinc-900 hover:bg-white hover:text-[#b4533c] transition-colors">
+                    <span data-i18n="nav_dogs">Dogs</span>
+                    <span class="text-zinc-400">›</span>
+                </a>
+                <a href="#map-section" onclick="toggleMobileMenu(true)" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold text-zinc-900 hover:bg-white hover:text-[#b4533c] transition-colors">
+                    <span class="flex items-center gap-2"><span>🗺️</span> <span data-i18n="nav_map">Map</span></span>
+                    <span class="text-zinc-400">›</span>
+                </a>
+            </nav>
+        </aside>
 
         <!-- 1. HERO SECTION (#home) -->
         <section id="home" class="relative pt-4 pb-16 lg:pt-8 lg:pb-20">
@@ -1093,25 +1164,62 @@
             }
         });
 
-        // LANGUAGE TOGGLE
+        // LANGUAGE TOGGLE & MOBILE ACCOUNT DROPDOWN
         function toggleLanguageMenu() {
             const menu = document.getElementById('language-menu');
-            menu.classList.toggle('hidden');
+            const accountMenu = document.getElementById('mobile-account-menu');
+            if (accountMenu) accountMenu.classList.add('hidden');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function toggleMobileAccountMenu() {
+            const accountMenu = document.getElementById('mobile-account-menu');
+            const langMenu = document.getElementById('language-menu');
+            if (langMenu) langMenu.classList.add('hidden');
+            if (accountMenu) accountMenu.classList.toggle('hidden');
         }
 
         document.addEventListener('click', function(event) {
-            const container = document.getElementById('language-dropdown-container');
-            const menu = document.getElementById('language-menu');
-            if (container && !container.contains(event.target)) {
-                if (menu) menu.classList.add('hidden');
+            const langContainer = document.getElementById('language-dropdown-container');
+            const langMenu = document.getElementById('language-menu');
+            if (langContainer && !langContainer.contains(event.target)) {
+                if (langMenu) langMenu.classList.add('hidden');
+            }
+
+            const accountContainer = document.getElementById('mobile-account-dropdown-container');
+            const accountMenu = document.getElementById('mobile-account-menu');
+            if (accountContainer && !accountContainer.contains(event.target)) {
+                if (accountMenu) accountMenu.classList.add('hidden');
             }
         });
 
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-            menu.classList.toggle('flex');
+        function toggleMobileMenu(forceClose = false) {
+            const drawer = document.getElementById('mobile-menu');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+            if (!drawer || !backdrop) return;
+            const isOpen = !drawer.classList.contains('translate-x-full');
+            const shouldClose = forceClose === true || isOpen;
+
+            if (shouldClose) {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            } else {
+                document.getElementById('language-menu')?.classList.add('hidden');
+                document.getElementById('mobile-account-menu')?.classList.add('hidden');
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
         }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                toggleMobileMenu(true);
+                document.getElementById('language-menu')?.classList.add('hidden');
+                document.getElementById('mobile-account-menu')?.classList.add('hidden');
+            }
+        });
 
         const isUserAuth = @json(Auth::check());
         const loginUrl = @json(route('login'));
