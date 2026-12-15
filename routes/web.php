@@ -119,6 +119,13 @@ Route::middleware('guest')->group(function () {
         ->name('social.callback');
 });
 
+// Private Dog Provider Onboarding (Unlisted, protected by secret env token)
+Route::get('/onboarding/provider/{token}', [AuthController::class, 'showProviderRegister'])
+    ->name('provider.register');
+Route::post('/onboarding/provider/{token}', [AuthController::class, 'registerProvider'])
+    ->middleware('throttle:10,1')
+    ->name('provider.register.store');
+
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 

@@ -69,6 +69,75 @@ class AuthController extends Controller
     }
 
     /**
+     * Show the unlisted, token-protected dog provider registration form.
+     */
+    public function showProviderRegister(string $token): View
+    {
+        $this->ensureValidProviderInviteToken($token);
+
+        return view('auth.provider-register', [
+            'token' => $token,
+        ]);
+    }
+
+    /**
+     * Register a new dog provider account using the private invite token.
+     */
+    public function registerProvider(Request $request, string $token): RedirectResponse
+    {
+        $this->ensureValidProviderInviteToken($token);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'country_code' => ['required', 'string', 'max:10'],
+            'phone' => ['required', 'string', 'max:30'],
+            'city' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $fullPhone = $validated['country_code'].' '.$validated['phone'];
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'provider',
+            'phone' => $fullPhone,
+            'city' => $validated['city'] ?? null,
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        ActivityLog::record(
+            $user,
+            'register',
+            'auth',
+            "{$user->name} created a new dog provider account.",
+            User::class,
+            $user->id,
+            ['role' => 'provider'],
+            $request->ip()
+        );
+
+        return redirect()->route('provider.dashboard')
+            ->with('success', 'Provider account created successfully! Welcome to your Dog Provider Portal.');
+    }
+
+    /**
+     * Abort with 404 unless the provided invite token matches the configured secret.
+     */
+    private function ensureValidProviderInviteToken(string $token): void
+    {
+        $expectedToken = trim((string) config('services.provider_invite.token', ''));
+
+        if ($expectedToken === '' || ! hash_equals($expectedToken, $token)) {
+            abort(404);
+        }
+    }
+
+    /**
      * Redirect the user to the real Google or Facebook OAuth 2.0 sign-in screen.
      */
     public function socialRedirect(Request $request, string $provider): RedirectResponse

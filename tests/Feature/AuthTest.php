@@ -984,4 +984,55 @@ class AuthTest extends TestCase
             ->assertSee($app->formattedCode())
             ->assertSee('application deleted');
     }
+
+    public function test_private_provider_registration_requires_secret_token_and_is_unlisted(): void
+    {
+        config(['services.provider_invite.token' => 'secret-provider-token-123']);
+
+        // Public pages never expose or link the private provider registration route
+        $this->get(route('home'))->assertDontSee('/onboarding/provider');
+        $this->get(route('register'))->assertDontSee('/onboarding/provider');
+        $this->get(route('login'))->assertDontSee('/onboarding/provider');
+
+        // Wrong token or empty configured token returns 404
+        $this->get(route('provider.register', ['token' => 'wrong-token']))
+            ->assertNotFound();
+        $this->post(route('provider.register.store', ['token' => 'wrong-token']), [
+            'name' => 'Unauthorized',
+            'email' => 'unauth@example.com',
+            'country_code' => '+1',
+            'phone' => '5107752317',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ])->assertNotFound();
+
+        // Valid secret token renders the unlisted provider signup page
+        $this->get(route('provider.register', ['token' => 'secret-provider-token-123']))
+            ->assertOk()
+            ->assertSee('noindex, nofollow', false)
+            ->assertSee('Create Provider Account');
+
+        // Submitting with valid token creates a provider account and redirects to provider dashboard
+        $response = $this->post(route('provider.register.store', ['token' => 'secret-provider-token-123']), [
+            'name' => 'Secret Shelter',
+            'email' => 'secret.shelter@example.com',
+            'country_code' => '+1',
+            'phone' => '510 775 2317',
+            'city' => 'Oakland',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ]);
+
+        $response->assertRedirect(route('provider.dashboard'));
+        $this->assertAuthenticated();
+        $provider = User::where('email', 'secret.shelter@example.com')->first();
+        $this->assertNotNull($provider);
+        $this->assertSame('provider', $provider->role);
+        $this->assertSame('+1 510 775 2317', $provider->phone);
+        $this->assertSame('Oakland', $provider->city);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $provider->id,
+            'action' => 'register',
+        ]);
+    }
 }

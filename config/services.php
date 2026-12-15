@@ -51,4 +51,8 @@ return [
         'email' => env('SUPPORT_CHAT_EMAIL', 'tarakarkidoodlesrescueandrehom@gmail.com'),
     ],
 
+    'provider_invite' => [
+        'token' => env('PROVIDER_REGISTER_TOKEN'),
+    ],
+
 ];
