@@ -215,32 +215,32 @@
             @if (($activeTab ?? 'home') === 'home')
 
                 <!-- 3 SUMMARY STAT CARDS -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <a href="{{ route('admin.dogs') }}" class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-900">Dogs</span>
-                            <span class="w-8 h-8 rounded-full bg-[#f3ddd1]/55 text-[#b4533c] font-black text-xs flex items-center justify-center">🐕</span>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+                    <a href="{{ route('admin.dogs') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-900 leading-tight">Dogs</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#f3ddd1]/55 text-[#b4533c] font-black text-xs flex items-center justify-center shrink-0">🐕</span>
                         </div>
-                        <div class="text-4xl font-black text-zinc-900 mt-3">{{ $totalDogs ?? 0 }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Available &amp; rehomed dogs</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ $totalDogs ?? 0 }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Available &amp; rehomed dogs</p>
                     </a>
 
-                    <a href="{{ route('admin.users') }}" class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-900">Users</span>
-                            <span class="w-8 h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center">👥</span>
+                    <a href="{{ route('admin.users') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-900 leading-tight">Users</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center shrink-0">👥</span>
                         </div>
-                        <div class="text-4xl font-black text-zinc-900 mt-3">{{ $totalUsers ?? 0 }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">{{ $totalClients ?? 0 }} clients &middot; {{ $totalProviders ?? 0 }} providers</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ $totalUsers ?? 0 }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">{{ $totalClients ?? 0 }} clients &middot; {{ $totalProviders ?? 0 }} providers</p>
                     </a>
 
-                    <a href="{{ route('admin.applications') }}" class="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#b4533c]">Applications</span>
-                            <span class="w-8 h-8 rounded-full bg-[#f3ddd1]/55 text-[#b4533c] font-black text-xs flex items-center justify-center">📋</span>
+                    <a href="{{ route('admin.applications') }}" class="col-span-2 sm:col-span-1 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#b4533c] leading-tight">Applications</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#f3ddd1]/55 text-[#b4533c] font-black text-xs flex items-center justify-center shrink-0">📋</span>
                         </div>
-                        <div class="text-4xl font-black text-[#b4533c] mt-3">{{ $totalApplications ?? 0 }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">{{ $pendingApplications ?? 0 }} awaiting review</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#b4533c] mt-2.5 sm:mt-3">{{ $totalApplications ?? 0 }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">{{ $pendingApplications ?? 0 }} awaiting review</p>
                     </a>
                 </div>
 

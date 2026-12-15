@@ -284,59 +284,59 @@
                 @endphp
 
                 <!-- 6 STATUS SUMMARY CARDS (Matches Client Dashboard Home) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    <a href="{{ route('provider.dogs') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-900">Listed Dogs</span>
-                            <span class="w-8 h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center">🐕</span>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                    <a href="{{ route('provider.dogs') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-900 leading-tight">Listed Dogs</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center shrink-0">🐕</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-zinc-900 mt-3">{{ str_pad((string) $totalDogsNum, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Under your shelter / foster care</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ str_pad((string) $totalDogsNum, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Under your shelter / foster care</p>
                     </a>
 
-                    <a href="{{ route('provider.dogs') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#b4533c]">Available</span>
-                            <span class="w-8 h-8 rounded-full bg-[#b4533c]/10 text-[#b4533c] font-black text-xs flex items-center justify-center">🐾</span>
+                    <a href="{{ route('provider.dogs') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#b4533c] leading-tight">Available</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#b4533c]/10 text-[#b4533c] font-black text-xs flex items-center justify-center shrink-0">🐾</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-[#b4533c] mt-3">{{ str_pad((string) $availDogsNum, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Ready for adoption</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#b4533c] mt-2.5 sm:mt-3">{{ str_pad((string) $availDogsNum, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Ready for adoption</p>
                     </a>
 
-                    <a href="{{ route('provider.applications') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Pending</span>
-                            <span class="w-8 h-8 rounded-full bg-[#f3ddd1] text-zinc-900 font-black text-xs flex items-center justify-center">⏳</span>
+                    <a href="{{ route('provider.applications') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-800 leading-tight">Pending</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#f3ddd1] text-zinc-900 font-black text-xs flex items-center justify-center shrink-0">⏳</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-zinc-900 mt-3">{{ str_pad((string) $pendAppsNum, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Awaiting your approval</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ str_pad((string) $pendAppsNum, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Awaiting your approval</p>
                     </a>
 
-                    <a href="{{ route('provider.applications') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Under Review</span>
-                            <span class="w-8 h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center">🔍</span>
+                    <a href="{{ route('provider.applications') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-800 leading-tight">Under Review</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center shrink-0">🔍</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-zinc-900 mt-3">{{ str_pad((string) $urAppsNum, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Being evaluated</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ str_pad((string) $urAppsNum, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Being evaluated</p>
                     </a>
 
-                    <a href="{{ route('provider.applications') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#b4533c]">Approved</span>
-                            <span class="w-8 h-8 rounded-full bg-[#b4533c] text-white font-black text-xs flex items-center justify-center">✓</span>
+                    <a href="{{ route('provider.applications') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#b4533c] leading-tight">Approved</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#b4533c] text-white font-black text-xs flex items-center justify-center shrink-0">✓</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-[#b4533c] mt-3">{{ str_pad((string) $appAppsNum, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Accepted applications</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#b4533c] mt-2.5 sm:mt-3">{{ str_pad((string) $appAppsNum, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Accepted applications</p>
                     </a>
 
-                    <a href="{{ route('provider.dogs') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#b4533c]">Rehomed</span>
-                            <span class="w-8 h-8 rounded-full bg-[#f3ddd1]/80 text-[#b4533c] font-black text-xs flex items-center justify-center">♥</span>
+                    <a href="{{ route('provider.dogs') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#b4533c] leading-tight">Rehomed</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#f3ddd1]/80 text-[#b4533c] font-black text-xs flex items-center justify-center shrink-0">♥</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-[#b4533c] mt-3">{{ str_pad((string) $rehomedDogsNum, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Successfully adopted companions</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#b4533c] mt-2.5 sm:mt-3">{{ str_pad((string) $rehomedDogsNum, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Successfully adopted companions</p>
                     </a>
                 </div>
 

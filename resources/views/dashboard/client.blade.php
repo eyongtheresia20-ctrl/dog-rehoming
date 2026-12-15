@@ -270,59 +270,59 @@
                 @endphp
 
                 <!-- 6 STATUS SUMMARY CARDS -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-900">Total Applications</span>
-                            <span class="w-8 h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center">📋</span>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-900 leading-tight">Total Applications</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center shrink-0">📋</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-zinc-900 mt-3">{{ str_pad((string) $totalApps, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">All submitted requests</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ str_pad((string) $totalApps, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">All submitted requests</p>
                     </a>
 
-                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Pending</span>
-                            <span class="w-8 h-8 rounded-full bg-[#f3ddd1] text-zinc-900 font-black text-xs flex items-center justify-center">⏳</span>
+                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-800 leading-tight">Pending</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#f3ddd1] text-zinc-900 font-black text-xs flex items-center justify-center shrink-0">⏳</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-zinc-900 mt-3">{{ str_pad((string) $pCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Awaiting review</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ str_pad((string) $pCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Awaiting review</p>
                     </a>
 
-                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Under Review</span>
-                            <span class="w-8 h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center">🔍</span>
+                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-800 leading-tight">Under Review</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#fbf7f0] border border-stone-200 text-zinc-700 font-black text-xs flex items-center justify-center shrink-0">🔍</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-zinc-900 mt-3">{{ str_pad((string) $urCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Being evaluated</p>
+                        <div class="text-2xl sm:text-4xl font-black text-zinc-900 mt-2.5 sm:mt-3">{{ str_pad((string) $urCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Being evaluated</p>
                     </a>
 
-                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#b4533c]">Approved</span>
-                            <span class="w-8 h-8 rounded-full bg-[#b4533c] text-white font-black text-xs flex items-center justify-center">✓</span>
+                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#b4533c] leading-tight">Approved</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#b4533c] text-white font-black text-xs flex items-center justify-center shrink-0">✓</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-[#b4533c] mt-3">{{ str_pad((string) $aCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Accepted applications</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#b4533c] mt-2.5 sm:mt-3">{{ str_pad((string) $aCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Accepted applications</p>
                     </a>
 
-                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#9c4c37]">Rejected</span>
-                            <span class="w-8 h-8 rounded-full bg-[#f3ddd1]/80 text-[#9c4c37] font-black text-xs flex items-center justify-center">&times;</span>
+                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#9c4c37] leading-tight">Rejected</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#f3ddd1]/80 text-[#9c4c37] font-black text-xs flex items-center justify-center shrink-0">&times;</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-[#9c4c37] mt-3">{{ str_pad((string) $rCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Unsuccessful requests</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#9c4c37] mt-2.5 sm:mt-3">{{ str_pad((string) $rCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Unsuccessful requests</p>
                     </a>
 
-                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-[#b4533c]">Adopted</span>
-                            <span class="w-8 h-8 rounded-full bg-[#b4533c]/10 text-[#b4533c] font-black text-xs flex items-center justify-center">♥</span>
+                    <a href="{{ route('client.adoption') }}" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-stone-200/90 shadow-sm hover:shadow-md transition-all block">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#b4533c] leading-tight">Adopted</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#b4533c]/10 text-[#b4533c] font-black text-xs flex items-center justify-center shrink-0">♥</span>
                         </div>
-                        <div class="text-3xl sm:text-4xl font-black text-[#b4533c] mt-3">{{ str_pad((string) $adCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <p class="text-[11px] text-zinc-500 mt-1 font-medium">Forever companions</p>
+                        <div class="text-2xl sm:text-4xl font-black text-[#b4533c] mt-2.5 sm:mt-3">{{ str_pad((string) $adCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 mt-1 font-medium leading-snug">Forever companions</p>
                     </a>
                 </div>
 
