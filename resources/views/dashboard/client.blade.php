@@ -918,23 +918,25 @@
                         <p class="text-xs text-zinc-500 mt-1">Explore dogs available for adoption across cities and locations in real time.</p>
                     </div>
 
-                    <!-- Search for the map + Near Me placed on the right under the header text area -->
-                    <div class="flex flex-col sm:flex-row items-stretch gap-2 w-full sm:w-auto">
-                        <div class="relative w-full sm:w-72">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-zinc-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                </svg>
-                            </span>
-                            <input type="text" 
-                                   id="map-search-input" 
-                                   onkeyup="filterMapDogs(this.value)" 
-                                   placeholder="Search map by dog, breed, neighborhood, city, or country..." 
-                                   class="w-full text-xs pl-10 pr-4 py-2.5 rounded-full bg-white border border-stone-200/90 focus:outline-none focus:ring-2 focus:ring-[#b4533c] shadow-inner text-zinc-800 placeholder-zinc-400 transition-all">
-                        </div>
+                    <!-- Search for the map + Search icon + Near Me on one horizontal line -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                        <input type="text" 
+                               id="map-search-input" 
+                               onkeyup="filterMapDogs(this.value)" 
+                               placeholder="Search location, city, breed, or dog..." 
+                               class="flex-1 min-w-0 sm:w-64 text-xs px-3.5 py-2.5 rounded-full bg-white border border-stone-200/90 focus:outline-none focus:ring-2 focus:ring-[#b4533c] shadow-inner text-zinc-800 placeholder-zinc-400 transition-all">
+                        <button type="button"
+                                onclick="filterMapDogs(document.getElementById('map-search-input')?.value || '')"
+                                aria-label="Search"
+                                title="Search"
+                                class="inline-flex items-center justify-center w-9 h-9 rounded-full text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-xs transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </button>
                         <button type="button"
                                 onclick="locateNearMeClientMap()"
-                                class="px-4 py-2.5 rounded-full text-xs font-bold text-[#b4533c] bg-white hover:bg-[#f3ddd1]/50 border border-[#b4533c]/30 shadow-xs transition shrink-0 whitespace-nowrap">
+                                class="px-3 sm:px-4 py-2.5 rounded-full text-xs font-bold text-[#b4533c] bg-white hover:bg-[#f3ddd1]/50 border border-[#b4533c]/30 shadow-xs transition shrink-0 whitespace-nowrap">
                             📍 Near Me
                         </button>
                     </div>

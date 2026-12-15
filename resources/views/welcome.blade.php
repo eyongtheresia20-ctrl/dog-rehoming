@@ -746,24 +746,28 @@
                         <p class="text-zinc-600 text-sm mt-1">Locate real rehoming dogs across cities. Pins sync live from our database—click any pin for details and directions.</p>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-stretch gap-2 w-full md:w-auto">
-                        <form onsubmit="event.preventDefault(); searchMapLocation();" class="flex flex-col sm:flex-row items-stretch gap-2 w-full md:min-w-80">
+                    <div class="flex items-center gap-1.5 sm:gap-2 w-full md:w-auto">
+                        <form onsubmit="event.preventDefault(); searchMapLocation();" class="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 md:min-w-80">
                             <label for="map-search-input" class="sr-only">Search the map</label>
                             <input type="search"
                                    id="map-search-input"
                                    name="search"
                                    value="{{ $search }}"
                                    oninput="if (!this.value.trim()) { resetMapSearch(); }"
-                                   placeholder="Search neighborhood, city, country, breed, or dog..."
-                                   class="text-sm px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] flex-1 min-w-0 bg-white">
+                                   placeholder="Search location, city, breed, or dog..."
+                                   class="text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] flex-1 min-w-0 bg-white">
                             <button type="submit"
-                                    class="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm transition shrink-0">
-                                Search
+                                    aria-label="Search"
+                                    title="Search"
+                                    class="inline-flex items-center justify-center w-10 h-10 rounded-full text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm transition shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
                             </button>
                         </form>
                         <button type="button"
                                 onclick="locateNearMeOnWelcomeMap()"
-                                class="px-4 py-2.5 rounded-full text-xs font-bold text-[#b4533c] bg-white hover:bg-[#f3ddd1]/50 border border-[#b4533c]/30 shadow-sm transition shrink-0 whitespace-nowrap">
+                                class="px-3 sm:px-4 py-2.5 rounded-full text-xs font-bold text-[#b4533c] bg-white hover:bg-[#f3ddd1]/50 border border-[#b4533c]/30 shadow-sm transition shrink-0 whitespace-nowrap">
                             📍 Near Me
                         </button>
                     </div>
