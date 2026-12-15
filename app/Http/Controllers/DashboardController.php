@@ -7,6 +7,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Concerns\HasAutoIncrementId;
 use App\Models\Dog;
 use App\Models\Payment;
+use App\Models\ProviderInvite;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -1907,6 +1908,37 @@ class DashboardController extends Controller
         $this->clearDashboardCaches();
 
         return redirect()->back()->with('success', "User '{$newUser->name}' ({$newUser->role}) created successfully.");
+    }
+
+    /**
+     * Generate a single-use, auto-expiring dog provider onboarding link (Admin only).
+     */
+    public function adminCreateProviderInvite(Request $request): JsonResponse
+    {
+        $admin = Auth::user();
+        if (! $admin?->isAdmin()) {
+            abort(403);
+        }
+
+        $issued = ProviderInvite::issueForAdmin($admin, 24);
+        $invite = $issued['invite'];
+        $url = route('provider.register', ['token' => $issued['plain_token']]);
+
+        ActivityLog::record(
+            $admin,
+            'provider_invite_created',
+            'users',
+            "{$admin->name} generated a one-time dog provider registration link.",
+            ProviderInvite::class,
+            $invite->id,
+            ['expires_at' => $invite->expires_at?->toIso8601String()],
+            $request->ip()
+        );
+
+        return response()->json([
+            'url' => $url,
+            'expires_at' => $invite->expires_at?->toIso8601String(),
+        ]);
     }
 
     /**

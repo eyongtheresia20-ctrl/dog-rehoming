@@ -353,9 +353,43 @@
                                placeholder="Search name, email, phone, city..."
                                class="text-xs px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] w-full sm:w-64 bg-white">
                         <button type="button"
+                                id="admin-provider-invite-btn"
+                                onclick="generateOneTimeProviderInvite()"
+                                class="px-4 py-2.5 rounded-full text-xs font-bold bg-white hover:bg-[#f3ddd1]/60 text-[#b4533c] border border-[#b4533c]/35 shadow-xs transition shrink-0 whitespace-nowrap">
+                            🔗 1-Time Provider Link
+                        </button>
+                        <button type="button"
                                 onclick="openAdminAddUserModal()"
                                 class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition shrink-0">
                             + Add User
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated 1-Time Provider Invite Banner (Shown only after Admin clicks button) -->
+                <div id="admin-provider-invite-box" class="hidden rounded-2xl bg-white border border-[#b4533c]/30 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-black text-[#b4533c] uppercase tracking-wider">Private 1-Time Dog Provider Link</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Expires automatically after <strong>1 registration</strong> or in <strong>24 hours</strong>.</p>
+                        </div>
+                        <button type="button"
+                                onclick="document.getElementById('admin-provider-invite-box')?.classList.add('hidden')"
+                                class="self-end sm:self-auto text-xs font-bold text-zinc-400 hover:text-zinc-700">
+                            Dismiss &times;
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input type="text"
+                               id="admin-provider-invite-url"
+                               readonly
+                               onclick="this.select()"
+                               class="flex-1 min-w-0 text-xs font-mono px-3.5 py-2.5 rounded-xl bg-[#fbf7f0] border border-stone-300 text-zinc-800 focus:outline-none">
+                        <button type="button"
+                                id="admin-provider-invite-copy-btn"
+                                onclick="copyProviderInviteLink()"
+                                class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white transition shrink-0 whitespace-nowrap">
+                            Copy Link
                         </button>
                     </div>
                 </div>
@@ -1495,6 +1529,66 @@
                 window.retranslateElement?.(modal);
                 modal.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        async function generateOneTimeProviderInvite() {
+            const btn = document.getElementById('admin-provider-invite-btn');
+            const box = document.getElementById('admin-provider-invite-box');
+            const input = document.getElementById('admin-provider-invite-url');
+            const copyBtn = document.getElementById('admin-provider-invite-copy-btn');
+            if (!btn || !box || !input) return;
+
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+
+            try {
+                const res = await fetch(@json(route('admin.provider-invites.store')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                    },
+                });
+                const data = await res.json();
+                if (!res.ok || !data.url) {
+                    throw new Error(data.message || 'Unable to generate link.');
+                }
+
+                input.value = data.url;
+                box.classList.remove('hidden');
+                if (copyBtn) copyBtn.textContent = 'Copy Link';
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(data.url).then(() => {
+                        if (copyBtn) copyBtn.textContent = 'Copied!';
+                    }).catch(() => {});
+                }
+            } catch (err) {
+                alert(err.message || 'Could not generate invite link.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        function copyProviderInviteLink() {
+            const input = document.getElementById('admin-provider-invite-url');
+            const copyBtn = document.getElementById('admin-provider-invite-copy-btn');
+            if (!input || !input.value) return;
+            input.select();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(input.value).then(() => {
+                    if (copyBtn) copyBtn.textContent = 'Copied!';
+                }).catch(() => {
+                    document.execCommand('copy');
+                    if (copyBtn) copyBtn.textContent = 'Copied!';
+                });
+            } else {
+                document.execCommand('copy');
+                if (copyBtn) copyBtn.textContent = 'Copied!';
             }
         }
 

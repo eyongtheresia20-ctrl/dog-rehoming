@@ -31,7 +31,7 @@
 
                 <div class="absolute inset-0 bg-gradient-to-t from-[#b4533c]/85 via-black/10 to-transparent flex flex-col justify-end p-8 text-white">
                     <span class="text-xs uppercase font-extrabold tracking-wider text-white bg-white/15 backdrop-blur-md px-3 py-1 rounded-full w-max mb-3">
-                        Private Invitation
+                        One-Time Private Invitation
                     </span>
                     <h3 class="text-2xl font-black leading-snug">
                         Dog Provider &amp; Shelter Onboarding

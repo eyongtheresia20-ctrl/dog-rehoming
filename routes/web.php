@@ -119,7 +119,7 @@ Route::middleware('guest')->group(function () {
         ->name('social.callback');
 });
 
-// Private Dog Provider Onboarding (Unlisted, protected by secret env token)
+// Private Dog Provider Onboarding (Unlisted, single-use auto-expiring invite links)
 Route::get('/onboarding/provider/{token}', [AuthController::class, 'showProviderRegister'])
     ->name('provider.register');
 Route::post('/onboarding/provider/{token}', [AuthController::class, 'registerProvider'])
@@ -179,6 +179,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/logs', [DashboardController::class, 'adminLogs'])->name('admin.logs');
     Route::get('/admin/notifications', [DashboardController::class, 'adminNotifications'])->name('admin.notifications');
     Route::post('/admin/users', [DashboardController::class, 'adminStoreUser'])->name('admin.users.store');
+    Route::post('/admin/provider-invites', [DashboardController::class, 'adminCreateProviderInvite'])->name('admin.provider-invites.store');
     Route::post('/admin/users/{user}/role', [DashboardController::class, 'adminUpdateUserRole'])->name('admin.users.role');
     Route::delete('/admin/users/{user}', [DashboardController::class, 'adminDeleteUser'])->name('admin.users.delete');
     Route::post('/admin/applications/{application}/update', [DashboardController::class, 'adminUpdateApplication'])->name('admin.applications.update');

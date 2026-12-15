@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AdoptionApplication;
 use App\Models\Dog;
+use App\Models\ProviderInvite;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Http\UploadedFile;
@@ -987,33 +988,39 @@ class AuthTest extends TestCase
 
     public function test_private_provider_registration_requires_secret_token_and_is_unlisted(): void
     {
-        config(['services.provider_invite.token' => 'secret-provider-token-123']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $existingProvider = User::factory()->create(['role' => 'provider']);
 
         // Public pages never expose or link the private provider registration route
         $this->get(route('home'))->assertDontSee('/onboarding/provider');
         $this->get(route('register'))->assertDontSee('/onboarding/provider');
         $this->get(route('login'))->assertDontSee('/onboarding/provider');
 
-        // Wrong token or empty configured token returns 404
+        // Only admins can generate 1-time provider invite links
+        $this->actingAs($client)->postJson(route('admin.provider-invites.store'))->assertForbidden();
+        $this->actingAs($existingProvider)->postJson(route('admin.provider-invites.store'))->assertForbidden();
+
+        // Admin generates a single-use invite link
+        $inviteResponse = $this->actingAs($admin)->postJson(route('admin.provider-invites.store'))
+            ->assertOk()
+            ->assertJsonStructure(['url', 'expires_at']);
+
+        $inviteUrl = (string) $inviteResponse->json('url');
+        $token = basename((string) parse_url($inviteUrl, PHP_URL_PATH));
+
+        // Unknown token returns 404
         $this->get(route('provider.register', ['token' => 'wrong-token']))
             ->assertNotFound();
-        $this->post(route('provider.register.store', ['token' => 'wrong-token']), [
-            'name' => 'Unauthorized',
-            'email' => 'unauth@example.com',
-            'country_code' => '+1',
-            'phone' => '5107752317',
-            'password' => 'Password123!',
-            'password_confirmation' => 'Password123!',
-        ])->assertNotFound();
 
-        // Valid secret token renders the unlisted provider signup page
-        $this->get(route('provider.register', ['token' => 'secret-provider-token-123']))
+        // Valid 1-time token renders the unlisted provider signup page
+        $this->get(route('provider.register', ['token' => $token]))
             ->assertOk()
             ->assertSee('noindex, nofollow', false)
             ->assertSee('Create Provider Account');
 
-        // Submitting with valid token creates a provider account and redirects to provider dashboard
-        $response = $this->post(route('provider.register.store', ['token' => 'secret-provider-token-123']), [
+        // Submitting with the valid 1-time token creates a provider account and immediately expires the link
+        $response = $this->post(route('provider.register.store', ['token' => $token]), [
             'name' => 'Secret Shelter',
             'email' => 'secret.shelter@example.com',
             'country_code' => '+1',
@@ -1034,5 +1041,23 @@ class AuthTest extends TestCase
             'user_id' => $provider->id,
             'action' => 'register',
         ]);
+
+        // Reusing the exact same link immediately returns 404 (auto-expired after 1 use)
+        $this->get(route('provider.register', ['token' => $token]))
+            ->assertNotFound();
+        $this->post(route('provider.register.store', ['token' => $token]), [
+            'name' => 'Second Shelter',
+            'email' => 'second.shelter@example.com',
+            'country_code' => '+1',
+            'phone' => '510 775 2318',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ])->assertNotFound();
+
+        // Expired (>24h) invite also returns 404
+        $expired = ProviderInvite::issueForAdmin($admin, 24);
+        $expired['invite']->update(['expires_at' => now()->subMinute()]);
+        $this->get(route('provider.register', ['token' => $expired['plain_token']]))
+            ->assertNotFound();
     }
 }

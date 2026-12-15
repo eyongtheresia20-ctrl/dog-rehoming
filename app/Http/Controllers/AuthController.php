@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\ProviderInvite;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,11 +70,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Show the unlisted, token-protected dog provider registration form.
+     * Show the unlisted, single-use dog provider registration form.
      */
     public function showProviderRegister(string $token): View
     {
-        $this->ensureValidProviderInviteToken($token);
+        $this->resolveActiveProviderInvite($token);
 
         return view('auth.provider-register', [
             'token' => $token,
@@ -81,11 +82,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Register a new dog provider account using the private invite token.
+     * Register a new dog provider account using a single-use invite token, expiring it immediately.
      */
     public function registerProvider(Request $request, string $token): RedirectResponse
     {
-        $this->ensureValidProviderInviteToken($token);
+        $invite = $this->resolveActiveProviderInvite($token);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -95,6 +96,10 @@ class AuthController extends Controller
             'phone' => ['required', 'string', 'max:30'],
             'city' => ['nullable', 'string', 'max:100'],
         ]);
+
+        if (! $invite->consumeOnce()) {
+            abort(404);
+        }
 
         $fullPhone = $validated['country_code'].' '.$validated['phone'];
 
@@ -107,6 +112,8 @@ class AuthController extends Controller
             'city' => $validated['city'] ?? null,
         ]);
 
+        $invite->update(['used_by' => $user->id]);
+
         Auth::login($user);
         $request->session()->regenerate();
 
@@ -114,10 +121,10 @@ class AuthController extends Controller
             $user,
             'register',
             'auth',
-            "{$user->name} created a new dog provider account.",
+            "{$user->name} created a new dog provider account via one-time invite.",
             User::class,
             $user->id,
-            ['role' => 'provider'],
+            ['role' => 'provider', 'invite_id' => $invite->id],
             $request->ip()
         );
 
@@ -126,15 +133,17 @@ class AuthController extends Controller
     }
 
     /**
-     * Abort with 404 unless the provided invite token matches the configured secret.
+     * Abort with 404 unless the provided invite token is unused and unexpired.
      */
-    private function ensureValidProviderInviteToken(string $token): void
+    private function resolveActiveProviderInvite(string $token): ProviderInvite
     {
-        $expectedToken = trim((string) config('services.provider_invite.token', ''));
+        $invite = ProviderInvite::findActive($token);
 
-        if ($expectedToken === '' || ! hash_equals($expectedToken, $token)) {
+        if (! $invite) {
             abort(404);
         }
+
+        return $invite;
     }
 
     /**
