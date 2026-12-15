@@ -929,10 +929,11 @@
                                 onclick="filterMapDogs(document.getElementById('map-search-input')?.value || '')"
                                 aria-label="Search"
                                 title="Search"
-                                class="inline-flex items-center justify-center w-9 h-9 rounded-full text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-xs transition shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                class="inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-xs transition shrink-0">
+                            <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
+                            <span class="hidden sm:inline">Search</span>
                         </button>
                         <button type="button"
                                 onclick="locateNearMeClientMap()"

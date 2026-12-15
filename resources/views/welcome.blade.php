@@ -622,9 +622,9 @@
 
                     <form onsubmit="event.preventDefault(); applyDogFilters();" class="flex flex-col gap-3 w-full xl:max-w-xl">
                         <label for="dog-search-input" class="sr-only">Search dogs</label>
-                        <div class="flex flex-col sm:flex-row gap-2 w-full">
+                        <div class="flex items-center gap-1.5 sm:gap-2 w-full">
                             <div class="relative flex-1 min-w-0">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-zinc-400">
+                                <span class="hidden sm:flex absolute inset-y-0 left-0 items-center pl-3.5 pointer-events-none text-zinc-400">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                     </svg>
@@ -635,10 +635,16 @@
                                        value="{{ $search }}"
                                        oninput="applyDogFilters()"
                                        placeholder="Search dogs by name, breed, or city..."
-                                       class="w-full text-sm pl-10 pr-4 py-2.5 rounded-full bg-[#fbf7f0] border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] focus:bg-white text-zinc-800 placeholder-zinc-400 transition-all shadow-inner">
+                                       class="w-full text-xs sm:text-sm pl-3.5 sm:pl-10 pr-3.5 sm:pr-4 py-2.5 rounded-full bg-[#fbf7f0] border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] focus:bg-white text-zinc-800 placeholder-zinc-400 transition-all shadow-inner">
                             </div>
-                            <button type="submit" class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm transition shrink-0">
-                                Search
+                            <button type="submit"
+                                    aria-label="Search dogs"
+                                    title="Search"
+                                    class="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:px-5 sm:py-2.5 rounded-full text-sm font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm transition shrink-0">
+                                <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                                <span class="hidden sm:inline">Search</span>
                             </button>
                         </div>
 
@@ -759,10 +765,11 @@
                             <button type="submit"
                                     aria-label="Search"
                                     title="Search"
-                                    class="inline-flex items-center justify-center w-10 h-10 rounded-full text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm transition shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    class="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:px-5 sm:py-2.5 rounded-full text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-sm transition shrink-0">
+                                <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                 </svg>
+                                <span class="hidden sm:inline">Search</span>
                             </button>
                         </form>
                         <button type="button"
