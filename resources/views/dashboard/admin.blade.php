@@ -339,28 +339,35 @@
             <!-- ======================================================== -->
             @elseif (($activeTab ?? '') === 'users')
 
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" data-role="all" onclick="setAdminUserRoleFilter('all')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#b4533c] text-white transition">All Users ({{ $users->count() }})</button>
-                        <button type="button" data-role="client" onclick="setAdminUserRoleFilter('client')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Clients</button>
-                        <button type="button" data-role="provider" onclick="setAdminUserRoleFilter('provider')" class="admin-user-role-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Providers</button>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+                    <!-- Line 1 (Mobile): Search + Role Dropdown on one line -->
+                    <div class="flex items-center gap-2 w-full lg:flex-1 lg:max-w-xl">
                         <input type="text"
                                id="admin-user-search"
                                oninput="applyAdminUserFilters()"
                                placeholder="Search name, email, phone, city..."
-                               class="text-xs px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] w-full sm:w-64 bg-white">
+                               class="flex-1 min-w-0 text-xs px-3.5 sm:px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-white">
+                        <select id="admin-user-role-select"
+                                aria-label="Filter users by role"
+                                onchange="setAdminUserRoleFilter(this.value)"
+                                class="text-xs font-bold px-3 sm:px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#b4533c] shrink-0">
+                            <option value="all">All Users ({{ $users->count() }})</option>
+                            <option value="client">Clients</option>
+                            <option value="provider">Providers</option>
+                        </select>
+                    </div>
+
+                    <!-- Line 2 (Mobile) / Right side (Desktop): 1-Time Provider Link + Add User on one line -->
+                    <div class="flex items-center gap-2 w-full lg:w-auto">
                         <button type="button"
                                 id="admin-provider-invite-btn"
                                 onclick="generateOneTimeProviderInvite()"
-                                class="px-4 py-2.5 rounded-full text-xs font-bold bg-white hover:bg-[#f3ddd1]/60 text-[#b4533c] border border-[#b4533c]/35 shadow-xs transition shrink-0 whitespace-nowrap">
-                            🔗 1-Time Provider Link
+                                class="flex-1 lg:flex-none px-3 sm:px-4 py-2.5 rounded-full text-[11px] sm:text-xs font-bold bg-white hover:bg-[#f3ddd1]/60 text-[#b4533c] border border-[#b4533c]/35 shadow-xs transition whitespace-nowrap text-center">
+                            🔗 1-Time Link
                         </button>
                         <button type="button"
                                 onclick="openAdminAddUserModal()"
-                                class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition shrink-0">
+                                class="flex-1 lg:flex-none px-3 sm:px-5 py-2.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition whitespace-nowrap text-center">
                             + Add User
                         </button>
                     </div>
@@ -1293,6 +1300,10 @@
         // ============================================================
         function setAdminUserRoleFilter(role) {
             activeAdminUserRole = role;
+            const roleSelect = document.getElementById('admin-user-role-select');
+            if (roleSelect && roleSelect.value !== role) {
+                roleSelect.value = role;
+            }
             document.querySelectorAll('.admin-user-role-btn').forEach(btn => {
                 const isSelected = btn.dataset.role === role;
                 btn.className = isSelected
