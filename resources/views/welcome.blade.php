@@ -181,62 +181,6 @@
                         </div>
                     </div>
 
-                    <!-- MOBILE PERSON ICON ACCOUNT DROPDOWN (Log In / Create Account or Dashboard / Sign Out) -->
-                    <div class="relative sm:hidden" id="mobile-account-dropdown-container">
-                        <button type="button"
-                                onclick="toggleMobileAccountMenu()"
-                                aria-label="Account menu"
-                                class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-zinc-900 hover:text-[#b4533c] shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </button>
-
-                        <div id="mobile-account-menu"
-                             class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-xl ring-1 ring-black/5 p-2 z-50 transform origin-top-right">
-                            @guest
-                                <a href="{{ route('login') }}"
-                                   class="flex items-center gap-2.5 w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c] transition-colors">
-                                    <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                                    </svg>
-                                    <span>Log In</span>
-                                </a>
-                                <a href="{{ route('register') }}"
-                                   class="mt-1 flex items-center gap-2.5 w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                                    </svg>
-                                    <span>Create Account</span>
-                                </a>
-                            @else
-                                <div class="px-3 py-2 border-b border-stone-100 mb-1">
-                                    <p class="text-xs font-black text-zinc-900 truncate">{{ Auth::user()->name }}</p>
-                                    <p class="text-[10px] text-zinc-500 truncate">{{ Auth::user()->email }}</p>
-                                </div>
-                                @if (Auth::user()->isAdmin())
-                                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c]">
-                                        <span>👑</span> <span>Admin Panel</span>
-                                    </a>
-                                @elseif (Auth::user()->isProvider())
-                                    <a href="{{ route('provider.dashboard') }}" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c]">
-                                        <span>🏡</span> <span>Provider Portal</span>
-                                    </a>
-                                @else
-                                    <a href="{{ route('client.dashboard') }}" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c]">
-                                        <span>📋</span> <span>Adopter Dashboard</span>
-                                    </a>
-                                @endif
-                                <form method="POST" action="{{ route('logout') }}" class="mt-1">
-                                    @csrf
-                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition-colors">
-                                        Sign Out
-                                    </button>
-                                </form>
-                            @endguest
-                        </div>
-                    </div>
-
                     <!-- DESKTOP / TABLET ACCOUNT BUTTONS -->
                     @auth
                         <div class="hidden sm:flex items-center justify-end gap-2 sm:gap-3">
@@ -345,6 +289,50 @@
                     <span class="text-zinc-400">›</span>
                 </a>
             </nav>
+
+            <!-- Account Actions inside Mobile Slide-Over Drawer -->
+            <div class="p-4 border-t border-stone-200 bg-white space-y-2">
+                @guest
+                    <a href="{{ route('login') }}"
+                       class="flex items-center justify-center gap-2.5 w-full px-4 py-3 rounded-2xl text-xs font-bold text-zinc-900 bg-[#fbf7f0] hover:bg-[#f3ddd1]/55 border border-stone-300 transition-colors">
+                        <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                        </svg>
+                        <span>Log In</span>
+                    </a>
+                    <a href="{{ route('register') }}"
+                       class="flex items-center justify-center gap-2.5 w-full px-4 py-3 rounded-2xl text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-xs transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        <span>Create Account</span>
+                    </a>
+                @else
+                    <div class="px-2 pb-1">
+                        <p class="text-xs font-black text-zinc-900 truncate">{{ Auth::user()->name }}</p>
+                        <p class="text-[11px] text-zinc-500 truncate">{{ Auth::user()->email }}</p>
+                    </div>
+                    @if (Auth::user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-2xl text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b]">
+                            <span>👑</span> <span>Admin Panel</span>
+                        </a>
+                    @elseif (Auth::user()->isProvider())
+                        <a href="{{ route('provider.dashboard') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-2xl text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b]">
+                            <span>🏡</span> <span>Provider Portal</span>
+                        </a>
+                    @else
+                        <a href="{{ route('client.dashboard') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-2xl text-xs font-bold text-white bg-[#b4533c] hover:bg-[#923f2b]">
+                            <span>📋</span> <span>Adopter Dashboard</span>
+                        </a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-2xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors">
+                            Sign Out
+                        </button>
+                    </form>
+                @endguest
+            </div>
         </aside>
 
         <!-- 1. HERO SECTION (#home) -->
