@@ -240,14 +240,14 @@
             </div>
         </header>
 
-        <!-- MOBILE SLIDE-OVER NAVIGATION DRAWER (Full-height slide overlay) -->
+        <!-- MOBILE SLIDE-OVER NAVIGATION DRAWER (Full-height slide overlay above floating widgets) -->
         <div id="mobile-menu-backdrop"
              onclick="toggleMobileMenu(true)"
-             class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 lg:hidden transition-opacity"></div>
+             class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-[60] lg:hidden transition-opacity"></div>
 
         <aside id="mobile-menu"
                aria-label="Mobile Navigation"
-               class="fixed inset-y-0 right-0 w-72 max-w-[82vw] bg-[#fbf7f0] shadow-2xl z-50 lg:hidden transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+               class="fixed inset-y-0 right-0 w-72 max-w-[82vw] bg-[#fbf7f0] shadow-2xl z-[70] lg:hidden transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
             <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-white">
                 <a href="{{ url('/') }}" onclick="toggleMobileMenu(true)" class="flex items-center gap-2.5">
                     <div class="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-[#b4533c] to-[#cf6f57] text-white shadow-xs">
@@ -291,7 +291,7 @@
             </nav>
 
             <!-- Account Actions inside Mobile Slide-Over Drawer -->
-            <div class="p-4 border-t border-stone-200 bg-white space-y-2">
+            <div class="p-4 pb-6 border-t border-stone-200 bg-white space-y-2.5">
                 @guest
                     <a href="{{ route('login') }}"
                        class="flex items-center justify-center gap-2.5 w-full px-4 py-3 rounded-2xl text-xs font-bold text-zinc-900 bg-[#fbf7f0] hover:bg-[#f3ddd1]/55 border border-stone-300 transition-colors">
@@ -1203,9 +1203,11 @@
                 drawer.classList.add('translate-x-full');
                 backdrop.classList.add('hidden');
                 document.body.classList.remove('overflow-hidden');
+                document.getElementById('client-chat-widget')?.classList.remove('hidden');
             } else {
                 document.getElementById('language-menu')?.classList.add('hidden');
                 document.getElementById('mobile-account-menu')?.classList.add('hidden');
+                document.getElementById('client-chat-widget')?.classList.add('hidden');
                 drawer.classList.remove('translate-x-full');
                 backdrop.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
