@@ -549,36 +549,46 @@
             <!-- ======================================================== -->
             @elseif (($activeTab ?? '') === 'dogs')
 
-                <!-- Search & Add Dog Bar (Instant client-side filtering, no page jump) -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
-                        <div class="relative flex-1 sm:max-w-sm">
-                            <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0010.61 10.61z" />
+                <!-- Search & Add Dog Bar (Compact 2-row on mobile, single row on desktop) -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+                    <!-- Line 1 (Mobile): Search input + Search icon button -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 w-full lg:flex-1 lg:max-w-md">
+                        <input type="text"
+                               id="provider-dog-search"
+                               value="{{ request('search') }}"
+                               oninput="applyProviderDogFilters()"
+                               placeholder="Search by name, breed, gender, city..."
+                               class="flex-1 min-w-0 text-xs px-3.5 sm:px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-white shadow-inner">
+                        <button type="button"
+                                onclick="applyProviderDogFilters()"
+                                aria-label="Search dogs"
+                                title="Search"
+                                class="inline-flex items-center justify-center w-9 h-9 rounded-full text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-xs transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
-                            <input type="text"
-                                   id="provider-dog-search"
-                                   value="{{ request('search') }}"
-                                   oninput="applyProviderDogFilters()"
-                                   placeholder="Search by name, breed, gender, city..."
-                                   class="w-full text-xs pl-10 pr-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-white shadow-inner">
-                        </div>
-
-                        <!-- Instant Status Filter Pills -->
-                        <div class="flex flex-wrap items-center gap-1.5" id="provider-status-filters">
-                            <button type="button" data-status="all" onclick="setProviderStatusFilter('all')" class="provider-status-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#b4533c] text-white transition">All ({{ $dogs->count() }})</button>
-                            <button type="button" data-status="available" onclick="setProviderStatusFilter('available')" class="provider-status-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Listed</button>
-                            <button type="button" data-status="pending" onclick="setProviderStatusFilter('pending')" class="provider-status-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Pending</button>
-                            <button type="button" data-status="rehomed" onclick="setProviderStatusFilter('rehomed')" class="provider-status-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-zinc-600 border border-stone-200 hover:border-[#b4533c] transition">Rehomed</button>
-                        </div>
+                        </button>
                     </div>
 
-                    <!-- Add Dog Button -->
-                    <button type="button"
-                            onclick="openDogFormModal()"
-                            class="w-full lg:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition shrink-0">
-                        + Add a New Dog
-                    </button>
+                    <!-- Line 2 (Mobile) / Right side (Desktop): Status dropdown + Add a New Dog on one line -->
+                    <div class="flex items-center gap-2 w-full lg:w-auto">
+                        <select id="provider-status-select"
+                                aria-label="Filter dogs by status"
+                                onchange="setProviderStatusFilter(this.value)"
+                                class="flex-1 lg:flex-none text-xs font-bold px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                            <option value="all">All ({{ $dogs->count() }})</option>
+                            <option value="available">Listed</option>
+                            <option value="pending">Pending</option>
+                            <option value="rehomed">Rehomed</option>
+                        </select>
+
+                        <!-- Add Dog Button -->
+                        <button type="button"
+                                onclick="openDogFormModal()"
+                                class="flex-1 lg:flex-none px-4 sm:px-5 py-2.5 rounded-full text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition whitespace-nowrap text-center">
+                            + Add a New Dog
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Dogs Grid (Spacious, uncrowded cards with 12-per-page rendering for instant speed) -->
@@ -1441,6 +1451,10 @@
         function setProviderStatusFilter(status) {
             activeProviderStatus = status;
             providerCurrentPage = 1;
+            const statusSelect = document.getElementById('provider-status-select');
+            if (statusSelect && statusSelect.value !== status) {
+                statusSelect.value = status;
+            }
             document.querySelectorAll('.provider-status-btn').forEach(btn => {
                 const isSelected = btn.dataset.status === status;
                 btn.className = isSelected
