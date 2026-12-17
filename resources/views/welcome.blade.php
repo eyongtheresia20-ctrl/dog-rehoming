@@ -636,12 +636,12 @@
                             </button>
                         </div>
 
-                        <div class="flex flex-wrap gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto pb-1">
                             @foreach (['all' => 'All Dogs', 'puppy' => 'Puppies', 'young' => 'Young (1-3 yrs)', 'adult' => 'Adults (3+ yrs)'] as $value => $label)
                                 <button type="button"
                                         onclick="filterDogs('{{ $value }}')"
                                         data-filter="{{ $value }}"
-                                        class="dog-filter-btn px-4 py-1.5 rounded-full text-xs font-bold shadow-sm transition {{ $category === $value ? 'bg-[#b4533c] text-white' : 'bg-[#fbf7f0] text-zinc-700 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c] border border-stone-300' }}">
+                                        class="dog-filter-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition {{ $category === $value ? 'bg-[#b4533c] text-white' : 'bg-[#fbf7f0] text-zinc-700 hover:bg-[#f3ddd1]/55 hover:text-[#b4533c] border border-stone-300' }}">
                                     {{ $label }}
                                 </button>
                             @endforeach
