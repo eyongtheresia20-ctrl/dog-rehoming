@@ -551,11 +551,11 @@
 
                 <!-- Search & Add Dog Bar (Mobile: + Add a New Dog up top, then Search + Icon + Status on one line; Desktop: single row) -->
                 <div class="flex flex-col lg:flex-row-reverse lg:items-center justify-between gap-2.5 sm:gap-3">
-                    <!-- Add Dog Button (Ahead of search on mobile, right side on desktop) -->
-                    <div class="flex justify-end lg:justify-start w-full lg:w-auto">
+                    <!-- Add Dog Button (Compact on the right above search on mobile, right side on desktop) -->
+                    <div class="flex justify-end w-full lg:w-auto">
                         <button type="button"
                                 onclick="openDogFormModal()"
-                                class="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition whitespace-nowrap text-center">
+                                class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition whitespace-nowrap">
                             + Add a New Dog
                         </button>
                     </div>
