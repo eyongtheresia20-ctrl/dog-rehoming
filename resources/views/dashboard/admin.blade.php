@@ -683,15 +683,24 @@
             <!-- ======================================================== -->
             @elseif (($activeTab ?? '') === 'logs')
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-2.5">
+                <div class="flex items-center justify-end gap-1.5 sm:gap-2.5 w-full">
                     <input type="text"
                            id="admin-log-search"
                            oninput="applyAdminLogFilters()"
-                           placeholder="Search user, action, description..."
-                           class="text-xs px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] w-full sm:w-72 bg-white">
+                           placeholder="Search user, action..."
+                           class="flex-1 min-w-0 sm:flex-none sm:w-72 text-[11px] sm:text-xs px-3 sm:px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-white">
+                    <button type="button"
+                            onclick="applyAdminLogFilters()"
+                            aria-label="Search logs"
+                            title="Search"
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-full text-white bg-[#b4533c] hover:bg-[#923f2b] shadow-xs transition shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </button>
                     <select id="admin-log-category"
                             onchange="applyAdminLogFilters()"
-                            class="text-xs font-semibold px-3.5 py-2.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                            class="max-w-[106px] sm:max-w-none text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3.5 py-2.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c] shrink-0">
                         <option value="all">All Activities</option>
                         <option value="dogs">Dogs</option>
                         <option value="applications">Applications</option>
@@ -702,7 +711,7 @@
                     </select>
                     <select id="admin-log-role"
                             onchange="applyAdminLogFilters()"
-                            class="text-xs font-semibold px-3.5 py-2.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                            class="max-w-[86px] sm:max-w-none text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3.5 py-2.5 rounded-full border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c] shrink-0">
                         <option value="all">All Roles</option>
                         <option value="client">Clients</option>
                         <option value="provider">Providers</option>
