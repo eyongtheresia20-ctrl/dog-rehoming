@@ -1119,9 +1119,6 @@
                         <div class="relative h-56 overflow-hidden bg-stone-100">
                             <img src="${mainImg}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45">
                             <img src="${mainImg}" alt="${name}" loading="lazy" class="relative z-10 w-full h-full object-contain p-1">
-                            <div class="absolute z-20 top-3.5 left-3.5 bg-white/95 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-bold text-zinc-900 shadow-sm">
-                                ${city}
-                            </div>
                             <div class="absolute z-20 top-3.5 right-3.5 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm ${statusBadgeCls}">
                                 ${statusText}
                             </div>

@@ -872,6 +872,24 @@
                                                 </div>
                                             @endif
 
+                                            @if ($appPay && $appPay->proof_image)
+                                                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white border border-emerald-200">
+                                                    <img src="{{ $appPay->proof_image }}"
+                                                         alt="Client payment screenshot"
+                                                         onclick="openProviderProofLightbox(@js($appPay->proof_image))"
+                                                         class="w-14 h-14 rounded-xl object-cover border border-stone-200 cursor-pointer shrink-0">
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="text-xs font-black text-emerald-800">Payment Screenshot Received</div>
+                                                        <p class="text-[11px] text-zinc-500">Tap to inspect the full payment receipt before confirming.</p>
+                                                    </div>
+                                                    <button type="button"
+                                                            onclick="openProviderProofLightbox(@js($appPay->proof_image))"
+                                                            class="px-3 py-1.5 rounded-full text-[11px] font-black bg-[#b4533c] hover:bg-[#923f2b] text-white shrink-0 transition cursor-pointer">
+                                                        View
+                                                    </button>
+                                                </div>
+                                            @endif
+
                                             <form method="POST" action="{{ route('provider.applications.payment-account', $app) }}" class="space-y-2 text-xs">
                                                 @csrf
                                                 <label class="block text-[11px] font-bold text-zinc-700">
@@ -1824,6 +1842,37 @@
                 sessionStorage.setItem('provider_dog_status', activeProviderStatus);
             }
         });
+    </script>
+
+    <!-- Provider Payment Proof Screenshot Lightbox -->
+    <div id="provider-proof-lightbox"
+         onclick="if (event.target === this) closeProviderProofLightbox();"
+         class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="relative max-w-lg w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-200">
+                <span class="text-xs font-black text-zinc-900">Client Payment Screenshot</span>
+                <button type="button" onclick="closeProviderProofLightbox()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-zinc-700 font-bold text-sm flex items-center justify-center cursor-pointer">&times;</button>
+            </div>
+            <div class="p-3 bg-stone-50 flex items-center justify-center max-h-[75vh] overflow-auto">
+                <img id="provider-proof-lightbox-img" src="" alt="Client payment screenshot" class="max-w-full max-h-[70vh] rounded-2xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openProviderProofLightbox(src) {
+            const modal = document.getElementById('provider-proof-lightbox');
+            const img = document.getElementById('provider-proof-lightbox-img');
+            if (modal && img && src) {
+                img.src = src;
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closeProviderProofLightbox() {
+            const modal = document.getElementById('provider-proof-lightbox');
+            if (modal) modal.classList.add('hidden');
+        }
     </script>
 
     @include('partials.site-translator')

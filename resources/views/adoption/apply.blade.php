@@ -197,7 +197,7 @@
                         '+971' => '🇦🇪 UAE (+971)',
                     ];
                 @endphp
-                <form id="adoption-wizard-form" method="POST" action="{{ route('adopt.submit') }}" novalidate class="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <form id="adoption-wizard-form" method="POST" action="{{ route('adopt.submit') }}" novalidate class="scroll-mt-20 bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
                     @csrf
                     <input type="hidden" name="dog_id" value="{{ $dog->id }}">
 
@@ -685,7 +685,12 @@
                 buildReviewSummary();
             }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const formEl = document.getElementById('adoption-wizard-form');
+            if (formEl) {
+                formEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
         }
 
         function nextWizardStep(fromStep) {

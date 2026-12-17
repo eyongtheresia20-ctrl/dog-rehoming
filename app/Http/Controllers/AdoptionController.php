@@ -7,6 +7,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Concerns\HasAutoIncrementId;
 use App\Models\Dog;
 use App\Models\Payment;
+use App\Models\StoredMedia;
 use App\Models\UserNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -302,12 +303,28 @@ class AdoptionController extends Controller
 
         $validated = $request->validate([
             'transaction_reference' => ['nullable', 'string', 'max:120'],
+            'proof_screenshot' => ['nullable', 'image', 'max:10240'],
+            'proof_screenshot_data_url' => ['nullable', 'string', 'max:3500000'],
         ]);
+
+        $proofImageUrl = $payment->proof_image;
+        if ($request->hasFile('proof_screenshot')) {
+            $stored = StoredMedia::storeUploadedImage($request->file('proof_screenshot'));
+            if ($stored !== null) {
+                $proofImageUrl = $stored;
+            }
+        } elseif (! empty($validated['proof_screenshot_data_url'])) {
+            $stored = StoredMedia::storeImageDataUrl((string) $validated['proof_screenshot_data_url']);
+            if ($stored !== null) {
+                $proofImageUrl = $stored;
+            }
+        }
 
         $clientRef = trim((string) ($validated['transaction_reference'] ?? ''));
 
         $payment->update([
-            'transaction_reference' => $clientRef !== '' ? $clientRef : $payment->transaction_reference,
+            'transaction_reference' => $clientRef !== '' ? $clientRef : ($payment->transaction_reference ?: 'Screenshot uploaded'),
+            'proof_image' => $proofImageUrl,
             'status' => 'submitted',
             'client_submitted_at' => now(),
         ]);

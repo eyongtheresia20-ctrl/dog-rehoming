@@ -23,6 +23,7 @@ class Payment extends Model
         'amount',
         'payment_method',
         'transaction_reference',
+        'proof_image',
         'payment_account_details',
         'provider_instructions',
         'account_sent_at',

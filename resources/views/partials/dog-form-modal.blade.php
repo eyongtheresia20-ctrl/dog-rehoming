@@ -351,7 +351,7 @@
                         <span class="w-11 h-11 rounded-full bg-[#f3ddd1]/80 text-[#b4533c] flex items-center justify-center text-xl mb-2">📷</span>
                         <span class="text-xs font-extrabold text-zinc-900">Click to select 1–5 dog photos</span>
                         <span class="text-[11px] text-zinc-500 mt-1">JPG, PNG, or WEBP. Automatically optimized for fast upload.</span>
-                        <input type="file" name="photos[]" id="dog-form-photos" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        <input type="file" name="photos[]" id="dog-form-photos" multiple accept="image/*"
                                onchange="previewSelectedDogPhotos(this)" class="hidden">
                     </label>
                     <p id="dog-photos-error" class="hidden text-[11px] font-bold text-red-600 mt-1.5"></p>
@@ -453,7 +453,7 @@
 
     function encodeDogPhotoDataUrl(file) {
         return new Promise((resolve) => {
-            if (!file || !file.type || !file.type.startsWith('image/')) {
+            if (!file || (file.type && !file.type.startsWith('image/'))) {
                 resolve(null);
                 return;
             }

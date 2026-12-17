@@ -549,20 +549,57 @@
                                                     @if ($payRecord->provider_instructions)
                                                         <p class="text-zinc-600">{{ $payRecord->provider_instructions }}</p>
                                                     @endif
-                                                    <p class="text-[11px] text-zinc-600">After paying, enter your sender name, account used, or transaction ID below (no screenshot upload needed).</p>
-                                                    <form method="POST" action="{{ route('adoption.payment-sent', $app) }}" class="flex flex-col sm:flex-row gap-2">
+                                                    <p class="text-[11px] text-zinc-600">After paying, upload your payment screenshot and/or enter your sender name or transaction ID below.</p>
+                                                    <form method="POST"
+                                                          action="{{ route('adoption.payment-sent', $app) }}"
+                                                          enctype="multipart/form-data"
+                                                          onsubmit="return handlePaymentProofSubmit(event, this)"
+                                                          class="space-y-2.5">
                                                         @csrf
-                                                        <input type="text" name="transaction_reference" placeholder="Sender name, account used, or transaction ID (optional)"
-                                                               class="flex-1 text-xs px-3 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
-                                                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-black bg-[#b4533c] hover:bg-[#923f2b] text-white shrink-0 transition cursor-pointer">
-                                                            I Have Sent Payment
-                                                        </button>
+                                                        <input type="hidden" name="proof_screenshot_data_url" class="payment-proof-data-url">
+
+                                                        <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-[#b4533c]/45 bg-white hover:bg-stone-50 cursor-pointer transition">
+                                                            <span class="flex items-center gap-2 text-xs font-bold text-zinc-800 min-w-0">
+                                                                <span class="text-base leading-none shrink-0">📷</span>
+                                                                <span class="payment-proof-label truncate">Attach payment screenshot</span>
+                                                            </span>
+                                                            <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#f3ddd1] text-[#b4533c] shrink-0">Choose</span>
+                                                            <input type="file"
+                                                                   name="proof_screenshot"
+                                                                   accept="image/*"
+                                                                   onchange="previewPaymentScreenshot(this)"
+                                                                   class="hidden">
+                                                        </label>
+
+                                                        <div class="payment-proof-preview hidden flex items-center gap-2.5 p-2 rounded-xl bg-white border border-stone-200">
+                                                            <img src="" alt="Payment screenshot preview" class="w-12 h-12 rounded-lg object-cover border border-stone-200 shrink-0">
+                                                            <div class="min-w-0 flex-1">
+                                                                <div class="text-[11px] font-bold text-emerald-700">Screenshot ready to send</div>
+                                                                <div class="payment-proof-filename text-[10px] text-zinc-500 truncate"></div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="flex flex-col sm:flex-row gap-2">
+                                                            <input type="text" name="transaction_reference" placeholder="Sender name, account used, or transaction ID (optional)"
+                                                                   class="flex-1 text-xs px-3 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                                                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-black bg-[#b4533c] hover:bg-[#923f2b] text-white shrink-0 transition cursor-pointer">
+                                                                I Have Sent Payment
+                                                            </button>
+                                                        </div>
                                                     </form>
                                                 </div>
                                             @elseif ($payStatus === 'submitted')
-                                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
                                                     <div class="font-black">Payment Marked as Sent ({{ $payRecord->payment_method }})</div>
                                                     <p>Reference: <strong>{{ $payRecord->transaction_reference }}</strong>. Waiting for the provider to confirm receipt.</p>
+                                                    @if ($payRecord->proof_image)
+                                                        <button type="button"
+                                                                onclick="openPaymentProofLightbox(@js($payRecord->proof_image))"
+                                                                class="inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-white border border-amber-200 hover:border-[#b4533c] transition cursor-pointer">
+                                                            <img src="{{ $payRecord->proof_image }}" alt="Payment screenshot" class="w-10 h-10 rounded-lg object-cover border border-stone-200">
+                                                            <span class="text-[11px] font-bold text-[#b4533c]">View Sent Screenshot</span>
+                                                        </button>
+                                                    @endif
                                                 </div>
                                             @endif
                                         @elseif ($isPaid)
@@ -1896,6 +1933,122 @@
                 setTimeout(function() { leafletMap.invalidateSize(); }, 60);
             }
         });
+    </script>
+
+    <!-- Payment Screenshot Lightbox Modal -->
+    <div id="payment-proof-lightbox"
+         onclick="if (event.target === this) closePaymentProofLightbox();"
+         class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="relative max-w-lg w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-200">
+                <span class="text-xs font-black text-zinc-900">Payment Screenshot</span>
+                <button type="button" onclick="closePaymentProofLightbox()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-zinc-700 font-bold text-sm flex items-center justify-center cursor-pointer">&times;</button>
+            </div>
+            <div class="p-3 bg-stone-50 flex items-center justify-center max-h-[75vh] overflow-auto">
+                <img id="payment-proof-lightbox-img" src="" alt="Payment proof screenshot" class="max-w-full max-h-[70vh] rounded-2xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const paymentProofPromises = new WeakMap();
+
+        function compressPaymentScreenshotFile(file) {
+            return new Promise((resolve) => {
+                if (!file || (file.type && !file.type.startsWith('image/'))) {
+                    resolve(null);
+                    return;
+                }
+                const img = new Image();
+                const objUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objUrl);
+                    const maxDim = 1100;
+                    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+                    canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        resolve(null);
+                        return;
+                    }
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    resolve(null);
+                };
+                img.src = objUrl;
+            });
+        }
+
+        function previewPaymentScreenshot(input) {
+            const form = input.closest('form');
+            if (!form) return;
+            const file = input.files && input.files[0] ? input.files[0] : null;
+            const previewBox = form.querySelector('.payment-proof-preview');
+            const previewImg = previewBox ? previewBox.querySelector('img') : null;
+            const fileLabel = form.querySelector('.payment-proof-label');
+            const nameLabel = form.querySelector('.payment-proof-filename');
+            const hiddenDataInput = form.querySelector('.payment-proof-data-url');
+
+            if (!file) {
+                if (previewBox) previewBox.classList.add('hidden');
+                if (fileLabel) fileLabel.textContent = 'Attach payment screenshot';
+                if (hiddenDataInput) hiddenDataInput.value = '';
+                paymentProofPromises.delete(form);
+                return;
+            }
+
+            if (fileLabel) fileLabel.textContent = 'Screenshot attached';
+            if (nameLabel) nameLabel.textContent = file.name || 'payment-proof.jpg';
+            if (previewImg) previewImg.src = URL.createObjectURL(file);
+            if (previewBox) previewBox.classList.remove('hidden');
+
+            const pending = compressPaymentScreenshotFile(file).then((dataUrl) => {
+                if (hiddenDataInput && dataUrl) {
+                    hiddenDataInput.value = dataUrl;
+                }
+            });
+            paymentProofPromises.set(form, pending);
+        }
+
+        function handlePaymentProofSubmit(event, form) {
+            const pending = paymentProofPromises.get(form);
+            const hiddenDataInput = form.querySelector('.payment-proof-data-url');
+            const fileInput = form.querySelector('input[type="file"][name="proof_screenshot"]');
+            if (pending && hiddenDataInput && !hiddenDataInput.value) {
+                event.preventDefault();
+                pending.then(() => {
+                    if (hiddenDataInput.value && fileInput) {
+                        fileInput.value = '';
+                    }
+                    paymentProofPromises.delete(form);
+                    form.submit();
+                });
+                return false;
+            }
+            if (hiddenDataInput && hiddenDataInput.value && fileInput) {
+                fileInput.value = '';
+            }
+            return true;
+        }
+
+        function openPaymentProofLightbox(src) {
+            const modal = document.getElementById('payment-proof-lightbox');
+            const img = document.getElementById('payment-proof-lightbox-img');
+            if (modal && img && src) {
+                img.src = src;
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closePaymentProofLightbox() {
+            const modal = document.getElementById('payment-proof-lightbox');
+            if (modal) modal.classList.add('hidden');
+        }
     </script>
 
     @include('partials.client-chat-widget')

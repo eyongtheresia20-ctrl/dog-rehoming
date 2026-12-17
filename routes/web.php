@@ -4,9 +4,15 @@ use App\Http\Controllers\AdoptionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'home'])->name('home');
+
+// Persistent MongoDB-backed media files (dog photos & payment proof screenshots)
+Route::get('/media/{media}', [MediaController::class, 'show'])
+    ->where('media', '[A-Za-z0-9\-]+(?:\.[a-z0-9]+)?')
+    ->name('media.show');
 
 // Live Map Dogs JSON Feed
 Route::get('/map/dogs', [DashboardController::class, 'mapDogs'])->name('dogs.map-feed');

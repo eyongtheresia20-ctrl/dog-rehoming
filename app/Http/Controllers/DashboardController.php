@@ -8,6 +8,7 @@ use App\Models\Concerns\HasAutoIncrementId;
 use App\Models\Dog;
 use App\Models\Payment;
 use App\Models\ProviderInvite;
+use App\Models\StoredMedia;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -909,50 +910,27 @@ class DashboardController extends Controller
     }
 
     /**
-     * Save up to 5 uploaded dog photos and optional video to public/uploads/dogs.
+     * Save up to 5 uploaded dog photos permanently in MongoDB (and optional video).
      *
      * @return array{photos: list<string>, image: string, video_url: ?string}
      */
     private function storeDogMedia(Request $request, array $validated, ?Dog $existingDog = null): array
     {
         $photos = [];
-        $uploadDir = public_path('uploads/dogs');
 
         if ($request->hasFile('photos')) {
-            if (! is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
             foreach (array_slice($request->file('photos'), 0, 5) as $file) {
-                $extension = $file->getClientOriginalExtension() ?: ($file->guessExtension() ?: 'jpg');
-                $filename = Str::uuid()->toString().'.'.$extension;
-                $file->move($uploadDir, $filename);
-                $photos[] = '/uploads/dogs/'.$filename;
+                $storedUrl = StoredMedia::storeUploadedImage($file);
+                if ($storedUrl !== null) {
+                    $photos[] = $storedUrl;
+                }
             }
         } elseif (! empty($validated['photo_data_urls'])) {
-            if (! is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            $allowedTypes = [
-                IMAGETYPE_JPEG => 'jpg',
-                IMAGETYPE_PNG => 'png',
-                IMAGETYPE_WEBP => 'webp',
-            ];
             foreach (array_slice($validated['photo_data_urls'], 0, 5) as $dataUrl) {
-                if (! preg_match('/^data:image\/(?:jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)$/', (string) $dataUrl, $matches)) {
-                    continue;
+                $storedUrl = StoredMedia::storeImageDataUrl((string) $dataUrl);
+                if ($storedUrl !== null) {
+                    $photos[] = $storedUrl;
                 }
-                $binary = base64_decode($matches[1], true);
-                if ($binary === false || $binary === '') {
-                    continue;
-                }
-                $imageInfo = @getimagesizefromstring($binary);
-                $ext = $imageInfo && isset($allowedTypes[$imageInfo[2]]) ? $allowedTypes[$imageInfo[2]] : null;
-                if ($ext === null) {
-                    continue;
-                }
-                $filename = Str::uuid()->toString().'.'.$ext;
-                file_put_contents($uploadDir.DIRECTORY_SEPARATOR.$filename, $binary);
-                $photos[] = '/uploads/dogs/'.$filename;
             }
         } elseif (! empty($existingDog?->photos)) {
             $photos = array_slice($existingDog->photos, 0, 5);
