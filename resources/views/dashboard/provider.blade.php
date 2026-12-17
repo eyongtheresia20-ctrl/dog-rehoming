@@ -118,11 +118,12 @@
                 <div class="relative">
                     <button type="button" 
                             onclick="document.getElementById('lang-dropdown').classList.toggle('hidden')" 
-                            class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200/80 border border-stone-200 text-xs font-bold text-zinc-800 flex items-center gap-1.5 transition shadow-sm focus:outline-none"
+                            class="px-2.5 sm:px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200/80 border border-stone-200 text-xs font-bold text-zinc-800 flex items-center gap-1.5 whitespace-nowrap transition shadow-sm focus:outline-none"
                             aria-label="Select language">
                         <span id="current-lang-flag">🌐</span>
-                        <span id="current-lang-code" class="text-[11px] font-black uppercase">EN</span>
-                        <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span id="current-lang-short" class="sm:hidden text-[11px] font-black uppercase">EN</span>
+                        <span id="current-lang-code" class="hidden sm:inline text-[11px] font-black uppercase">EN</span>
+                        <svg class="w-3.5 h-3.5 text-zinc-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
@@ -1758,6 +1759,25 @@
                 }
             } catch (e) {}
         }
+
+        // Responsive Mobile Sidebar Drawer Toggle
+        function toggleDashboardSidebar() {
+            const sidebar = document.getElementById('dashboard-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar && backdrop) {
+                sidebar.classList.toggle('-translate-x-full');
+                backdrop.classList.toggle('hidden');
+            }
+        }
+
+        // Close language dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdown = document.getElementById('lang-dropdown');
+            if (!dropdown || dropdown.classList.contains('hidden')) return;
+            if (!dropdown.parentElement?.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
 
         // Initialize state on page load: dog filters & clean top scroll
         document.addEventListener('DOMContentLoaded', function() {
