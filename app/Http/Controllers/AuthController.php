@@ -162,10 +162,8 @@ class AuthController extends Controller
         $clientSecret = config("services.{$provider}.client_secret");
 
         if (! is_string($clientId) || trim($clientId) === '' || ! is_string($clientSecret) || trim($clientSecret) === '') {
-            $envPrefix = strtoupper($provider);
-
             return redirect()->route('login')->withErrors([
-                'email' => "{$providerName} Sign-In is not configured yet. Set {$envPrefix}_CLIENT_ID and {$envPrefix}_CLIENT_SECRET in .env to enable real {$providerName} accounts.",
+                'email' => "{$providerName} Sign-In is currently unavailable. Please sign in using your email and password.",
             ]);
         }
 
@@ -366,7 +364,9 @@ class AuthController extends Controller
                     ->with('success', "Welcome back, {$user->name}! Complete your adoption application below.");
             }
 
-            return redirect()->intended($this->redirectPathForUser($user))
+            $request->session()->forget('url.intended');
+
+            return redirect($this->redirectPathForUser($user))
                 ->with('success', "Welcome back, {$user->name}!");
         }
 

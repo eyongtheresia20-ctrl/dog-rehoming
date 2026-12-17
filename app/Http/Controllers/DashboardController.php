@@ -369,6 +369,18 @@ class DashboardController extends Controller
     }
 
     /**
+     * Redirect an authenticated user strictly to their own role's dashboard.
+     */
+    private function redirectToOwnDashboard(User $user): RedirectResponse
+    {
+        return match ($user->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'provider' => redirect()->route('provider.dashboard'),
+            default => redirect()->route('client.dashboard'),
+        };
+    }
+
+    /**
      * Display the Adopter Client Dashboard Home (Dashboard Landing Page).
      */
     public function clientDashboard(): View|RedirectResponse
@@ -379,12 +391,8 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->isProvider()) {
-            return redirect()->route('provider.dashboard');
-        }
-
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+        if (! $user->isClient()) {
+            return $this->redirectToOwnDashboard($user);
         }
 
         $applications = $this->cachedClientApplications($user->id);
@@ -432,12 +440,8 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->isProvider()) {
-            return redirect()->route('provider.dashboard');
-        }
-
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+        if (! $user->isClient()) {
+            return $this->redirectToOwnDashboard($user);
         }
 
         $applications = $this->cachedClientApplications($user->id);
@@ -476,6 +480,10 @@ class DashboardController extends Controller
 
         if (! $user) {
             return redirect()->route('login');
+        }
+
+        if (! $user->isClient()) {
+            return $this->redirectToOwnDashboard($user);
         }
 
         $search = $request->string('search')->trim()->toString();
@@ -536,6 +544,10 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
+        if (! $user->isClient()) {
+            return $this->redirectToOwnDashboard($user);
+        }
+
         $dogs = $this->cachedMapDogs();
         $activeTab = 'map';
 
@@ -563,6 +575,10 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
+        if (! $user->isClient()) {
+            return $this->redirectToOwnDashboard($user);
+        }
+
         $activeTab = 'profile';
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
@@ -587,12 +603,8 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->isProvider()) {
-            return redirect()->route('provider.notifications');
-        }
-
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.notifications');
+        if (! $user->isClient()) {
+            return $this->redirectToOwnDashboard($user);
         }
 
         $activeTab = 'notifications';
@@ -617,6 +629,9 @@ class DashboardController extends Controller
     public function clientUpdateProfile(Request $request): RedirectResponse
     {
         $user = Auth::user();
+        if (! $user || ! $user->isClient()) {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -649,8 +664,8 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->isClient()) {
-            return redirect()->route('client.dashboard')->with('error', 'Access restricted to dog providers.');
+        if (! $user->isProvider()) {
+            return $this->redirectToOwnDashboard($user);
         }
 
         $dogsQuery = $user->isAdmin()
@@ -806,6 +821,9 @@ class DashboardController extends Controller
     public function providerUpdateProfile(Request $request): RedirectResponse
     {
         $user = Auth::user();
+        if (! $user || ! $user->isProvider()) {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -1753,7 +1771,7 @@ class DashboardController extends Controller
         }
 
         if (! $user->isAdmin()) {
-            return redirect()->route('client.dashboard')->with('error', 'Administrator access required.');
+            return $this->redirectToOwnDashboard($user);
         }
 
         $ver = $this->dataVersion();
