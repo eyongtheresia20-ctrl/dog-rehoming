@@ -8,6 +8,8 @@ use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'home'])->name('home');
+Route::view('/privacy', 'legal', ['type' => 'privacy', 'title' => 'Privacy Policy'])->name('legal.privacy');
+Route::view('/terms', 'legal', ['type' => 'terms', 'title' => 'Terms of Service'])->name('legal.terms');
 
 // Persistent MongoDB-backed media files (dog photos & payment proof screenshots)
 Route::get('/media/{media}', [MediaController::class, 'show'])
