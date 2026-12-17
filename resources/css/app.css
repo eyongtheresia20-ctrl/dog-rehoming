@@ -11,25 +11,6 @@
     --color-amber-brand: #f59e0b;
 }
 
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: 140ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#dashboard-sidebar {
-    view-transition-name: dashboard-sidebar;
-}
-
-::view-transition-old(dashboard-sidebar),
-::view-transition-new(dashboard-sidebar) {
-    animation: none;
-}
-
 #app-nav-progress {
     position: fixed;
     top: 0;

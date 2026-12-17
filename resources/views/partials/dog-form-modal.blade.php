@@ -474,9 +474,9 @@
 
             img.onload = () => {
                 URL.revokeObjectURL(objUrl);
-                let dataUrl = renderDataUrl(1200, 0.78);
-                if (dataUrl && dataUrl.length > 850000) {
-                    const smaller = renderDataUrl(900, 0.68);
+                let dataUrl = renderDataUrl(960, 0.72);
+                if (dataUrl && dataUrl.length > 280000) {
+                    const smaller = renderDataUrl(760, 0.62);
                     if (smaller) {
                         dataUrl = smaller;
                     }

@@ -9,7 +9,7 @@ sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites
 mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache public/uploads/dogs
 chown -R www-data:www-data storage bootstrap/cache public/uploads
 
-php artisan config:clear || true
+php artisan config:cache || true
 php artisan route:cache || true
 php artisan view:cache || true
 

@@ -1541,7 +1541,36 @@
         }
     }
 
-    function applyLanguage(code, customDisplay) {
+    function ensureMutationObserver() {
+        if (observer || !document.body) return;
+        let scheduled = false;
+        const pendingNodes = new Set();
+        observer = new MutationObserver((mutations) => {
+            if (currentLang === 'en' || isApplying) return;
+            for (const m of mutations) {
+                for (const added of m.addedNodes) {
+                    if (added.nodeType === Node.ELEMENT_NODE || added.nodeType === Node.TEXT_NODE) {
+                        pendingNodes.add(added);
+                    }
+                }
+            }
+            if (pendingNodes.size === 0 || scheduled) return;
+            scheduled = true;
+            requestAnimationFrame(() => {
+                scheduled = false;
+                const batch = Array.from(pendingNodes);
+                pendingNodes.clear();
+                for (const target of batch) {
+                    if (target.isConnected) {
+                        applyTranslationsToRoot(target, currentLang);
+                    }
+                }
+            });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    function applyLanguage(code, customDisplay, isInitialBoot) {
         const info = LANG_META[code] || DEFAULT_META;
         const meta = {
             code: info.code,
@@ -1557,7 +1586,12 @@
         saveState(meta);
         updateToggleLabels(meta);
         if (document.body) {
-            applyTranslationsToRoot(document.body, meta.code);
+            if (!isInitialBoot || meta.code !== 'en') {
+                applyTranslationsToRoot(document.body, meta.code);
+            }
+            if (meta.code !== 'en') {
+                ensureMutationObserver();
+            }
             updateDynamicTimeGreetings(meta.code);
         }
         window.dispatchEvent(new CustomEvent('site-language-changed', { detail: { code: meta.code } }));
@@ -1646,35 +1680,7 @@
 
     function bootTranslator() {
         const saved = getSavedState();
-        applyLanguage(saved.code, saved.display);
-
-        if (!observer && document.body) {
-            let scheduled = false;
-            const pendingNodes = new Set();
-            observer = new MutationObserver((mutations) => {
-                if (currentLang === 'en' || isApplying) return;
-                for (const m of mutations) {
-                    for (const added of m.addedNodes) {
-                        if (added.nodeType === Node.ELEMENT_NODE || added.nodeType === Node.TEXT_NODE) {
-                            pendingNodes.add(added);
-                        }
-                    }
-                }
-                if (pendingNodes.size === 0 || scheduled) return;
-                scheduled = true;
-                requestAnimationFrame(() => {
-                    scheduled = false;
-                    const batch = Array.from(pendingNodes);
-                    pendingNodes.clear();
-                    for (const target of batch) {
-                        if (target.isConnected) {
-                            applyTranslationsToRoot(target, currentLang);
-                        }
-                    }
-                });
-            });
-            observer.observe(document.body, { childList: true, subtree: true });
-        }
+        applyLanguage(saved.code, saved.display, true);
     }
 
     function getNavProgressBar() {
@@ -1706,26 +1712,6 @@
 
     function bootNavigationPolish() {
         window.addEventListener('pageshow', resetNavProgress);
-
-        // Instant hover prefetching for internal links so tab switches open immediately
-        const prefetchedUrls = new Set();
-        document.addEventListener('pointerenter', function (e) {
-            const anchor = e.target?.closest?.('a[href]');
-            if (!anchor) return;
-            const href = anchor.getAttribute('href') || '';
-            if (!href || href.startsWith('#') || href.startsWith('javascript:') || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-            try {
-                const url = new URL(anchor.href, window.location.origin);
-                if (url.origin !== window.location.origin || url.href === window.location.href) return;
-                if (prefetchedUrls.has(url.href) || url.pathname.includes('logout')) return;
-                prefetchedUrls.add(url.href);
-                const link = document.createElement('link');
-                link.rel = 'prefetch';
-                link.as = 'document';
-                link.href = url.href;
-                document.head.appendChild(link);
-            } catch (_) {}
-        }, true);
 
         document.addEventListener('click', function (e) {
             if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

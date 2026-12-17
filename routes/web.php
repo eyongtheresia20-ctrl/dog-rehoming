@@ -20,7 +20,7 @@ Route::get('/', function (Request $request) {
 
     $verDogs = (int) Cache::get('ver_dogs', Cache::get('app_data_version', 1));
     $verUsers = (int) Cache::get('ver_users', Cache::get('app_data_version', 1));
-    $cachedHome = Cache::flexible("home_payload_v{$verDogs}_{$verUsers}", [300, 86400], static function (): array {
+    $cachedHome = Cache::remember("home_payload_v{$verDogs}_{$verUsers}", 15, static function (): array {
         $allRows = Dog::whereIn('status', ['available', 'pending', 'rehomed'])
             ->latest()
             ->get([

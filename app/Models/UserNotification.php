@@ -92,17 +92,25 @@ class UserNotification extends Model
         ?int $applicationId = null,
     ): void {
         try {
+            $validUserIds = [];
+            foreach ($userIds as $userId) {
+                if ($userId) {
+                    $validUserIds[] = (int) $userId;
+                }
+            }
+
+            if ($validUserIds === []) {
+                return;
+            }
+
             $now = new UTCDateTime(now());
+            $nextId = static::nextAutoIncrementIdRange('user_notifications', count($validUserIds));
             $rows = [];
 
-            foreach ($userIds as $userId) {
-                if (! $userId) {
-                    continue;
-                }
-
+            foreach ($validUserIds as $userId) {
                 $rows[] = [
-                    '_id' => static::nextAutoIncrementId('user_notifications'),
-                    'user_id' => (int) $userId,
+                    '_id' => $nextId++,
+                    'user_id' => $userId,
                     'dog_id' => $dogId !== null ? (int) $dogId : null,
                     'application_id' => $applicationId !== null ? (int) $applicationId : null,
                     'type' => $type,
@@ -116,10 +124,8 @@ class UserNotification extends Model
                 ];
             }
 
-            if ($rows !== []) {
-                static::insert($rows);
-                Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
-            }
+            static::insert($rows);
+            Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
         } catch (\Throwable) {
             // Keep primary workflows resilient if notifications fail to persist
         }
@@ -154,31 +160,47 @@ class UserNotification extends Model
      */
     public static function notifyDogAvailable(Dog $dog, ?User $actor = null, bool $isNew = true): void
     {
-        $clientIds = User::where('role', 'client')->get(['_id'])->map(static fn (User $u): int => (int) $u->id)->all();
-        $actionVerb = $isNew ? 'New dog added' : 'Dog now available';
-        $title = "{$actionVerb}: {$dog->name}";
-        $clientMessage = "{$dog->name} ({$dog->breed} · {$dog->age}) in {$dog->city} is now available for adoption.";
-        $clientLink = route('adoption.create', $dog, false);
+        try {
+            $recipients = User::whereIn('role', ['client', 'admin'])->get(['_id', 'role']);
+            if ($recipients->isEmpty()) {
+                return;
+            }
 
-        static::notifyUsers(
-            $clientIds,
-            'dog_available',
-            $title,
-            $clientMessage,
-            $clientLink,
-            $dog->id,
-            null
-        );
+            $actionVerb = $isNew ? 'New dog added' : 'Dog now available';
+            $title = "{$actionVerb}: {$dog->name}";
+            $clientMessage = "{$dog->name} ({$dog->breed} · {$dog->age}) in {$dog->city} is now available for adoption.";
+            $clientLink = route('adoption.create', $dog, false);
+            $actorName = $actor?->name ?? ($dog->provider_name ?: 'A provider');
+            $adminMessage = "{$actorName} listed {$dog->name} ({$dog->breed}) in {$dog->city}.";
+            $adminLink = route('admin.dogs', [], false);
 
-        $actorName = $actor?->name ?? ($dog->provider_name ?: 'A provider');
-        static::notifyAdmins(
-            'dog_available',
-            $title,
-            "{$actorName} listed {$dog->name} ({$dog->breed}) in {$dog->city}.",
-            route('admin.dogs', [], false),
-            $dog->id,
-            null
-        );
+            $now = new UTCDateTime(now());
+            $nextId = static::nextAutoIncrementIdRange('user_notifications', $recipients->count());
+            $rows = [];
+
+            foreach ($recipients as $recipient) {
+                $isAdmin = $recipient->role === 'admin';
+                $rows[] = [
+                    '_id' => $nextId++,
+                    'user_id' => (int) $recipient->id,
+                    'dog_id' => (int) $dog->id,
+                    'application_id' => null,
+                    'type' => 'dog_available',
+                    'title' => $title,
+                    'message' => $isAdmin ? $adminMessage : $clientMessage,
+                    'link_url' => $isAdmin ? $adminLink : $clientLink,
+                    'read_at' => null,
+                    'deleted_at' => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            static::insert($rows);
+            Cache::put('ver_notifs', ((int) Cache::get('ver_notifs', 1)) + 1, 86400);
+        } catch (\Throwable) {
+            // Keep primary workflows resilient if notifications fail to persist
+        }
     }
 
     /**

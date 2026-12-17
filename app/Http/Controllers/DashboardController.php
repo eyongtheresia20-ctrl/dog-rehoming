@@ -26,7 +26,7 @@ use MongoDB\BSON\UTCDateTime;
 
 class DashboardController extends Controller
 {
-    private const CACHE_TTL_SECONDS = 3600;
+    private const CACHE_TTL_SECONDS = 15;
 
     /**
      * Bump the cache version and clear homepage / catalog caches after mutations.
@@ -152,9 +152,9 @@ class DashboardController extends Controller
     private function cachedClientApplications(int $userId): EloquentCollection
     {
         $ver = $this->scopeVersion('ver_apps', 'ver_dogs');
-        $dehydrated = Cache::flexible(
+        $dehydrated = Cache::remember(
             "client_apps_v{$ver}_u{$userId}",
-            [300, 86400],
+            self::CACHE_TTL_SECONDS,
             fn (): array => $this->fetchDehydratedApplications($userId)
         );
 
@@ -167,9 +167,9 @@ class DashboardController extends Controller
     private function cachedAvailableDogs(): EloquentCollection
     {
         $ver = $this->scopeVersion('ver_dogs');
-        $rows = Cache::flexible(
+        $rows = Cache::remember(
             "client_avail_dogs_v{$ver}",
-            [300, 86400],
+            self::CACHE_TTL_SECONDS,
             fn (): array => Dog::available()
                 ->latest()
                 ->get()
@@ -186,9 +186,9 @@ class DashboardController extends Controller
     private function cachedMapDogs(): EloquentCollection
     {
         $ver = $this->scopeVersion('ver_dogs');
-        $rows = Cache::flexible(
+        $rows = Cache::remember(
             "map_dogs_v{$ver}",
-            [300, 86400],
+            self::CACHE_TTL_SECONDS,
             fn (): array => Dog::whereIn('status', ['available', 'pending'])
                 ->latest()
                 ->get([
@@ -212,9 +212,9 @@ class DashboardController extends Controller
         $verNotifs = $this->scopeVersion('ver_notifs');
 
         if (! $withRows) {
-            $unreadCount = (int) Cache::flexible(
+            $unreadCount = (int) Cache::remember(
                 "notif_unread_v{$verNotifs}_u{$user->id}",
-                [300, 86400],
+                self::CACHE_TTL_SECONDS,
                 fn (): int => UserNotification::where('user_id', $user->id)
                     ->whereNull('read_at')
                     ->count()
@@ -310,7 +310,6 @@ class DashboardController extends Controller
         $unreadNotificationsCount = $notifData['unreadCount'];
 
         $activeTab = 'home';
-        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} opened Client Dashboard.");
 
         return view('dashboard.client', compact(
             'user',
@@ -360,7 +359,6 @@ class DashboardController extends Controller
         $unreadNotificationsCount = $notifData['unreadCount'];
 
         $activeTab = 'adoption';
-        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} viewed My Applications.");
 
         return view('dashboard.client', compact(
             'user',
@@ -394,9 +392,9 @@ class DashboardController extends Controller
 
         $verDogs = $this->scopeVersion('ver_dogs');
         $verApps = $this->scopeVersion('ver_apps');
-        $dogRows = Cache::flexible(
+        $dogRows = Cache::remember(
             "client_catalog_v{$verDogs}",
-            [300, 86400],
+            self::CACHE_TTL_SECONDS,
             fn (): array => Dog::latest()
                 ->get()
                 ->sortBy(static fn (Dog $dog): int => match ($dog->status) {
@@ -412,15 +410,14 @@ class DashboardController extends Controller
         $activeTab = 'dogs';
 
         // Lean lookup for Applied badges without hydrating full application relations
-        $appliedDogIds = Cache::flexible(
+        $appliedDogIds = Cache::remember(
             "client_applied_v{$verApps}_u{$user->id}",
-            [300, 86400],
+            self::CACHE_TTL_SECONDS,
             fn (): array => AdoptionApplication::where('user_id', $user->id)->pluck('dog_id')->all()
         );
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
-        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} browsed Dogs catalog.");
 
         return view('dashboard.client', compact(
             'user',
@@ -451,7 +448,6 @@ class DashboardController extends Controller
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
-        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} opened Live Dog Map.");
 
         return view('dashboard.client', compact(
             'user',
@@ -477,7 +473,6 @@ class DashboardController extends Controller
         $notifData = $this->loadUserNotifications($user);
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
-        ActivityLog::record($user, 'page_viewed', 'navigation', "{$user->name} opened Profile Settings.");
 
         return view('dashboard.client', compact(
             'user',
@@ -642,19 +637,12 @@ class DashboardController extends Controller
         $dbNotifications = $notifData['notifications'];
         $unreadNotificationsCount = $notifData['unreadCount'];
 
-        if ($user->isProvider()) {
-            $tabDesc = match ($activeTab) {
-                'dogs' => 'opened Listed Dogs',
-                'applications' => 'viewed Adoption Applications',
-                'profile' => 'opened Profile Settings',
-                'notifications' => 'opened Notifications',
-                default => 'opened Provider Dashboard',
-            };
+        if ($user->isProvider() && $activeTab === 'notifications') {
             ActivityLog::record(
                 $user,
-                $activeTab === 'notifications' ? 'notifications_viewed' : 'page_viewed',
-                $activeTab === 'notifications' ? 'notifications' : 'navigation',
-                "{$user->name} {$tabDesc}."
+                'notifications_viewed',
+                'notifications',
+                "{$user->name} opened Notifications."
             );
         }
 
@@ -950,14 +938,35 @@ class DashboardController extends Controller
         $haystack = Str::lower(trim(implode(' ', array_filter([$address, $city, $country]))));
 
         $knownCities = [
+            'simbock' => [3.8090, 11.4660],
+            'mendong' => [3.8350, 11.4720],
+            'biyem-assi' => [3.8380, 11.4910],
+            'bastos' => [3.8906, 11.5142],
+            'odza' => [3.7880, 11.5450],
+            'nsam' => [3.8220, 11.5170],
+            'ngousso' => [3.8910, 11.5490],
+            'bonapriso' => [4.0270, 9.6980],
+            'bonanjo' => [4.0430, 9.6870],
+            'bonamoussadi' => [4.0880, 9.7400],
+            'akwa' => [4.0510, 9.6980],
+            'makepe' => [4.0720, 9.7420],
+            'logpom' => [4.0790, 9.7610],
+            'deido' => [4.0610, 9.7100],
+            'molyko' => [4.1559, 9.2869],
             'douala' => [4.0511, 9.7679],
             'yaounde' => [3.8480, 11.5021],
             'yaoundé' => [3.8480, 11.5021],
             'buea' => [4.1550, 9.2417],
             'limbe' => [4.0242, 9.2149],
+            'tiko' => [4.0750, 9.3600],
             'bamenda' => [5.9631, 10.1591],
             'bafoussam' => [5.4777, 10.4176],
             'kribi' => [2.9373, 9.9077],
+            'edea' => [3.8000, 10.1333],
+            'edéa' => [3.8000, 10.1333],
+            'dschang' => [5.4439, 10.0533],
+            'nkongsamba' => [4.9547, 9.9404],
+            'foumban' => [5.7266, 10.8987],
             'garoua' => [9.3014, 13.3977],
             'maroua' => [10.5956, 14.3159],
             'bertoua' => [4.5773, 13.6846],
@@ -984,40 +993,7 @@ class DashboardController extends Controller
             'paris' => [48.8566, 2.3522],
         ];
 
-        $query = trim(implode(', ', array_filter([$address, $city, $country])));
-        if ($address !== null && trim($address) !== '' && $query !== '' && ! app()->runningUnitTests()) {
-            $cacheKey = 'geocode:'.md5(Str::lower($query));
-            $geocoded = Cache::remember($cacheKey, 604800, function () use ($query): ?array {
-                try {
-                    $response = Http::timeout(3)
-                        ->withHeaders(['User-Agent' => 'GoldendoodleRehomingApp/1.0'])
-                        ->get('https://nominatim.openstreetmap.org/search', [
-                            'q' => $query,
-                            'format' => 'json',
-                            'limit' => 1,
-                        ]);
-
-                    if ($response->successful()) {
-                        $first = $response->json()[0] ?? null;
-                        if ($first && isset($first['lat'], $first['lon'])) {
-                            return [
-                                'latitude' => round((float) $first['lat'], 6),
-                                'longitude' => round((float) $first['lon'], 6),
-                            ];
-                        }
-                    }
-                } catch (\Throwable) {
-                    // Fall back safely to known city coordinates when geocoder is unreachable
-                }
-
-                return null;
-            });
-
-            if (is_array($geocoded)) {
-                return $geocoded;
-            }
-        }
-
+        // Resolve known cities and neighborhoods instantaneously without blocking on external HTTP calls.
         foreach ($knownCities as $name => [$cityLat, $cityLng]) {
             if ($haystack !== '' && str_contains($haystack, $name)) {
                 return [
@@ -1027,11 +1003,13 @@ class DashboardController extends Controller
             }
         }
 
-        if ($query !== '') {
+        $query = trim(implode(', ', array_filter([$address, $city, $country])));
+        if ($query !== '' && ! app()->runningUnitTests()) {
             $cacheKey = 'geocode:'.md5(Str::lower($query));
             $geocoded = Cache::remember($cacheKey, 604800, function () use ($query): ?array {
                 try {
-                    $response = Http::timeout(3)
+                    $response = Http::timeout(1.5)
+                        ->connectTimeout(1)
                         ->withHeaders(['User-Agent' => 'GoldendoodleRehomingApp/1.0'])
                         ->get('https://nominatim.openstreetmap.org/search', [
                             'q' => $query,
@@ -1715,16 +1693,46 @@ class DashboardController extends Controller
         $verAppsGraph = "{$verApps}_{$verDogs}_{$verUsers}";
 
         $counts = Cache::remember("admin_counts_v{$ver}", self::CACHE_TTL_SECONDS, static function (): array {
+            $allDogs = Dog::withTrashed()->get(['_id', 'deleted_at']);
+            $deletedDogsCount = $allDogs->filter(static fn (Dog $d): bool => $d->deleted_at !== null)->count();
+            $totalDogs = $allDogs->count() - $deletedDogsCount;
+
+            $allUsers = User::withTrashed()->get(['_id', 'role', 'deleted_at']);
+            $deletedUsersCount = 0;
+            $totalClients = 0;
+            $totalProviders = 0;
+            $totalAdmins = 0;
+            foreach ($allUsers as $acct) {
+                if ($acct->deleted_at !== null) {
+                    $deletedUsersCount++;
+
+                    continue;
+                }
+                if ($acct->role === 'client') {
+                    $totalClients++;
+                } elseif ($acct->role === 'provider') {
+                    $totalProviders++;
+                } elseif ($acct->role === 'admin') {
+                    $totalAdmins++;
+                }
+            }
+
+            $allApps = AdoptionApplication::get(['_id', 'status']);
+            $totalApplications = $allApps->count();
+            $pendingApplications = $allApps->filter(
+                static fn (AdoptionApplication $a): bool => in_array($a->status, ['pending', 'under_review'], true)
+            )->count();
+
             return [
-                'totalDogs' => Dog::count(),
-                'deletedDogsCount' => Dog::onlyTrashed()->count(),
-                'totalClients' => User::where('role', 'client')->count(),
-                'totalProviders' => User::where('role', 'provider')->count(),
-                'totalAdmins' => User::where('role', 'admin')->count(),
-                'totalUsers' => User::whereIn('role', ['client', 'provider'])->count(),
-                'deletedUsersCount' => User::onlyTrashed()->count(),
-                'totalApplications' => AdoptionApplication::count(),
-                'pendingApplications' => AdoptionApplication::whereIn('status', ['pending', 'under_review'])->count(),
+                'totalDogs' => $totalDogs,
+                'deletedDogsCount' => $deletedDogsCount,
+                'totalClients' => $totalClients,
+                'totalProviders' => $totalProviders,
+                'totalAdmins' => $totalAdmins,
+                'totalUsers' => $totalClients + $totalProviders,
+                'deletedUsersCount' => $deletedUsersCount,
+                'totalApplications' => $totalApplications,
+                'pendingApplications' => $pendingApplications,
                 'totalLogs' => ActivityLog::count(),
             ];
         });

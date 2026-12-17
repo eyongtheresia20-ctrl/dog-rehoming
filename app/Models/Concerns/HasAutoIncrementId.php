@@ -51,17 +51,29 @@ trait HasAutoIncrementId
      */
     public static function nextAutoIncrementId(string $collection, ?string $connection = null): int
     {
+        return static::nextAutoIncrementIdRange($collection, 1, $connection);
+    }
+
+    /**
+     * Atomically reserve a contiguous range of sequential integer IDs in one database round-trip
+     * and return the first reserved ID.
+     */
+    public static function nextAutoIncrementIdRange(string $collection, int $count, ?string $connection = null): int
+    {
+        $step = max(1, $count);
         $db = DB::connection($connection ?: config('database.default'))->getDatabase();
         $result = $db->selectCollection('counters')->findOneAndUpdate(
             ['_id' => $collection],
-            ['$inc' => ['seq' => 1]],
+            ['$inc' => ['seq' => $step]],
             [
                 'upsert' => true,
                 'returnDocument' => FindOneAndUpdate::RETURN_DOCUMENT_AFTER,
             ]
         );
 
-        return (int) ($result['seq'] ?? 1);
+        $endSeq = (int) ($result['seq'] ?? $step);
+
+        return $endSeq - $step + 1;
     }
 
     /**

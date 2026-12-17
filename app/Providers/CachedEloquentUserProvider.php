@@ -22,7 +22,7 @@ class CachedEloquentUserProvider extends EloquentUserProvider
         $ver = (int) Cache::get('ver_users', 1);
         $key = "auth_user_v{$ver}_{$identifier}";
 
-        $attributes = Cache::remember($key, 3600, function () use ($identifier): ?array {
+        $attributes = Cache::remember($key, 60, function () use ($identifier): ?array {
             $model = parent::retrieveById($identifier);
 
             return $model instanceof Model ? HasAutoIncrementId::cacheableAttributes($model) : null;

@@ -26,7 +26,7 @@ class AdoptionController extends Controller
         $verDogs = (int) Cache::get('ver_dogs', Cache::get('app_data_version', 1));
         $dogAttributes = Cache::remember(
             "dog_detail_v{$verDogs}_{$dogId}",
-            3600,
+            15,
             static function () use ($dogId): ?array {
                 $found = Dog::find($dogId);
 
@@ -57,7 +57,7 @@ class AdoptionController extends Controller
         $verApps = (int) Cache::get('ver_apps', Cache::get('app_data_version', 1));
         $existingAppAttrs = Cache::remember(
             "user_dog_app_v{$verApps}_u{$user->id}_d{$dogModel->id}",
-            3600,
+            15,
             static function () use ($user, $dogModel): ?array {
                 $found = AdoptionApplication::where('user_id', $user->id)
                     ->where('dog_id', $dogModel->id)
@@ -71,15 +71,6 @@ class AdoptionController extends Controller
         $existingApplication = $existingAppAttrs !== null
             ? (new AdoptionApplication)->newFromBuilder($existingAppAttrs)
             : null;
-
-        ActivityLog::record(
-            $user,
-            'page_viewed',
-            'navigation',
-            "{$user->name} opened the adoption application form for '{$dogModel->name}' ({$dogModel->formattedCode()}).",
-            Dog::class,
-            $dogModel->id
-        );
 
         return view('adoption.apply', [
             'user' => $user,
