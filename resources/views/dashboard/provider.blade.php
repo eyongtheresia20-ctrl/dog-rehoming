@@ -549,15 +549,24 @@
             <!-- ======================================================== -->
             @elseif (($activeTab ?? '') === 'dogs')
 
-                <!-- Search & Add Dog Bar (Compact 2-row on mobile, single row on desktop) -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
-                    <!-- Line 1 (Mobile): Search input + Search icon button -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 w-full lg:flex-1 lg:max-w-md">
+                <!-- Search & Add Dog Bar (Mobile: + Add a New Dog up top, then Search + Icon + Status on one line; Desktop: single row) -->
+                <div class="flex flex-col lg:flex-row-reverse lg:items-center justify-between gap-2.5 sm:gap-3">
+                    <!-- Add Dog Button (Ahead of search on mobile, right side on desktop) -->
+                    <div class="flex justify-end lg:justify-start w-full lg:w-auto">
+                        <button type="button"
+                                onclick="openDogFormModal()"
+                                class="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition whitespace-nowrap text-center">
+                            + Add a New Dog
+                        </button>
+                    </div>
+
+                    <!-- Search input + Search icon + Status dropdown all on ONE line -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 w-full lg:flex-1 lg:max-w-xl">
                         <input type="text"
                                id="provider-dog-search"
                                value="{{ request('search') }}"
                                oninput="applyProviderDogFilters()"
-                               placeholder="Search by name, breed, gender, city..."
+                               placeholder="Search by name, breed, city..."
                                class="flex-1 min-w-0 text-xs px-3.5 sm:px-4 py-2.5 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#b4533c] bg-white shadow-inner">
                         <button type="button"
                                 onclick="applyProviderDogFilters()"
@@ -568,26 +577,15 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
                         </button>
-                    </div>
-
-                    <!-- Line 2 (Mobile) / Right side (Desktop): Status dropdown + Add a New Dog on one line -->
-                    <div class="flex items-center gap-2 w-full lg:w-auto">
                         <select id="provider-status-select"
                                 aria-label="Filter dogs by status"
                                 onchange="setProviderStatusFilter(this.value)"
-                                class="flex-1 lg:flex-none text-xs font-bold px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#b4533c]">
+                                class="text-xs font-bold px-3 sm:px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#b4533c] shrink-0">
                             <option value="all">All ({{ $dogs->count() }})</option>
                             <option value="available">Listed</option>
                             <option value="pending">Pending</option>
                             <option value="rehomed">Rehomed</option>
                         </select>
-
-                        <!-- Add Dog Button -->
-                        <button type="button"
-                                onclick="openDogFormModal()"
-                                class="flex-1 lg:flex-none px-4 sm:px-5 py-2.5 rounded-full text-xs font-bold bg-[#b4533c] hover:bg-[#923f2b] text-white shadow-xs transition whitespace-nowrap text-center">
-                            + Add a New Dog
-                        </button>
                     </div>
                 </div>
 
