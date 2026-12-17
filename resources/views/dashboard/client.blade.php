@@ -1889,6 +1889,13 @@
         window.addEventListener('pageshow', function() {
             window.scrollTo({ top: 0, behavior: 'instant' });
         });
+
+        document.addEventListener('prerenderingchange', function() {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (typeof leafletMap !== 'undefined' && leafletMap) {
+                setTimeout(function() { leafletMap.invalidateSize(); }, 60);
+            }
+        });
     </script>
 
     @include('partials.client-chat-widget')

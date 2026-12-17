@@ -26,7 +26,7 @@ class AdoptionController extends Controller
         $verDogs = (int) Cache::get('ver_dogs', Cache::get('app_data_version', 1));
         $dogAttributes = Cache::remember(
             "dog_detail_v{$verDogs}_{$dogId}",
-            15,
+            600,
             static function () use ($dogId): ?array {
                 $found = Dog::find($dogId);
 
@@ -57,7 +57,7 @@ class AdoptionController extends Controller
         $verApps = (int) Cache::get('ver_apps', Cache::get('app_data_version', 1));
         $existingAppAttrs = Cache::remember(
             "user_dog_app_v{$verApps}_u{$user->id}_d{$dogModel->id}",
-            15,
+            600,
             static function () use ($user, $dogModel): ?array {
                 $found = AdoptionApplication::where('user_id', $user->id)
                     ->where('dog_id', $dogModel->id)

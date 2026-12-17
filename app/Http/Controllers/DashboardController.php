@@ -26,7 +26,100 @@ use MongoDB\BSON\UTCDateTime;
 
 class DashboardController extends Controller
 {
-    private const CACHE_TTL_SECONDS = 15;
+    private const CACHE_TTL_SECONDS = 600;
+
+    /**
+     * Render the public landing page with warm versioned caching.
+     */
+    public function home(Request $request): View
+    {
+        $search = $request->string('search')->trim()->toString();
+        $category = $request->string('category')->trim()->toString();
+        if (! in_array($category, ['puppy', 'young', 'adult'], true)) {
+            $category = 'all';
+        }
+
+        $verDogs = $this->scopeVersion('ver_dogs');
+        $verUsers = $this->scopeVersion('ver_users');
+        $cachedHome = Cache::remember("home_payload_v{$verDogs}_{$verUsers}", self::CACHE_TTL_SECONDS, static function (): array {
+            $allRows = Dog::whereIn('status', ['available', 'pending', 'rehomed'])
+                ->latest()
+                ->get([
+                    '_id', 'name', 'breed', 'gender', 'age', 'size', 'color', 'weight',
+                    'date_of_birth', 'category', 'city', 'country', 'address', 'latitude', 'longitude',
+                    'image', 'photos', 'video_url', 'adoption_fee', 'provider_name',
+                    'description', 'vaccinated', 'dewormed', 'neutered', 'microchipped',
+                    'medical_conditions', 'status',
+                ])
+                ->map(fn (Dog $dog): array => HasAutoIncrementId::cacheableAttributes($dog))
+                ->all();
+
+            $statusPriority = ['available' => 0, 'pending' => 1, 'rehomed' => 2];
+            usort($allRows, static function (array $a, array $b) use ($statusPriority): int {
+                $pa = $statusPriority[$a['status'] ?? 'rehomed'] ?? 3;
+                $pb = $statusPriority[$b['status'] ?? 'rehomed'] ?? 3;
+
+                return $pa <=> $pb;
+            });
+
+            $mapRows = [];
+            $rehomedCount = 0;
+            $availableCount = 0;
+            $providers = [];
+
+            foreach ($allRows as $row) {
+                $status = $row['status'] ?? '';
+                if (in_array($status, ['available', 'pending'], true)) {
+                    $mapRows[] = $row;
+                }
+                if ($status === 'rehomed') {
+                    $rehomedCount++;
+                } elseif ($status === 'available') {
+                    $availableCount++;
+                }
+                if (! empty($row['provider_name'])) {
+                    $providers[$row['provider_name']] = true;
+                }
+            }
+
+            $usersCount = User::whereIn('role', ['client', 'provider'])->count();
+
+            return [
+                'rows' => $allRows,
+                'map_rows' => $mapRows,
+                'total_count' => count($allRows),
+                'rehomed_count' => $rehomedCount,
+                'available_count' => $availableCount,
+                'shelter_count' => count($providers),
+                'users_count' => $usersCount,
+            ];
+        });
+
+        $allAvailableRows = $cachedHome['rows'];
+        $allMapRows = $cachedHome['map_rows'] ?? $allAvailableRows;
+        $totalCount = $cachedHome['total_count'];
+        $rehomedCount = $cachedHome['rehomed_count'];
+        $availableCount = $cachedHome['available_count'];
+        $shelterCount = $cachedHome['shelter_count'];
+        $usersCount = $cachedHome['users_count'];
+        $successRate = $totalCount > 0 ? round(($rehomedCount / $totalCount) * 100, 1) : 99.4;
+
+        $dogs = Dog::hydrate($allAvailableRows)->take(6)->values();
+        $mapDogs = Dog::hydrate($allMapRows);
+
+        return view('welcome', [
+            'dogs' => $dogs,
+            'mapDogs' => $mapDogs,
+            'rehomedCount' => $rehomedCount,
+            'availableCount' => $availableCount,
+            'shelterCount' => $shelterCount,
+            'usersCount' => $usersCount,
+            'totalCount' => $totalCount,
+            'successRate' => $successRate,
+            'search' => $search,
+            'category' => $category,
+        ]);
+    }
 
     /**
      * Bump the cache version and clear homepage / catalog caches after mutations.

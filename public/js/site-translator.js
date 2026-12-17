@@ -1712,6 +1712,7 @@
 
     function bootNavigationPolish() {
         window.addEventListener('pageshow', resetNavProgress);
+        document.addEventListener('prerenderingchange', resetNavProgress);
 
         document.addEventListener('click', function (e) {
             if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
